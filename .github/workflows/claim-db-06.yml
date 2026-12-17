@@ -1,0 +1,58 @@
+name: 프로젝트 6 주장 DB 검사
+
+on:
+  pull_request:
+    paths:
+      - "06-verifiable-claim-db/**"
+      - ".github/workflows/claim-db-06.yml"
+  push:
+    branches: [main]
+    paths:
+      - "06-verifiable-claim-db/**"
+      - ".github/workflows/claim-db-06.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 06-verifiable-claim-db
+
+jobs:
+  python:
+    name: 스키마·재계산·상태 일관성
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 단위 테스트
+        run: python -m unittest discover -s claimdb/tests -t . -v
+      - name: 주장 검사
+        run: python -m claimdb verify --json out/verify-report.json
+      - name: ClaimReview 내보내기
+        run: python -m claimdb export --out out/claimreview.jsonld
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claim-db-06
+          path: 06-verifiable-claim-db/out/
+
+  lean:
+    name: Lean 4 산술 검사
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: elan 설치 (툴체인은 claimdb/lean/lean-toolchain에 고정)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean 파일 컴파일
+        working-directory: 06-verifiable-claim-db/claimdb/lean
+        run: lean FiscalClaims.lean
+      - name: Lean 검사를 포함한 주장 검사
+        run: python -m claimdb verify --lean
