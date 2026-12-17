@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주간 집중 감사 리포트</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+  body { padding: 16px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  iframe { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="primary" id="save" type="button">HTML 파일로 저장</button>
+  <button id="csv" type="button">이벤트 CSV 저장</button>
+  <button class="danger" id="clear" type="button">기록 모두 지우기</button>
+  <span class="muted" id="status"></span>
+</div>
+<iframe id="view" sandbox title="주간 리포트"></iframe>
+<script src="core.js"></script>
+<script src="report.js"></script>
+</body>
+</html>
