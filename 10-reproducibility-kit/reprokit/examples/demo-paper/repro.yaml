@@ -1,0 +1,20 @@
+# 데모 논문 재현 명세
+version: "0.1"
+entrypoint: python3 run.py
+seed: 42
+timeout_sec: 120
+memory_mb: 1024
+network: false
+tolerance: 1.0e-6
+runs: 2
+toolchain: [python3]
+data:
+  - path: data/input.csv
+    sha256: 4e3c141db598e5ba356eb10cb7bcd0c33eddd3703c2e90572986ffd14d4cf4fa
+outputs:
+  - path: results/metrics.json
+    reference: reference/metrics.json
+  - path: results/table.csv
+    reference: reference/table.csv
+smoke:
+  timeout_sec: 30

@@ -1,0 +1,77 @@
+{
+  "schema": "reprokit/v0.1",
+  "tool": "reprokit 0.1.0",
+  "generated_at": "2026-12-17T05:08:29Z",
+  "target": "korea-fiscal-model",
+  "spec": null,
+  "grade": "Fail",
+  "acm_level": "not_evaluated",
+  "acm_alignment": {
+    "artifacts_evaluated_functional": "no",
+    "results_reproduced": "no",
+    "note": "ACM Artifact Review and Badging v1.1의 배지는 심사위원이 부여한다. reprokit의 판정은 심사 전 자동 점검 결과이며 배지가 아니다."
+  },
+  "checks": {
+    "manifest": "fail",
+    "lockfile": "fail",
+    "seed_pinned": "pass",
+    "data_checksums": "skip",
+    "hardcoded_paths": "pass",
+    "toolchain": "skip",
+    "isolated_run": "skip"
+  },
+  "causes": [
+    {
+      "code": "E_MANIFEST_MISSING",
+      "advice": "저장소 루트에 repro.yaml을 두세요. `reprokit init`이 틀을 만들어 줍니다."
+    },
+    {
+      "code": "E_LOCKFILE_MISSING",
+      "advice": "의존성 버전을 고정한 잠금파일(uv.lock, poetry.lock, renv.lock, lean-toolchain+lake-manifest.json 등)을 커밋하세요."
+    }
+  ],
+  "findings": [
+    {
+      "check": "manifest",
+      "status": "fail",
+      "message": "repro.yaml이 없어 실행·결과 비교를 하지 못하고 정적 점검만 했습니다",
+      "code": "E_MANIFEST_MISSING"
+    },
+    {
+      "check": "lockfile",
+      "status": "fail",
+      "message": "의존성 버전을 고정한 파일이 없습니다",
+      "code": "E_LOCKFILE_MISSING",
+      "details": [
+        "Lean 파일이 있으나 lean-toolchain·lakefile·lake-manifest.json이 없습니다"
+      ]
+    },
+    {
+      "check": "seed_pinned",
+      "status": "pass",
+      "message": "난수를 쓰는 코드를 찾지 못했습니다"
+    },
+    {
+      "check": "data_checksums",
+      "status": "skip",
+      "message": "명세에 데이터 파일이 없습니다"
+    },
+    {
+      "check": "hardcoded_paths",
+      "status": "pass",
+      "message": "로컬 절대 경로를 찾지 못했습니다"
+    },
+    {
+      "check": "toolchain",
+      "status": "skip",
+      "message": "명세가 없어 도구를 확인하지 않았습니다"
+    }
+  ],
+  "outputs": [],
+  "run": null,
+  "artifacts": {
+    "doi": null,
+    "swhid": null
+  },
+  "duration_sec": 0
+}

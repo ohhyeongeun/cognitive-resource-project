@@ -1,0 +1,14 @@
+# korea-fiscal-model 시범 점검용 명세 (대상 저장소에는 넣지 않고 밖에서 --spec으로 넘긴다)
+# 대상 커밋: 2931e598bae52e379d77d6c60da5c7b2d72b1855
+version: "0.1"
+# README가 안내하는 검증 명령
+entrypoint: lake env lean KoreaFiscalModel.lean
+toolchain: [lake, lean]
+timeout_sec: 1800
+memory_mb: 8192
+network: false
+data:
+  - path: KoreaFiscalModel.lean
+    sha256: f671dd79d2aca6fec016ccff8aca83ad3066dadfde02e9773220872c279b1c3d
+# Lean 검증은 산출물 파일 대신 종료 코드 0(커널이 모든 증명을 받아들임)으로 판정한다
+outputs: []
