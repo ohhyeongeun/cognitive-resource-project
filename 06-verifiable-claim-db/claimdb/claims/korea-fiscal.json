@@ -750,15 +750,15 @@
     "text": "2025년 출생아 수는 25만 4,300명으로 전년보다 6.7% 늘었다.",
     "domain": "인구",
     "qualifiers": {
-      "time": "2025년, 2026-08 확정 발표(제안서 표기)",
+      "time": "2025년, 2026-08-26 확정 발표",
       "scope": "대한민국 출생아 수",
-      "unit": "명, %"
+      "unit": "명(백 명 단위 반올림), %"
     },
     "premises": [
       {
-        "text": "2024년 출생아 약 23만 8,400명(2026-02 잠정치 발표의 25만 4,500명 − 1만 6,100명)",
+        "text": "2025년 확정 출생아 254,341명, 전년보다 16,024명 증가(따라서 2024년 238,317명)",
         "ref": null,
-        "source_uri": "https://www.newsis.com/view/NISX20260225_0003525439"
+        "source_uri": "https://www.index.go.kr/unify/idx-info.do?idxCd=1011"
       }
     ],
     "sources": [
@@ -771,17 +771,33 @@
         "accessed": "2026-12-17"
       },
       {
-        "source_uri": "https://www.newsis.com/view/NISX20260225_0003525439",
+        "source_uri": "https://www.index.go.kr/unify/idx-info.do?idxCd=1011",
         "doi": null,
         "role": "secondary",
-        "locator": "뉴시스 2026-02-25 잠정치 보도",
+        "locator": "e-나라지표 출생아수·합계출산율(출처: 국가데이터처 출생(확정)통계)",
         "accessed": "2026-12-17",
-        "note": "25만 4,500명, +6.8%"
+        "note": "254,341명, +16,024명(6.7%), 합계출산율 0.80명"
+      },
+      {
+        "source_uri": "https://www.fnnews.com/news/202608261202208775",
+        "doi": null,
+        "role": "secondary",
+        "locator": "파이낸셜뉴스 2026-08-26 2025년 출생통계 보도",
+        "accessed": "2026-12-17",
+        "note": "25만 4,300명, +6.7%"
+      },
+      {
+        "source_uri": "https://m.korea.kr/briefing/policyBriefingView.do?newsId=156745912",
+        "doi": null,
+        "role": "secondary",
+        "locator": "정책브리핑 2026-02-25 출생·사망통계(잠정)",
+        "accessed": "2026-12-17",
+        "note": "잠정치 25만 4,500명, +6.8%. 확정치는 8월 공표 예정"
       }
     ],
     "source_check": {
-      "status": "unchecked",
-      "note": "2026-02 잠정치는 25만 4,500명(+6.8%)이다. 제안서의 25만 4,300명(+6.7%)은 8월 확정치라고 적혀 있지만 확정치 원문은 확인하지 못했다."
+      "status": "secondary_confirmed",
+      "note": "확정치 254,341명(+6.7%)을 e-나라지표에서 확인했다. 제안서의 25만 4,300명은 확정치를 백 명 단위로 반올림한 값이고, 2월 잠정치 25만 4,500명(+6.8%)과의 차이는 잠정→확정 수정이다. 국가데이터처 보도자료 원문은 열어 보지 않았다."
     },
     "checks": [
       {
@@ -789,21 +805,38 @@
         "kind": "python",
         "function": "change_pct",
         "inputs": {
-          "previous": "238400",
-          "current": "254300"
+          "previous": "238317",
+          "current": "254341"
         },
-        "inputs_sha256": "222fc8e910ebb48d7f227336a34f38c5286866ce3322ca6dec59af929bc8ebaf",
+        "inputs_sha256": "c1a5c54fd42dd5169325cbb5ad03d2b78cd4f5cbb41826099f9f86520709c50f",
         "expected": "6.7",
         "tolerance": "0.05",
         "unit": "%"
+      },
+      {
+        "id": "rounded-count",
+        "kind": "python",
+        "function": "difference",
+        "inputs": {
+          "a": "254341",
+          "b": "0"
+        },
+        "inputs_sha256": "27c200ec1b13f052ad09b2f6e473c6a7650fa85808b3b5249763aafc4361837c",
+        "expected": "254300",
+        "tolerance": "50",
+        "unit": "명"
       }
     ],
-    "status": "arithmetic_only",
+    "status": "supported",
     "counter_refs": [],
     "history": [
       {
         "date": "2026-12-17",
         "change": "시범 레코드 생성"
+      },
+      {
+        "date": "2026-12-17",
+        "change": "확정치 254,341명(e-나라지표)으로 재확인. 입력을 잠정치 기반 추정에서 확정치로 바꾸고 상태를 arithmetic_only에서 supported로 올림"
       }
     ]
   }
