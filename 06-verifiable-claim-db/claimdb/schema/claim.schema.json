@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ohhyeongeun/cognitive-resource-project/06-verifiable-claim-db/claimdb/schema/claim.schema.json",
+  "title": "검증 가능한 주장 레코드",
+  "description": "주장 하나를 전제·한정자·출처·검사·반론으로 나눈 레코드. claimdb/core.py의 validate()가 같은 핵심 규칙을 외부 의존성 없이 확인한다.",
+  "type": "object",
+  "required": ["claim_id", "text", "qualifiers", "premises", "sources", "source_check", "checks", "status", "counter_refs", "history"],
+  "properties": {
+    "claim_id": {"type": "string", "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)+$"},
+    "text": {"type": "string", "minLength": 1, "description": "검증할 원자 명제. 근거와 맞출 수 있는 가장 작은 단위로 자르되 맥락은 한정자로 붙인다."},
+    "domain": {"type": "string"},
+    "qualifiers": {
+      "type": "object",
+      "required": ["time", "scope", "unit"],
+      "properties": {
+        "time": {"type": "string", "minLength": 1},
+        "scope": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1}
+      }
+    },
+    "premises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": {"type": "string"},
+          "ref": {"type": ["string", "null"], "description": "전제가 이 DB의 다른 주장이면 그 claim_id. 의존 그래프의 간선이 된다."},
+          "source_uri": {"type": "string", "format": "uri"}
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["role"],
+        "anyOf": [{"required": ["source_uri"]}, {"required": ["doi"]}],
+        "properties": {
+          "source_uri": {"type": ["string", "null"], "format": "uri"},
+          "doi": {"type": ["string", "null"]},
+          "role": {"enum": ["claimed_in", "primary", "secondary"]},
+          "locator": {"type": "string", "description": "쪽·표·행 번호"},
+          "snapshot": {"type": "string", "description": "커밋 해시나 보관본처럼 고정된 판본"},
+          "accessed": {"type": "string", "format": "date"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "source_check": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["primary_confirmed", "secondary_confirmed", "unchecked", "contradicted"]},
+        "note": {"type": "string"}
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["kind", "function", "inputs", "inputs_sha256", "expected", "tolerance"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"const": "python"},
+              "function": {"type": "string"},
+              "inputs": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^-?\\d+(\\.\\d+)?$"}},
+              "inputs_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "expected": {"type": "string", "pattern": "^-?\\d+(\\.\\d+)?$"},
+              "tolerance": {"type": "string", "pattern": "^\\d+(\\.\\d+)?$", "description": "절대 오차. 반올림된 주장은 마지막 자릿수의 반 단위."},
+              "unit": {"type": "string"}
+            }
+          },
+          {
+            "type": "object",
+            "required": ["kind", "file", "theorem"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"const": "lean"},
+              "file": {"type": "string"},
+              "theorem": {"type": "string"}
+            }
+          }
+        ]
+      }
+    },
+    "status": {"enum": ["supported", "arithmetic_only", "mixed", "contradicted", "unverified"]},
+    "counter_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "ref": {"type": ["string", "null"]},
+          "text": {"type": "string"},
+          "source_uri": {"type": "string", "format": "uri"}
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "object", "required": ["date", "change"], "properties": {"date": {"type": "string", "format": "date"}, "change": {"type": "string"}}}
+    }
+  }
+}

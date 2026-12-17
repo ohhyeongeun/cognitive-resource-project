@@ -1,0 +1,810 @@
+[
+  {
+    "claim_id": "KFM-PB-FORMULA",
+    "text": "부채비율을 그대로 유지하는 기초재정수지는 pb* = (r − g)/(1 + g) · b다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "시점 무관(항등식)",
+      "scope": "이산시간 채무 동학 b′ = (1 + r)/(1 + g) · b − pb, 1 + g ≠ 0",
+      "unit": "GDP 대비 비율"
+    },
+    "premises": [
+      {
+        "text": "다음 기 부채비율 식 b′ = (1 + r)/(1 + g) · b − pb",
+        "ref": null,
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L83"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L83",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 83행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      },
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/KoreaFiscalModel.lean#L12",
+        "doi": null,
+        "role": "primary",
+        "locator": "KoreaFiscalModel.lean 12행 stationary_pb_iff",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "primary_confirmed",
+      "note": "식을 정확 유리수로 다시 대입해 잔차 0을 확인했다. 원 저장소의 Lean 정리는 이번에 다시 컴파일하지 않았다."
+    },
+    "checks": [
+      {
+        "id": "residual-base",
+        "kind": "python",
+        "function": "stationary_residual",
+        "inputs": {
+          "r_pct": "2.89",
+          "g_pct": "4.00",
+          "b_pct": "48.3"
+        },
+        "inputs_sha256": "f40f1c2cf2e0e6b6ef573bb4f8a3f7cd9f34edc571b0a75905dcd5adce42b4bd",
+        "expected": "0",
+        "tolerance": "0",
+        "unit": "GDP 대비 비율"
+      },
+      {
+        "id": "residual-stress",
+        "kind": "python",
+        "function": "stationary_residual",
+        "inputs": {
+          "r_pct": "4.50",
+          "g_pct": "3.00",
+          "b_pct": "60"
+        },
+        "inputs_sha256": "9a9e9e8ab8636f740d534b92732d0d05363d8049d90c8a7a0983b2d09ee999dd",
+        "expected": "0",
+        "tolerance": "0",
+        "unit": "GDP 대비 비율"
+      }
+    ],
+    "status": "supported",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-PB-BASE",
+    "text": "국고채 10년물 2.89%, 명목성장 4.00%, 부채비율 48.3%이면 부채비율 안정화에 필요한 기초재정수지는 GDP 대비 −0.52%p다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "2025년 금리, 2027년안 부채비율",
+      "scope": "대한민국 국가채무, 예시 계산",
+      "unit": "GDP 대비 %p"
+    },
+    "premises": [
+      {
+        "text": "안정화 기초재정수지 식",
+        "ref": "KFM-PB-FORMULA"
+      },
+      {
+        "text": "2027년안 국가채무 GDP 대비 48.3%",
+        "ref": "KFM-DEBT-2027"
+      },
+      {
+        "text": "2025년 국고채 10년물 평균 2.89%",
+        "ref": null,
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L50"
+      },
+      {
+        "text": "명목성장률 4.00%는 제안서의 가정",
+        "ref": null
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L91",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 91행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "unchecked",
+      "note": "산술만 재현했다. 금리 2.89%의 원자료(e-나라지표)는 열어 보지 않았고, 성장률 4.00%는 출처 없는 가정이다."
+    },
+    "checks": [
+      {
+        "id": "pb-star",
+        "kind": "python",
+        "function": "pb_star_pct",
+        "inputs": {
+          "r_pct": "2.89",
+          "g_pct": "4.00",
+          "b_pct": "48.3"
+        },
+        "inputs_sha256": "f40f1c2cf2e0e6b6ef573bb4f8a3f7cd9f34edc571b0a75905dcd5adce42b4bd",
+        "expected": "-0.52",
+        "tolerance": "0.005",
+        "unit": "%p"
+      },
+      {
+        "id": "lean:pb_base_rounds",
+        "kind": "lean",
+        "file": "lean/FiscalClaims.lean",
+        "theorem": "pb_base_rounds"
+      }
+    ],
+    "status": "arithmetic_only",
+    "counter_refs": [
+      {
+        "ref": null,
+        "text": "r < g일 때의 여유(pb* < 0)는 조건부다. 2022년 이후 실질금리 상승으로 r − g 간극이 좁혀졌다(제안서 첨단 학설 1절, Blanchard 2026).",
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L105"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-PB-NEUTRAL",
+    "text": "금리와 명목성장률이 모두 3.50%로 같으면 안정화에 필요한 기초재정수지는 0.00%p다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "시나리오",
+      "scope": "대한민국 국가채무, 예시 계산(b = 48.3%)",
+      "unit": "GDP 대비 %p"
+    },
+    "premises": [
+      {
+        "text": "안정화 기초재정수지 식",
+        "ref": "KFM-PB-FORMULA"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L92",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 92행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "unchecked",
+      "note": "시나리오 가정이라 확인할 원자료가 없다."
+    },
+    "checks": [
+      {
+        "id": "pb-star",
+        "kind": "python",
+        "function": "pb_star_pct",
+        "inputs": {
+          "r_pct": "3.50",
+          "g_pct": "3.50",
+          "b_pct": "48.3"
+        },
+        "inputs_sha256": "a5675847b920c9cc190636a1763e73ad37bd73ef37699b731c7ce0fbcd13ac67",
+        "expected": "0.00",
+        "tolerance": "0.005",
+        "unit": "%p"
+      },
+      {
+        "id": "lean:pb_neutral_rounds",
+        "kind": "lean",
+        "file": "lean/FiscalClaims.lean",
+        "theorem": "pb_neutral_rounds"
+      }
+    ],
+    "status": "arithmetic_only",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-PB-STRESS",
+    "text": "금리 4.50%, 명목성장 3.00%, 부채비율 48.3%이면 안정화에 필요한 기초재정흑자는 GDP 대비 +0.70%p다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "시나리오",
+      "scope": "고금리·저성장 스트레스",
+      "unit": "GDP 대비 %p"
+    },
+    "premises": [
+      {
+        "text": "안정화 기초재정수지 식",
+        "ref": "KFM-PB-FORMULA"
+      },
+      {
+        "text": "2027년안 국가채무 GDP 대비 48.3%",
+        "ref": "KFM-DEBT-2027"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L93",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 93행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "unchecked",
+      "note": "시나리오 가정이라 확인할 원자료가 없다."
+    },
+    "checks": [
+      {
+        "id": "pb-star",
+        "kind": "python",
+        "function": "pb_star_pct",
+        "inputs": {
+          "r_pct": "4.50",
+          "g_pct": "3.00",
+          "b_pct": "48.3"
+        },
+        "inputs_sha256": "395d0e5e8589c9aa14e9bb23e65e017eeab00ba830ed452c40ed2e771d660682",
+        "expected": "0.70",
+        "tolerance": "0.005",
+        "unit": "%p"
+      },
+      {
+        "id": "lean:pb_stress_rounds",
+        "kind": "lean",
+        "file": "lean/FiscalClaims.lean",
+        "theorem": "pb_stress_rounds"
+      }
+    ],
+    "status": "arithmetic_only",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-PB-HIGHDEBT",
+    "text": "금리 4.50%, 명목성장 3.00%에서 부채비율이 60%이면 안정화에 필요한 기초재정흑자는 GDP 대비 +0.87%p다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "시나리오",
+      "scope": "고부채 스트레스",
+      "unit": "GDP 대비 %p"
+    },
+    "premises": [
+      {
+        "text": "안정화 기초재정수지 식",
+        "ref": "KFM-PB-FORMULA"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L94",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 94행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "unchecked",
+      "note": "시나리오 가정이라 확인할 원자료가 없다."
+    },
+    "checks": [
+      {
+        "id": "pb-star",
+        "kind": "python",
+        "function": "pb_star_pct",
+        "inputs": {
+          "r_pct": "4.50",
+          "g_pct": "3.00",
+          "b_pct": "60"
+        },
+        "inputs_sha256": "9a9e9e8ab8636f740d534b92732d0d05363d8049d90c8a7a0983b2d09ee999dd",
+        "expected": "0.87",
+        "tolerance": "0.005",
+        "unit": "%p"
+      },
+      {
+        "id": "lean:pb_highdebt_rounds",
+        "kind": "lean",
+        "file": "lean/FiscalClaims.lean",
+        "theorem": "pb_highdebt_rounds"
+      }
+    ],
+    "status": "arithmetic_only",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-DEBT-2027",
+    "text": "정부 2027년 예산안의 국가채무는 GDP 대비 48.3%로, 2026년 본예산(51.6%)보다 3.3%p 낮다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "2027년 예산안(2026-09 발표)",
+      "scope": "대한민국 국가채무, 정부안",
+      "unit": "GDP 대비 %"
+    },
+    "premises": [
+      {
+        "text": "2026년 본예산 기준 국가채무 GDP 대비 51.6%",
+        "ref": null,
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L48"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L39",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 39행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      },
+      {
+        "source_uri": "https://viva100.com/article/20260901500647",
+        "doi": null,
+        "role": "secondary",
+        "locator": "브릿지경제 2026-09-01 기사",
+        "accessed": "2026-12-17",
+        "note": "48.3%(1,519.8조원), 본예산 대비 3.3%p 감소"
+      },
+      {
+        "source_uri": "https://eiec.kdi.re.kr/policy/domesticView.do?ac=0000207966",
+        "doi": null,
+        "role": "secondary",
+        "locator": "KDI 경제정보센터의 국회예산정책처 2027년도 예산안 총괄 분석 요약",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "secondary_confirmed",
+      "note": "기획예산처 원문 대신 보도와 NABO 요약으로 확인했다."
+    },
+    "checks": [
+      {
+        "id": "ratio-diff",
+        "kind": "python",
+        "function": "difference",
+        "inputs": {
+          "a": "51.6",
+          "b": "3.3"
+        },
+        "inputs_sha256": "b377f3490ddf8f45c714ae956039b5b220cfe242c30a2efc9ce992c51dc79552",
+        "expected": "48.3",
+        "tolerance": "0",
+        "unit": "%"
+      }
+    ],
+    "status": "supported",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-GDP-2027-IMPLIED",
+    "text": "2027년안의 국가채무 1,519.8조원과 GDP 대비 48.3%로 되계산한 명목 GDP는 약 3,146.6조원이다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "2027년 예산안",
+      "scope": "정부안이 전제한 명목 GDP(파생값)",
+      "unit": "조원"
+    },
+    "premises": [
+      {
+        "text": "2027년안 국가채무 GDP 대비 48.3%",
+        "ref": "KFM-DEBT-2027"
+      },
+      {
+        "text": "2027년안 국가채무 1,519.8조원",
+        "ref": null,
+        "source_uri": "https://viva100.com/article/20260901500647"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://viva100.com/article/20260901500647",
+        "doi": null,
+        "role": "secondary",
+        "locator": "브릿지경제 2026-09-01 기사",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "secondary_confirmed",
+      "note": "이 DB가 만든 파생값이다. 입력 두 개는 보도에서 확인했다."
+    },
+    "checks": [
+      {
+        "id": "gdp",
+        "kind": "python",
+        "function": "implied_denominator",
+        "inputs": {
+          "amount": "1519.8",
+          "ratio_pct_value": "48.3"
+        },
+        "inputs_sha256": "0c8a4e5c9acad9e6fe4d39cb134c6e0daab0cc1fe4810bdda72b4cd4c95eb3e7",
+        "expected": "3146.6",
+        "tolerance": "0.05",
+        "unit": "조원"
+      }
+    ],
+    "status": "supported",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-BALANCE-2027",
+    "text": "정부 2027년 예산안의 관리재정수지는 −3.1조원으로 GDP 대비 −0.1%다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "2027년 예산안",
+      "scope": "관리재정수지, 정부안",
+      "unit": "GDP 대비 %"
+    },
+    "premises": [
+      {
+        "text": "정부안이 전제한 명목 GDP",
+        "ref": "KFM-GDP-2027-IMPLIED"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L40",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 40행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      },
+      {
+        "source_uri": "https://viva100.com/article/20260901500647",
+        "doi": null,
+        "role": "secondary",
+        "locator": "브릿지경제 2026-09-01 기사",
+        "accessed": "2026-12-17",
+        "note": "−0.1%(−3조1000억원)"
+      }
+    ],
+    "source_check": {
+      "status": "secondary_confirmed",
+      "note": "보도로 확인했다. 금액과 비율이 같은 GDP로 맞는지 되계산했다."
+    },
+    "checks": [
+      {
+        "id": "balance-ratio",
+        "kind": "python",
+        "function": "ratio_pct",
+        "inputs": {
+          "numerator": "-3.1",
+          "denominator": "3146.6"
+        },
+        "inputs_sha256": "f1471ae2b0747a77d7aac4b5e297a8ff9f24c10719a107f87159a3f1de123a6e",
+        "expected": "-0.1",
+        "tolerance": "0.05",
+        "unit": "%"
+      }
+    ],
+    "status": "supported",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-SPEND-2027",
+    "text": "정부 2027년 예산안의 총지출은 820.9조원으로 전년보다 12.8% 늘었다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "2027년 예산안, 2026년 본예산 대비",
+      "scope": "총지출, 정부안",
+      "unit": "%"
+    },
+    "premises": [
+      {
+        "text": "총지출 증가액 93조원",
+        "ref": null,
+        "source_uri": "https://viva100.com/article/20260901500647"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L39",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 39행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      },
+      {
+        "source_uri": "https://viva100.com/article/20260901500647",
+        "doi": null,
+        "role": "secondary",
+        "locator": "브릿지경제 2026-09-01 기사",
+        "accessed": "2026-12-17"
+      },
+      {
+        "source_uri": "https://eiec.kdi.re.kr/policy/domesticView.do?ac=0000207966",
+        "doi": null,
+        "role": "secondary",
+        "locator": "KDI 경제정보센터 NABO 요약",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "secondary_confirmed",
+      "note": "증가액 93조원은 반올림된 보도 수치라 허용 오차를 0.05%p로 뒀다(계산값 12.78%)."
+    },
+    "checks": [
+      {
+        "id": "growth",
+        "kind": "python",
+        "function": "growth_pct",
+        "inputs": {
+          "current": "820.9",
+          "increase": "93.0"
+        },
+        "inputs_sha256": "b56efb15bc27679a45912ba885a5f1246009f9520674fe1058072168791a5fe5",
+        "expected": "12.8",
+        "tolerance": "0.05",
+        "unit": "%"
+      }
+    ],
+    "status": "supported",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-NABO-DEBT-2026",
+    "text": "국회예산정책처는 2026년 국가채무를 1,413.7조원, GDP 대비 43.3%로 전망한다.",
+    "domain": "재정",
+    "qualifiers": {
+      "time": "2026년, NABO 2026~2030 중기재정전망(2026-10)",
+      "scope": "대한민국 국가채무, NABO 전망",
+      "unit": "조원, GDP 대비 %"
+    },
+    "premises": [],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L44",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 44행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "unchecked",
+      "note": "NABO 원문을 열어 보지 않았다."
+    },
+    "checks": [],
+    "status": "mixed",
+    "counter_refs": [
+      {
+        "ref": "KFM-DEBT-2027",
+        "text": "같은 2026년을 정부는 본예산 기준 51.6%로 적는다. 제안서는 명목 GDP 기준 시점 차이로 설명하며, 두 비율이 함의하는 명목 GDP(약 3,264.9조원 대 2027년 약 3,146.6조원)도 서로 맞지 않는다."
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-NPS-RATE-PATH",
+    "text": "2025년 개정 국민연금법은 보험료율을 2026년부터 매년 0.5%p씩 올려 2033년 13%로 맞춘다.",
+    "domain": "연금",
+    "qualifiers": {
+      "time": "2026~2033년",
+      "scope": "국민연금 보험료율",
+      "unit": "%"
+    },
+    "premises": [
+      {
+        "text": "2025년 보험료율 9%",
+        "ref": null
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L13",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 13행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      },
+      {
+        "source_uri": "https://www.korea.kr/news/reporterView.do?newsId=148959850",
+        "doi": null,
+        "role": "secondary",
+        "locator": "대한민국 정책브리핑 기사",
+        "accessed": "2026-12-17",
+        "note": "2026년 9.5%, 2033년까지 13% 목표"
+      }
+    ],
+    "source_check": {
+      "status": "secondary_confirmed",
+      "note": "정책브리핑은 시작(9.5%)과 끝(13%)만 적는다. 매년 0.5%p는 두 값으로 계산한 결과와 같다."
+    },
+    "checks": [
+      {
+        "id": "path",
+        "kind": "python",
+        "function": "linear_path",
+        "inputs": {
+          "start": "9",
+          "step": "0.5",
+          "steps": "8"
+        },
+        "inputs_sha256": "d21f9c8a0d61c26333b0e354063eeac81ea1f6c118a177741b47c935d21d16a0",
+        "expected": "13",
+        "tolerance": "0",
+        "unit": "%"
+      },
+      {
+        "id": "lean:nps_rate_path",
+        "kind": "lean",
+        "file": "lean/FiscalClaims.lean",
+        "theorem": "nps_rate_path"
+      }
+    ],
+    "status": "supported",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-NPS-EXHAUST-2071",
+    "text": "개혁(보험료율 13%·소득대체율 43%)에 기금 수익률 5.5%를 가정하면 국민연금 기금은 2071년에 소진된다.",
+    "domain": "연금",
+    "qualifiers": {
+      "time": "장기 재정전망, 2023 인구추계 기준",
+      "scope": "국민연금 기금, 국민연금공단 추계",
+      "unit": "연도"
+    },
+    "premises": [
+      {
+        "text": "기금 수익률 5.5% 가정",
+        "ref": null
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L22",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 22행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      }
+    ],
+    "source_check": {
+      "status": "unchecked",
+      "note": "보험수리 모형이 필요해 이 시제품으로는 재계산할 수 없다. 공단 FAQ도 이번에 열어 보지 않았다."
+    },
+    "checks": [],
+    "status": "mixed",
+    "counter_refs": [
+      {
+        "ref": null,
+        "text": "국회예산정책처(2025.6)는 개혁 후 소진 시점을 2065년, 수익률 +1%p일 때 2073년으로 추계했다(제안서 같은 절).",
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L30"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  },
+  {
+    "claim_id": "KFM-BIRTHS-2025",
+    "text": "2025년 출생아 수는 25만 4,300명으로 전년보다 6.7% 늘었다.",
+    "domain": "인구",
+    "qualifiers": {
+      "time": "2025년, 2026-08 확정 발표(제안서 표기)",
+      "scope": "대한민국 출생아 수",
+      "unit": "명, %"
+    },
+    "premises": [
+      {
+        "text": "2024년 출생아 약 23만 8,400명(2026-02 잠정치 발표의 25만 4,500명 − 1만 6,100명)",
+        "ref": null,
+        "source_uri": "https://www.newsis.com/view/NISX20260225_0003525439"
+      }
+    ],
+    "sources": [
+      {
+        "source_uri": "https://github.com/ohhyeongeun/korea-fiscal-model/blob/2931e598bae52e379d77d6c60da5c7b2d72b1855/proposal.md#L61",
+        "doi": null,
+        "role": "claimed_in",
+        "locator": "proposal.md 61행",
+        "snapshot": "korea-fiscal-model@2931e59",
+        "accessed": "2026-12-17"
+      },
+      {
+        "source_uri": "https://www.newsis.com/view/NISX20260225_0003525439",
+        "doi": null,
+        "role": "secondary",
+        "locator": "뉴시스 2026-02-25 잠정치 보도",
+        "accessed": "2026-12-17",
+        "note": "25만 4,500명, +6.8%"
+      }
+    ],
+    "source_check": {
+      "status": "unchecked",
+      "note": "2026-02 잠정치는 25만 4,500명(+6.8%)이다. 제안서의 25만 4,300명(+6.7%)은 8월 확정치라고 적혀 있지만 확정치 원문은 확인하지 못했다."
+    },
+    "checks": [
+      {
+        "id": "growth",
+        "kind": "python",
+        "function": "change_pct",
+        "inputs": {
+          "previous": "238400",
+          "current": "254300"
+        },
+        "inputs_sha256": "222fc8e910ebb48d7f227336a34f38c5286866ce3322ca6dec59af929bc8ebaf",
+        "expected": "6.7",
+        "tolerance": "0.05",
+        "unit": "%"
+      }
+    ],
+    "status": "arithmetic_only",
+    "counter_refs": [],
+    "history": [
+      {
+        "date": "2026-12-17",
+        "change": "시범 레코드 생성"
+      }
+    ]
+  }
+]
