@@ -125,6 +125,27 @@ test('통행증이 있으면 바로 계속 보기 상태', { skip: !JSDOM && 'js
   b.dom.window.close();
 });
 
+test('pagehide는 unload 표시로 보내고 BFCache 진입·복원은 이탈로 보내지 않음', { skip: !JSDOM && 'jsdom 없음' }, async () => {
+  const b = boot('https://x.com/home', { reply: { pass: true } });
+  await sleep(50);
+  assert.equal(b.overlay(), null, '통행증으로 피드 안에 있음');
+  const persisted = new b.w.Event('pagehide');
+  Object.defineProperty(persisted, 'persisted', { value: true });
+  b.w.dispatchEvent(persisted);
+  await sleep(20);
+  assert.ok(!b.sent.some((m) => m.type === 'feed_leave'), 'BFCache 진입은 이탈이 아님');
+  const restored = new b.w.Event('pageshow');
+  Object.defineProperty(restored, 'persisted', { value: true });
+  b.w.dispatchEvent(restored);
+  await sleep(20);
+  assert.equal(b.sent.at(-1).type, 'pass_touch');
+  b.w.dispatchEvent(new b.w.Event('pagehide')); // 새로고침·이동·닫기
+  await sleep(20);
+  assert.deepEqual({ ...b.sent.at(-1) }, { type: 'feed_leave', site: 'x', unload: true },
+    '백그라운드가 새로고침인지 가릴 수 있게 unload 표시');
+  b.dom.window.close();
+});
+
 test('대기가 늘어난 이유를 알려 줌', { skip: !JSDOM && 'jsdom 없음' }, async () => {
   const b = boot('https://www.youtube.com/', { reply: { delay: 7, prior: 2 } });
   await sleep(50);

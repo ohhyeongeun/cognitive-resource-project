@@ -213,6 +213,81 @@ test('HTML 리포트: 외부 자원 없음, CSP 포함, 이스케이프', () => 
   assert.match(html, /마찰 방어율/);
 });
 
+test('DST 가을 되돌림 날(25시간) 구간 분할이 끝나고 날짜가 맞음', () => {
+  // 자정+24h 방식은 이 날 같은 날짜로 돌아와 무한 루프가 된다. 자식 프로세스에
+  // 시간대를 고정하고 timeout을 걸어, 회귀하면 멈추지 않고 실패하게 한다.
+  const { execFileSync } = require('node:child_process');
+  const script = `
+    const C = require(${JSON.stringify(require('node:path').join(__dirname, '..', 'core.js'))});
+    const start = new Date(2026, 10, 1, 0, 30).getTime(); // America/New_York 되돌림 날
+    const end = new Date(2026, 10, 2, 0, 30).getTime();
+    const parts = C.splitByDay([{ start, end }]);
+    console.log(JSON.stringify(parts.map((p) => [p.day, (p.end - p.start) / 60000])));
+    const r = C.weeklyReport([], new Date(2026, 10, 2, 12).getTime(), 3);
+    console.log(JSON.stringify(r.days.map((d) => d.day)));
+    const spring = C.splitByDay([{ start: new Date(2026, 2, 8, 0, 30).getTime(), end: new Date(2026, 2, 9, 0, 30).getTime() }]);
+    console.log(JSON.stringify(spring.map((p) => [p.day, (p.end - p.start) / 60000])));
+  `;
+  const out = execFileSync(process.execPath, ['-e', script], {
+    env: Object.assign({}, process.env, { TZ: 'America/New_York' }),
+    timeout: 5000, encoding: 'utf8',
+  }).trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(out[0], [['2026-11-01', 1470], ['2026-11-02', 30]]);
+  assert.deepEqual(out[1], ['2026-10-31', '2026-11-01', '2026-11-02']);
+  assert.deepEqual(out[2], [['2026-03-08', 1350], ['2026-03-09', 30]]); // 봄 앞당김(23시간)
+});
+
+test('몰입 구간: 피드에서 유휴·포커스 이탈 뒤 같은 페이지로 복귀해도 피드 시간으로 봄', () => {
+  const base = [
+    { type: 'active', t: at(9, 0) },
+    { type: 'hb', t: at(9, 5) },
+    { type: 'feed_attempt', t: at(9, 10), id: 'a1' },
+    { type: 'feed_continue', t: at(9, 10), id: 'a1' },
+    { type: 'hb', t: at(9, 15) },
+  ];
+  const tail = [
+    { type: 'hb', t: at(9, 45) },
+    { type: 'hb', t: at(9, 50) },
+    { type: 'feed_leave', t: at(9, 52) },
+    { type: 'hb', t: at(9, 57) },
+    { type: 'idle', t: at(10, 0) },
+  ];
+  const mins = (ev) => C.focusSegments(ev, at(11)).map((s) => [s.start, s.end].map((t) => new Date(t).toTimeString().slice(0, 5)));
+  // 유휴 뒤 복귀(active): 9:40~9:52 피드 시간은 세지 않는다
+  assert.deepEqual(mins([...base, { type: 'idle', t: at(9, 17) }, { type: 'active', t: at(9, 40) }, ...tail]),  [['09:00', '09:10'], ['09:52', '10:00']]);
+  // 포커스 이탈(blur) 뒤 같은 창으로 복귀(switch): 마찬가지
+  assert.deepEqual(mins([...base, { type: 'blur', t: at(9, 17) }, { type: 'switch', t: at(9, 40) }, ...tail]),  [['09:00', '09:10'], ['09:52', '10:00']]);
+  // 복귀한 뒤 다른 탭으로 전환하면 그때부터는 몰입으로 센다
+  const switched = [...base, { type: 'idle', t: at(9, 17) }, { type: 'active', t: at(9, 40) },
+    { type: 'switch', t: at(9, 42) }, { type: 'hb', t: at(9, 47) }, { type: 'idle', t: at(9, 50) }];
+  assert.deepEqual(mins(switched), [['09:00', '09:10'], ['09:42', '09:50']]);
+});
+
+test('주간 리포트: 자정을 넘긴 결과는 시도한 날짜에 귀속', () => {
+  const attempt = new Date(2026, 11, 14, 23, 59, 59).getTime();
+  const now = at(12, 0, 15);
+  const ev = [
+    { type: 'feed_attempt', site: 'youtube', t: attempt, id: 'a1' },
+    { type: 'feed_continue', site: 'youtube', t: attempt + 3000, id: 'a1' },
+    { type: 'feed_attempt', site: 'x', t: attempt, id: 'b1' },
+    { type: 'feed_giveup', site: 'x', t: attempt + 3000, id: 'b1' },
+    // 같은 시도에 대한 중복 결과는 한 번만 센다
+    { type: 'feed_continue', site: 'youtube', t: attempt + 4000, id: 'a1' },
+  ];
+  const r = C.weeklyReport(ev, now, 7);
+  const prev = r.days[5];
+  assert.equal(prev.day, '2026-12-14');
+  assert.deepEqual([prev.attempts, prev.continued, prev.gaveUp, prev.defended, prev.defenseRate], [2, 1, 1, 1, 0.5]);
+  assert.deepEqual([r.days[6].attempts, r.days[6].continued, r.days[6].gaveUp], [0, 0, 0]);
+  assert.equal(r.total.defenseRate, 0.5);
+  // 오늘만 보면 어제 시도의 결과는 오늘에 섞이지 않는다
+  const today = C.weeklyReport(ev, now, 1).days[0];
+  assert.deepEqual([today.attempts, today.continued, today.defenseRate], [0, 0, null]);
+  // id가 없거나 맞는 시도가 없는 결과는 자기 날짜에 센다(기존 기록 호환)
+  const orphan = C.weeklyReport([{ type: 'feed_giveup', t: at(9, 0, 15) }], now, 7);
+  assert.equal(orphan.days[6].gaveUp, 1);
+});
+
 test('중앙값', () => {
   assert.equal(C.median([]), null);
   assert.equal(C.median([5, 1, 3]), 3);

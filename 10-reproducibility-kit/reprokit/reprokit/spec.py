@@ -93,7 +93,30 @@ def _strip_comment(line: str) -> str:
     return line.rstrip()
 
 
+def _try_json_document(text: str) -> tuple[bool, Any]:
+    """JSON으로 쓴 YAML 문서(흐름 매핑·목록)를 읽는다. JSON은 YAML의 부분집합이다.
+
+    문서 표시(``---``/``...``)를 걷어낸 뒤 최상위가 ``{``나 ``[``로 시작할 때만
+    시도한다. YAML 흐름 표기(``{a: 1}``)처럼 JSON이 아니면 (False, None)을 돌려
+    일반 YAML 파서로 넘긴다.
+    """
+    body = text.strip().lstrip("\ufeff").strip()
+    if body.startswith("---") and (len(body) == 3 or body[3] in " \t\r\n"):
+        body = body[3:].strip()
+    if body.endswith("...") and (len(body) == 3 or body[-4] in " \t\r\n"):
+        body = body[:-3].strip()
+    if not body.startswith(("{", "[")):
+        return False, None
+    try:
+        return True, json.loads(body)
+    except ValueError:
+        return False, None
+
+
 def _mini_yaml(text: str) -> Any:
+    is_json, value = _try_json_document(text)
+    if is_json:
+        return value
     lines = []
     for raw in text.splitlines():
         if raw.strip().startswith("---"):
@@ -101,6 +124,11 @@ def _mini_yaml(text: str) -> Any:
         line = _strip_comment(raw)
         if line.strip():
             lines.append((len(line) - len(line.lstrip(" ")), line.strip()))
+    if lines and lines[0][1].startswith(("{", "[")):
+        # 최상위 흐름 매핑·목록 (JSON이 아닌 YAML 흐름 표기 포함, 여러 줄 가능)
+        flow = _scalar(" ".join(text for _, text in lines))
+        if isinstance(flow, (dict, list)):
+            return flow
 
     def parse_block(i: int, indent: int) -> tuple[Any, int]:
         if i >= len(lines):
@@ -162,6 +190,10 @@ def _is_key(text: str) -> bool:
 
 
 def load_yaml(text: str) -> Any:
+    # JSON 형식으로 쓴 repro.yaml은 PyYAML 유무와 무관하게 같은 값으로 읽는다.
+    is_json, value = _try_json_document(text)
+    if is_json:
+        return value
     try:
         import yaml  # type: ignore
     except ImportError:
@@ -239,7 +271,7 @@ def _safe_rel(path: Any, name: str) -> str:
     if not isinstance(path, str) or not path:
         raise SpecError(f"{name} 경로가 비어 있습니다")
     norm = os.path.normpath(path)
-    if os.path.isabs(norm) or norm.startswith(".."):
+    if os.path.isabs(norm) or norm == "." or norm == ".." or norm.startswith(".." + os.sep):
         raise SpecError(f"{name} 경로는 저장소 안의 상대 경로여야 합니다: {path}")
     return norm
 

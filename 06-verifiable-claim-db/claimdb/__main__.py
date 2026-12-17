@@ -77,7 +77,7 @@ def cmd_export(args):
 
 def cmd_hash(args):
     """python 검사의 inputs_sha256을 계산한다. --write면 파일에 기록한다."""
-    for path in sorted(Path(args.claims).glob("*.json")):
+    for path in core.claim_files(args.claims):
         data = json.loads(path.read_text(encoding="utf-8"))
         records = data if isinstance(data, list) else [data]
         changed = False
@@ -121,7 +121,11 @@ def main(argv=None):
     p.set_defaults(func=cmd_hash)
 
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except core.ClaimError as e:
+        print(f"오류: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

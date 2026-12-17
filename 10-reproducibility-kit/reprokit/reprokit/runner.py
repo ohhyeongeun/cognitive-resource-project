@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import os
+import selectors
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,10 @@ from .spec import Spec
 COPY_IGNORE = shutil.ignore_patterns(".git", "node_modules", ".venv", "venv", "__pycache__",
                                      ".lake", ".reprokit*", ".pytest_cache", ".mypy_cache")
 LOG_LIMIT = 20_000
+# 꼬리 버퍼는 바이트 단위로 자르되, UTF-8 한 글자가 최대 4바이트이므로
+# LOG_LIMIT 글자 꼬리를 온전히 담을 만큼만 유지한다 (스트림당 상한 고정).
+LOG_BUFFER_BYTES = LOG_LIMIT * 4
+_READ_CHUNK = 65_536
 
 SITECUSTOMIZE = '''\
 # reprokit이 넣은 시드 고정 훅. 없는 라이브러리는 건너뛴다.
@@ -135,23 +140,112 @@ def _tail(data: bytes | str | None) -> str:
     return data[-LOG_LIMIT:]
 
 
+def _append_tail(buf: bytearray, chunk: bytes) -> None:
+    buf += chunk
+    overflow = len(buf) - LOG_BUFFER_BYTES
+    if overflow > 0:
+        del buf[:overflow]
+
+
+def _kill_group(proc: subprocess.Popen) -> None:
+    try:
+        os.killpg(proc.pid, 9)
+    except (ProcessLookupError, PermissionError, OSError):
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+
 def _run(cmd: list[str], cwd: str, env: dict[str, str], timeout: int, memory_mb: int | None):
+    """명령을 실행하며 stdout·stderr를 상한 있는 꼬리 버퍼로만 흘려보낸다.
+
+    communicate()는 전체 출력을 메모리에 쌓으므로, 파이프를 직접 읽어
+    스트림마다 LOG_BUFFER_BYTES까지만 유지한다. 시간 상한을 넘기면
+    프로세스 그룹을 죽이고, 그때까지의 꼬리를 돌려준다.
+    """
     start = time.monotonic()
     try:
         proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 preexec_fn=_limits(memory_mb) if os.name == "posix" else None)
     except FileNotFoundError as exc:
         return 127, False, time.monotonic() - start, "", f"명령을 찾지 못했습니다: {exc}"
-    try:
-        out, err = proc.communicate(timeout=timeout)
-        return proc.returncode, False, time.monotonic() - start, _tail(out), _tail(err)
-    except subprocess.TimeoutExpired:
+    if os.name != "posix":  # pragma: no cover - 선택자 기반 배수는 POSIX 전용
         try:
-            os.killpg(proc.pid, 9)
-        except (ProcessLookupError, PermissionError, OSError):
+            out, err = proc.communicate(timeout=timeout)
+            return proc.returncode, False, time.monotonic() - start, _tail(out), _tail(err)
+        except subprocess.TimeoutExpired:
             proc.kill()
-        out, err = proc.communicate()
-        return None, True, time.monotonic() - start, _tail(out), _tail(err)
+            out, err = proc.communicate()
+            return None, True, time.monotonic() - start, _tail(out), _tail(err)
+
+    buffers: dict[int, bytearray] = {}
+    selector = selectors.DefaultSelector()
+    for stream in (proc.stdout, proc.stderr):
+        assert stream is not None
+        fd = stream.fileno()
+        os.set_blocking(fd, False)
+        buffers[fd] = bytearray()
+        selector.register(fd, selectors.EVENT_READ)
+    out_fd = proc.stdout.fileno() if proc.stdout else -1
+    err_fd = proc.stderr.fileno() if proc.stderr else -1
+    deadline = start + timeout if timeout is not None else None
+    kill_deadline: float | None = None
+    timed_out = False
+    try:
+        while True:
+            now = time.monotonic()
+            if deadline is not None and not timed_out and now >= deadline:
+                timed_out = True
+                kill_deadline = now + 5
+                _kill_group(proc)
+            if timed_out and kill_deadline is not None and now >= kill_deadline:
+                break
+            if proc.poll() is not None and not selector.get_map():
+                break
+            if selector.get_map():
+                wait = 0.05
+                if deadline is not None and not timed_out:
+                    wait = min(wait, max(0.0, deadline - now))
+                elif kill_deadline is not None:
+                    wait = min(wait, max(0.0, kill_deadline - now))
+                for key, _ in selector.select(wait):
+                    try:
+                        chunk = os.read(key.fd, _READ_CHUNK)
+                    except BlockingIOError:
+                        continue
+                    except OSError:
+                        chunk = b""
+                    if chunk:
+                        _append_tail(buffers[key.fd], chunk)
+                    else:
+                        selector.unregister(key.fd)
+            else:
+                # 파이프는 닫혔지만 프로세스가 아직 살아 있음
+                wait = 0.05
+                if deadline is not None and not timed_out:
+                    wait = min(wait, max(0.0, deadline - now))
+                try:
+                    proc.wait(timeout=wait)
+                except subprocess.TimeoutExpired:
+                    pass
+    finally:
+        selector.close()
+        if proc.poll() is None:
+            _kill_group(proc)
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:  # pragma: no cover - SIGKILL 뒤에도 안 죽는 경우
+                proc.kill()
+                proc.wait()
+        for stream in (proc.stdout, proc.stderr):
+            if stream is not None:
+                try:
+                    stream.close()
+                except OSError:
+                    pass
+    return (None if timed_out else proc.returncode), timed_out, time.monotonic() - start, \
+        _tail(bytes(buffers.get(out_fd, b""))), _tail(bytes(buffers.get(err_fd, b"")))
 
 
 def prepare_workdir(repo: str, base: str | None = None) -> tuple[str, str]:
@@ -165,6 +259,55 @@ def prepare_workdir(repo: str, base: str | None = None) -> tuple[str, str]:
     with open(os.path.join(hook, "sitecustomize.py"), "w", encoding="utf-8") as fh:
         fh.write(SITECUSTOMIZE)
     return work, home
+
+
+def clear_declared_outputs(workdir: str, outputs) -> list[str]:
+    """실행 폴더에 이미 들어 있는 선언 산출물을 지운다. 실패 목록을 돌려준다.
+
+    복사된 저장소에 산출물이 커밋돼 있으면 아무것도 만들지 않는
+    엔트리포인트도 그 파일을 근거로 통과할 수 있으므로, 감사 대상 코드를
+    돌리기 전에 지워 실행이 실제로 만든 것만 비교하게 한다.
+
+    링크를 따라 작업 폴더 밖을 지우지 않는다: 산출물 자체가 링크면 링크만
+    지우고, 중간 폴더가 밖을 가리키는 링크면 그 링크를 지운다. 중간 링크가
+    작업 폴더 안을 가리키면 따라 들어가 그 안의 산출물만 지운다.
+    """
+    errors: list[str] = []
+    root = os.path.realpath(workdir)
+    for out in outputs:
+        rel = os.path.normpath(out.path)
+        if rel in ("", ".", "..") or os.path.isabs(rel) or rel.startswith(".." + os.sep):
+            errors.append(f"선언 산출물 경로가 작업 폴더 밖입니다: {out.path}")
+            continue
+        parts = rel.split(os.sep)
+        current = root
+        try:
+            for part in parts[:-1]:
+                current = os.path.join(current, part)
+                if os.path.islink(current):
+                    target = os.path.realpath(current)
+                    if target != root and not target.startswith(root + os.sep):
+                        os.unlink(current)
+                        current = ""
+                        break
+                    current = target
+                elif not os.path.lexists(current):
+                    current = ""
+                    break
+                elif not os.path.isdir(current):
+                    current = ""  # 중간이 파일이면 그 아래 산출물은 있을 수 없음
+                    break
+            if not current:
+                continue
+            target_path = os.path.join(current, parts[-1])
+            if os.path.islink(target_path) or os.path.isfile(target_path) \
+                    or (os.path.lexists(target_path) and not os.path.isdir(target_path)):
+                os.unlink(target_path)
+            elif os.path.isdir(target_path):
+                shutil.rmtree(target_path)
+        except OSError as exc:
+            errors.append(f"기존 산출물을 지우지 못했습니다: {out.path}: {exc}")
+    return errors
 
 
 def run_local(repo: str, spec: Spec, allow_network: bool = False) -> RunResult:
@@ -183,6 +326,11 @@ def run_local(repo: str, spec: Spec, allow_network: bool = False) -> RunResult:
     env = pinned_env(spec, home, extra_path)
     env["PYTHONPATH"] = os.path.join(root, "hook")
 
+    # 커밋돼 있던 산출물은 감사 대상 코드를 돌리기 전에 지운다
+    clear_errors = clear_declared_outputs(work, spec.outputs)
+    if clear_errors:
+        return RunResult("local", None, False, 0.0, work, False, "", "\n".join(clear_errors),
+                         setup_ok=False, notes=clear_errors)
     for step in spec.setup:
         code, timed_out, _dur, out, err = _run(step, work, env, spec.timeout_sec, spec.memory_mb)
         if code != 0 or timed_out:
@@ -192,6 +340,11 @@ def run_local(repo: str, spec: Spec, allow_network: bool = False) -> RunResult:
         if os.path.isdir(venv_bin) and venv_bin not in env["PATH"]:
             env["PATH"] = venv_bin + os.pathsep + env["PATH"]
 
+    # setup이 만들어 둔 산출물도 엔트리포인트의 결과로 치지 않는다
+    clear_errors = clear_declared_outputs(work, spec.outputs)
+    if clear_errors:
+        return RunResult("local", None, False, 0.0, work, False, "", "\n".join(clear_errors),
+                         setup_ok=False, notes=clear_errors)
     cmd = list(spec.entrypoint)
     isolated = False
     if not (spec.network or allow_network):
@@ -206,6 +359,11 @@ def run_local(repo: str, spec: Spec, allow_network: bool = False) -> RunResult:
 
 def run_docker(repo: str, spec: Spec) -> RunResult:
     work, home = prepare_workdir(repo)
+    # 커밋돼 있던 산출물은 빌드·실행 전에 지운다 (이미지에도 들어가지 않게)
+    clear_errors = clear_declared_outputs(work, spec.outputs)
+    if clear_errors:
+        return RunResult("docker", None, False, 0.0, work, True, "", "\n".join(clear_errors),
+                         setup_ok=False, notes=clear_errors)
     image = spec.container.get("image")
     notes = []
     if not image:
@@ -227,7 +385,11 @@ def run_docker(repo: str, spec: Spec) -> RunResult:
         args += ["-e", f"{key}={value}"]
     setup = " && ".join(" ".join(_q(p) for p in step) for step in spec.setup)
     entry = " ".join(_q(p) for p in spec.entrypoint)
-    script = f"mkdir -p /tmp/home/tmp && {setup + ' && ' if setup else ''}{entry}"
+    # setup이 만들어 둔 산출물도 엔트리포인트의 결과로 치지 않는다
+    clear = ""
+    if spec.outputs:
+        clear = "rm -rf -- " + " ".join(_q("./" + os.path.normpath(o.path)) for o in spec.outputs) + " && "
+    script = f"mkdir -p /tmp/home/tmp && {setup + ' && ' if setup else ''}{clear}{entry}"
     if spec.setup and not spec.network:
         notes.append("컨테이너 모드에서는 setup도 네트워크 없이 실행됩니다. 의존성은 이미지에 넣어 두세요")
     code, timed_out, dur, out, err = _run(args + [image, "sh", "-c", script], work, dict(os.environ),

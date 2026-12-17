@@ -112,17 +112,40 @@ def compare_values(key: str, expected: Any, actual: Any, atol: float, rtol: floa
     return Item(key, expected, actual, None, None, expected == actual)
 
 
-def _flatten(obj: Any, prefix: str = "$") -> dict[str, Any]:
-    out: dict[str, Any] = {}
+# JSON 경로 조각: ("k", 키) | ("i", 인덱스) | ("len",) — 문자열로 이으면
+# {"a": {"b": 1}, "a.b": 2}처럼 점·대괄호가 든 키와 중첩 경로가 충돌하므로
+# 내부에서는 튜플 경로를 쓰고, 표시할 때만 겹치지 않는 표기로 바꾼다.
+_Path = tuple  # tuple[tuple[str, Any], ...]
+_IDENT_RE = re.compile(r"[^\W\d]\w*\Z", re.UNICODE)
+
+
+def _display_path(path: _Path) -> str:
+    parts = ["$"]
+    for seg in path:
+        if seg[0] == "k":
+            key = seg[1]
+            if _IDENT_RE.match(key):
+                parts.append(f".{key}")
+            else:
+                parts.append(f"[{json.dumps(key, ensure_ascii=False)}]")
+        elif seg[0] == "i":
+            parts.append(f"[{seg[1]}]")
+        else:  # 목록 길이: 같은 이름의 키($.a.length)와 겹치지 않게 표시
+            parts.append("[#length]")
+    return "".join(parts)
+
+
+def _flatten(obj: Any, prefix: _Path = ()) -> dict[_Path, Any]:
+    out: dict[_Path, Any] = {}
     if isinstance(obj, dict):
         for k in sorted(obj):
-            out.update(_flatten(obj[k], f"{prefix}.{k}"))
+            out.update(_flatten(obj[k], prefix + (("k", k),)))
         if not obj:
             out[prefix] = {}
     elif isinstance(obj, list):
         for i, v in enumerate(obj):
-            out.update(_flatten(v, f"{prefix}[{i}]"))
-        out[f"{prefix}.length"] = len(obj)
+            out.update(_flatten(v, prefix + (("i", i),)))
+        out[prefix + (("len",),)] = len(obj)
     else:
         out[prefix] = obj
     return out
@@ -147,13 +170,14 @@ def diff_json(exp_path: str, act_path: str, rel: str, atol: float, rtol: float) 
     with open(act_path, encoding="utf-8") as fh:
         actual = _flatten(json.load(fh))
     items = []
-    for key in sorted(set(expected) | set(actual)):
-        if key not in actual:
-            items.append(Item(key, expected[key], "<없음>", ok=False))
-        elif key not in expected:
-            items.append(Item(key, "<없음>", actual[key], ok=False))
+    for path in sorted(set(expected) | set(actual), key=_display_path):
+        key = _display_path(path)
+        if path not in actual:
+            items.append(Item(key, expected[path], "<없음>", ok=False))
+        elif path not in expected:
+            items.append(Item(key, "<없음>", actual[path], ok=False))
         else:
-            items.append(compare_values(key, expected[key], actual[key], atol, rtol))
+            items.append(compare_values(key, expected[path], actual[path], atol, rtol))
     return _collect(OutputDiff(rel, "json", "match"), items)
 
 
@@ -273,11 +297,46 @@ def compare_output(workdir: str, repo: str, out_spec, atol: float, rtol: float,
         return OutputDiff(out_spec.path, kind, "error", message=f"비교 중 오류: {exc}")
 
 
+def _signature(path: str):
+    """파일·폴더·링크의 비교용 지문. 없으면 None."""
+    if os.path.islink(path):
+        return ("link", os.readlink(path))
+    if os.path.isdir(path):
+        entries = []
+        for dirpath, dirnames, filenames in os.walk(path):
+            dirnames.sort()
+            for name in dirnames:
+                full = os.path.join(dirpath, name)
+                if os.path.islink(full):
+                    entries.append((os.path.relpath(full, path), ("link", os.readlink(full))))
+                else:
+                    entries.append((os.path.relpath(full, path), ("dir",)))
+            # 링크인 폴더는 따라가지 않는다 (위 entries에 링크 자체가 기록됨)
+            dirnames[:] = [d for d in dirnames if not os.path.islink(os.path.join(dirpath, d))]
+            for name in sorted(filenames):
+                full = os.path.join(dirpath, name)
+                entries.append((os.path.relpath(full, path), _signature(full)))
+        return ("dir", tuple(entries))
+    if os.path.isfile(path):
+        return ("file", _sha(path))
+    if os.path.lexists(path):
+        return ("other",)
+    return None
+
+
 def compare_runs(first_dir: str, second_dir: str, outputs) -> list[str]:
-    """같은 명세로 두 번 돌린 산출물이 바이트 단위로 같은지 본다 (반복 가능성)."""
+    """같은 명세로 두 번 돌린 산출물이 바이트 단위로 같은지 본다 (반복 가능성).
+
+    한쪽에만 있는 산출물(반복 실행에서 만들어지지 않은 경우 포함)도 다른 것으로 본다.
+    """
     differing = []
     for out in outputs:
         a, b = os.path.join(first_dir, out.path), os.path.join(second_dir, out.path)
-        if os.path.exists(a) and os.path.exists(b) and _sha(a) != _sha(b):
+        try:
+            sig_a, sig_b = _signature(a), _signature(b)
+        except OSError:
+            differing.append(out.path)
+            continue
+        if sig_a != sig_b:
             differing.append(out.path)
     return differing

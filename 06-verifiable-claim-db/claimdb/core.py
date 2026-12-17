@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 from fractions import Fraction
 from pathlib import Path
 
@@ -33,9 +34,19 @@ def inputs_digest(inputs):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def claim_files(directory=CLAIMS_DIR):
+    """주장 JSON 파일 목록. 폴더가 없거나 폴더가 아니면 빈 DB로 속이지 않고 거부한다."""
+    directory = Path(directory)
+    if not directory.exists():
+        raise ClaimError(f"주장 폴더가 없음: {directory}")
+    if not directory.is_dir():
+        raise ClaimError(f"주장 폴더가 폴더가 아님: {directory}")
+    return sorted(directory.glob("*.json"))
+
+
 def load_claims(directory=CLAIMS_DIR):
     claims = []
-    for path in sorted(Path(directory).glob("*.json")):
+    for path in claim_files(directory):
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         records = data if isinstance(data, list) else [data]
@@ -102,21 +113,133 @@ def run_python_check(chk):
             "computed": f"{float(value):.6g}", "expected": chk["expected"], "tolerance": chk["tolerance"]}
 
 
+_LEAN_CHAR_RE = re.compile(r"'(?:\\.|[^'\\\n])'")
+_LEAN_RAW_STRING_RE = re.compile(r'r(#+)"')
+_LEAN_SCOPE_RE = re.compile(r"^[ \t]*(namespace|section|end)\b[ \t]*([^\s]+)?", re.MULTILINE)
+
+
+def _blank(span):
+    """주석·문자열 구간을 공백으로 지우되 줄바꿈은 남겨 위치를 보존한다."""
+    return "".join("\n" if ch == "\n" else " " for ch in span)
+
+
+def _strip_lean_comments(text):
+    """Lean 주석(--, 중첩되는 /- -/ 및 /-- -/, /-! -/)과 문자열·문자 리터럴을 지운다.
+
+    주석 처리된 `theorem` 선언이나 문자열 속 단어가 실제 선언으로 잡히지 않게,
+    또 주석 속 sorry가 실제 사용으로 잡히지 않게 하기 위함이다.
+    """
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text.startswith("--", i):  # 줄 주석
+            j = text.find("\n", i)
+            j = n if j == -1 else j
+            out.append(_blank(text[i:j]))
+            i = j
+        elif text.startswith("/-", i):  # 블록·문서 주석 (중첩 가능)
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if text.startswith("/-", j):
+                    depth, j = depth + 1, j + 2
+                elif text.startswith("-/", j):
+                    depth, j = depth - 1, j + 2
+                else:
+                    j += 1
+            out.append(_blank(text[i:j]))
+            i = j
+        elif text[i] == '"':  # 문자열 리터럴
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                elif text[j] == '"':
+                    j += 1
+                    break
+                else:
+                    j += 1
+            out.append(_blank(text[i:j]))
+            i = j
+        elif (m := _LEAN_RAW_STRING_RE.match(text, i)) and not (i and (text[i - 1].isalnum() or text[i - 1] in "_'")):
+            closer = '"' + m.group(1)  # 원시 문자열 r#"..."#
+            j = text.find(closer, m.end())
+            j = n if j == -1 else j + len(closer)
+            out.append(_blank(text[i:j]))
+            i = j
+        elif text[i] == "'" and not (i and (text[i - 1].isalnum() or text[i - 1] in "_'")) \
+                and (m := _LEAN_CHAR_RE.match(text, i)):  # 문자 리터럴 (식별자의 '와 구분)
+            out.append(_blank(m.group()))
+            i = m.end()
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def _theorem_decl_re(theorem):
+    return re.compile(rf"\btheorem\s+{re.escape(theorem)}(?![\w'])")
+
+
+def _qualified_theorem_name(stripped, theorem):
+    """선언이 놓인 namespace를 붙인 전체 이름. section 이름은 붙지 않는다."""
+    match = _theorem_decl_re(theorem).search(stripped)
+    if match is None:
+        return theorem
+    stack = []  # (종류, 이름)
+    for m in _LEAN_SCOPE_RE.finditer(stripped, 0, match.start()):
+        kind, name = m.group(1), m.group(2)
+        if kind in ("namespace", "section"):
+            stack.append((kind, name))
+        elif stack:  # end: 이름이 맞으면 그 항목까지, 아니면 가장 안쪽을 닫는다
+            for k in range(len(stack) - 1, -1, -1):
+                if name is None or stack[k][1] == name or (stack[k][1] or "").endswith("." + name):
+                    del stack[k:]
+                    break
+            else:
+                stack.pop()
+    parts = [name for kind, name in stack if kind == "namespace" and name]
+    return ".".join(parts + [theorem])
+
+
+def _lean_source_with_check(text, theorem):
+    """원본 끝에 `#check @<전체 이름>`을 붙여, 컴파일 시 정리가 환경에 있는지 강제한다."""
+    qualified = _qualified_theorem_name(_strip_lean_comments(text), theorem)
+    sep = "" if text.endswith("\n") else "\n"
+    return f"{text}{sep}#check @{qualified}\n"
+
+
 def run_lean_check(chk, base_dir, compile_lean):
     path = Path(base_dir) / chk["file"]
     if not path.exists():
         return {"result": "fail", "detail": f"{chk['file']} 없음"}
     text = path.read_text(encoding="utf-8")
-    if not re.search(rf"\btheorem\s+{re.escape(chk['theorem'])}\b", text):
+    stripped = _strip_lean_comments(text)
+    if not _theorem_decl_re(chk["theorem"]).search(stripped):
         return {"result": "fail", "detail": f"정리 {chk['theorem']} 없음"}
-    if FORBIDDEN_LEAN.search(re.sub(r"--.*", "", text)):
+    if FORBIDDEN_LEAN.search(stripped):
         return {"result": "fail", "detail": "sorry/admit/axiom 사용"}
     if not compile_lean:
         return {"result": "static_ok", "detail": "선언만 확인(컴파일은 --lean)"}
     lean = shutil.which("lean")
     if lean is None:
         return {"result": "fail", "detail": "--lean을 줬지만 lean 실행 파일이 없음"}
-    proc = subprocess.run([lean, path.name], cwd=path.parent, capture_output=True, text=True)
+    # #check를 붙인 임시 복사본을 같은 폴더에서 컴파일한다(상대 경로 참조 보존).
+    # 정리가 주석뿐이거나 이름이 다르면 unknown identifier로 컴파일이 실패한다.
+    try:
+        tmp = tempfile.NamedTemporaryFile(
+            "w", suffix=".lean", prefix=".claimdb-check-", dir=path.parent,
+            encoding="utf-8", delete=False)
+    except OSError:
+        tmp = tempfile.NamedTemporaryFile(
+            "w", suffix=".lean", prefix="claimdb-check-", encoding="utf-8", delete=False)
+    try:
+        with tmp:
+            tmp.write(_lean_source_with_check(text, chk["theorem"]))
+        tmp_path = Path(tmp.name)
+        target = tmp_path.name if tmp_path.resolve().parent == path.parent.resolve() else str(tmp_path.resolve())
+        proc = subprocess.run([lean, target], cwd=path.parent,
+                              capture_output=True, text=True)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
     if proc.returncode != 0:
         return {"result": "fail", "detail": (proc.stdout + proc.stderr)[-400:]}
     return {"result": "pass"}
@@ -126,15 +249,17 @@ def allowed_statuses(check_results, source_status, has_counter):
     """검사 결과와 출처 확인 상태로부터 허용되는 status 집합을 정한다.
 
     수치가 재현되지 않으면 supported로 적을 수 없고, 출처를 확인하지 않았으면
-    계산이 맞아도 supported가 아니라 arithmetic_only다. 반론이 연결되어 있으면 mixed도 허용한다.
+    계산이 맞아도 supported가 아니라 arithmetic_only다. mixed(근거와 반론 병기)는
+    반론(counter_refs)이 실제로 연결된 경우에만 허용한다. 검사 실패나 출처 모순만으로
+    mixed를 허용하면, 반론이 없는데도 내보내기 문구가 반론이 있다고 주장하게 된다.
     """
     results = [r["result"] for r in check_results]
     if "input_changed" in results:
         return set()  # 입력이 바뀌면 사람이 다시 판정해야 한다
     if "fail" in results:
-        allowed = {"contradicted", "mixed"}
+        allowed = {"contradicted"}
     elif source_status == "contradicted":
-        allowed = {"contradicted", "mixed"}
+        allowed = {"contradicted"}
     elif source_status in ("primary_confirmed", "secondary_confirmed"):
         allowed = {"supported"}
     elif results:

@@ -156,8 +156,10 @@
   // ── 지표 계산 ────────────────────────────────────────────────────
   const BREAK_TYPES = new Set(['feed_attempt', 'idle', 'blur']);
   // 피드를 계속 보는 동안의 활동은 몰입 블록으로 세지 않는다.
-  // 아래 이벤트가 오면 피드 상태가 끝난 것으로 본다.
-  const FEED_EXIT_TYPES = new Set(['feed_leave', 'feed_giveup', 'switch', 'active']);
+  // 피드 점유는 아래 이벤트에서만 끝난다. 유휴·잠금·포커스 이탈(idle/blur)과
+  // 그 뒤의 복귀(active, 중단 직후 첫 switch)는 중단일 뿐 이탈이 아니므로,
+  // 같은 피드 페이지로 돌아온 뒤의 활동도 여전히 피드 시간으로 본다.
+  const FEED_EXIT_TYPES = new Set(['feed_leave', 'feed_giveup', 'switch']);
 
   /**
    * 몰입 구간(segment) 목록을 만든다.
@@ -171,6 +173,7 @@
     let start = null;
     let last = null;
     let inFeed = false;
+    let interrupted = false; // idle/blur로 끊긴 상태. 복귀 신호 하나는 이탈로 세지 않는다.
     const close = (end) => {
       if (start !== null && end > start) segs.push({ start, end });
       start = null;
@@ -180,14 +183,18 @@
       if (e.t > now) break;
       if (BREAK_TYPES.has(e.type)) {
         if (start !== null) close(e.t - last > MAX_GAP_MS ? last : e.t);
-        if (e.type !== 'feed_attempt') inFeed = false;
+        // 피드 점유는 중단과 별개로 유지한다(같은 페이지로 복귀할 수 있다).
+        interrupted = e.type !== 'feed_attempt';
         continue;
       }
-      if (e.type === 'feed_continue') { inFeed = true; continue; }
+      if (e.type === 'feed_continue') { inFeed = true; interrupted = false; continue; }
       if (inFeed) {
+        if (e.type === 'active') { interrupted = false; continue; }
+        if (e.type === 'switch' && interrupted) { interrupted = false; continue; }
         if (!FEED_EXIT_TYPES.has(e.type)) continue;
         inFeed = false;
       }
+      interrupted = false;
       if (start === null) { start = e.t; last = e.t; continue; }
       if (e.t - last > MAX_GAP_MS) { close(last); start = e.t; last = e.t; continue; }
       last = e.t;
@@ -200,6 +207,13 @@
     const d = new Date(t);
     d.setHours(0, 0, 0, 0);
     return d.getTime();
+  }
+
+  // 달력 날짜 기준 덧셈. 24시간을 더하면 DST 전환일에 같은 날짜로 돌아올 수 있다
+  // (가을 되돌림 날은 25시간이라 자정+24h가 같은 날 23시다).
+  function addLocalDays(t, n) {
+    const d = new Date(t);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime();
   }
 
   function dayKey(t) {
@@ -215,9 +229,9 @@
     for (const s of segs) {
       let a = s.start;
       while (a < s.end) {
-        const nextMidnight = startOfLocalDay(a) + DAY + 1000; // DST 여유
-        const dayEnd = startOfLocalDay(nextMidnight);
+        const dayEnd = addLocalDays(a, 1); // 다음 날 자정(DST 전환일에도 전진한다)
         const b = Math.min(s.end, dayEnd);
+        if (b <= a) break; // 자정이 없는 시간대 등 비정상 입력에서 무한 루프 방지
         out.push({ day: dayKey(a), start: a, end: b });
         a = b;
       }
@@ -244,26 +258,44 @@
    */
   function weeklyReport(events, now, days) {
     const n = days || 7;
-    const firstDay = startOfLocalDay(now) - (n - 1) * DAY;
-    const from = startOfLocalDay(firstDay + 12 * HOUR); // DST 보정
+    const from = addLocalDays(now, -(n - 1));
     const inRange = (events || []).filter((e) => e && e.t >= from && e.t <= now);
 
     const keys = [];
-    for (let i = 0; i < n; i++) keys.push(dayKey(startOfLocalDay(from + i * DAY + 12 * HOUR)));
+    for (let i = 0; i < n; i++) keys.push(dayKey(addLocalDays(from, i)));
     const rows = new Map(keys.map((k) => [k, {
       day: k, attempts: 0, continued: 0, gaveUp: 0, defended: 0, defenseRate: null,
       longestFocusMin: 0, activeMin: 0, switches: 0, switchesPerHour: null, bySite: {},
     }]));
 
-    for (const e of inRange) {
+    // 결과(계속 보기·포기)는 id로 원래 시도와 맞춰 시도한 날짜에 귀속한다.
+    // 23:59:59에 시도해 자정 뒤에 계속 보기를 눌러도 같은 날의 결과다.
+    // 범위 밖 시도에 대한 결과나 범위 안 시도에 대한 늦은 결과도 이 규칙을 따른다.
+    const all = (events || []).filter((e) => e && Number.isFinite(e.t) && e.t <= now);
+    const attemptById = new Map();
+    for (const e of all) {
+      if (e.type === 'feed_attempt' && e.id && !attemptById.has(e.id)) attemptById.set(e.id, e);
+    }
+    const settled = new Set(); // 시도 하나에 결과 하나만 센다
+    for (const e of all.slice().sort((a, b) => a.t - b.t)) {
+      if (e.type === 'feed_continue' || e.type === 'feed_giveup') {
+        const attempt = e.id ? attemptById.get(e.id) : null;
+        if (attempt) {
+          if (settled.has(e.id)) continue;
+          settled.add(e.id);
+        }
+        const row = rows.get(dayKey(attempt ? attempt.t : e.t));
+        if (!row) continue;
+        if (e.type === 'feed_continue') row.continued++;
+        else row.gaveUp++;
+        continue;
+      }
       const row = rows.get(dayKey(e.t));
       if (!row) continue;
       if (e.type === 'feed_attempt') {
         row.attempts++;
         if (e.site) row.bySite[e.site] = (row.bySite[e.site] || 0) + 1;
-      } else if (e.type === 'feed_continue') row.continued++;
-      else if (e.type === 'feed_giveup') row.gaveUp++;
-      else if (e.type === 'switch') row.switches++;
+      } else if (e.type === 'switch') row.switches++;
     }
 
     for (const piece of splitByDay(focusSegments(inRange, now))) {

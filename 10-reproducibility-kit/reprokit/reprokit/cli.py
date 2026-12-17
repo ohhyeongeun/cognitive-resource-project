@@ -61,7 +61,7 @@ def audit(args: argparse.Namespace) -> int:
         # 컨테이너 안의 도구는 호스트 PATH로 확인할 수 없다
         findings = [f for f in findings if f.check != "toolchain"]
 
-    run_result, diffs, nondet = None, [], []
+    run_result, diffs, nondet, repeat_results = None, [], [], []
     kept_dirs = []
     if spec is not None and not args.static_only:
         atol = spec.tolerance if spec.tolerance is not None else 1e-6
@@ -71,14 +71,19 @@ def audit(args: argparse.Namespace) -> int:
             kept_dirs.append(os.path.dirname(run_result.workdir))
         if run_result.setup_ok and run_result.workdir:
             diffs = [compare_output(run_result.workdir, repo, o, atol, rtol, args.min_ssim) for o in spec.outputs]
-        if spec.runs > 1 and run_result.exit_code == 0:
+        if spec.runs > 1 and run_result.setup_ok and not run_result.timed_out \
+                and run_result.exit_code == 0 and run_result.workdir:
             for _ in range(spec.runs - 1):
                 again = execute(repo, spec, args.isolation)
-                kept_dirs.append(os.path.dirname(again.workdir))
-                for path in compare_runs(run_result.workdir, again.workdir, spec.outputs):
-                    if path not in nondet:
-                        nondet.append(path)
-    card = score(repo, spec, findings, run_result, diffs, nondet)
+                # 뒤 실행의 실패도 판정에 들어가므로 결과 자체를 모두 넘긴다
+                repeat_results.append(again)
+                if again.workdir:
+                    kept_dirs.append(os.path.dirname(again.workdir))
+                if again.setup_ok and not again.timed_out and again.exit_code == 0 and again.workdir:
+                    for path in compare_runs(run_result.workdir, again.workdir, spec.outputs):
+                        if path not in nondet:
+                            nondet.append(path)
+    card = score(repo, spec, findings, run_result, diffs, nondet, repeat_results=repeat_results)
     json_path, html_path = write_reports(
         card, args.out,
         run_result.stdout_tail if run_result else "",

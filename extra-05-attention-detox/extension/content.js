@@ -203,7 +203,15 @@ button { display: block; width: 100%; border-radius: 14px; font: inherit; cursor
   window.addEventListener('popstate', onRoute);
   window.addEventListener('yt-navigate-finish', onRoute);
   setInterval(onRoute, 400);
-  window.addEventListener('pagehide', () => { if (inFeed) send({ type: 'feed_leave', site }); });
+  // pagehide는 새로고침에서도 온다. unload 표시를 붙여 보내면 백그라운드가
+  // 통행증 무효화를 잠시 미루고, 새로고침으로 돌아오면 취소한다.
+  // BFCache로 들어가는 경우(persisted)는 복원될 수 있어 이탈로 보내지 않는다.
+  window.addEventListener('pagehide', (ev) => {
+    if (inFeed && !ev.persisted) send({ type: 'feed_leave', site, unload: true });
+  });
+  window.addEventListener('pageshow', (ev) => {
+    if (inFeed && ev.persisted) send({ type: 'pass_touch', site });
+  });
 
   // ── 설정 ────────────────────────────────────────────────────────
   function loadSettings(stored) {

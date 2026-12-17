@@ -52,7 +52,8 @@ def _archive_ids(repo: str, spec) -> dict:
     return ids
 
 
-def score(repo: str, spec, findings, run_result, diffs, nondeterministic, mode_note=None) -> dict:
+def score(repo: str, spec, findings, run_result, diffs, nondeterministic, mode_note=None,
+          repeat_results=None) -> dict:
     codes = []
     checks: dict = {}
     for f in findings:
@@ -84,17 +85,53 @@ def score(repo: str, spec, findings, run_result, diffs, nondeterministic, mode_n
         drift = [d for d in compared if d.status == "drift"]
         if drift:
             codes.append("E_NUMERIC_DRIFT")
+        if any(d.status == "no_reference" for d in diffs):
+            codes.append("W_NO_REFERENCE")
         if nondeterministic:
             codes.append("W_NONDETERMINISTIC")
+        # 반복 실행(runs>1)도 판정에 포함한다: 뒤 실행의 setup 실패·시간 초과·
+        # 비정상 종료·산출물 누락은 첫 실행이 맞아도 재현 실패다.
+        repeat_failed = False
+        if repeat_results:
+            repeat_checks = []
+            for index, repeat in enumerate(repeat_results, start=2):
+                missing_repeat: list[str] = []
+                if not repeat.setup_ok:
+                    codes.append("E_SETUP_FAILED")
+                    repeat_failed = True
+                elif repeat.timed_out:
+                    codes.append("E_TIMEOUT")
+                    repeat_failed = True
+                elif repeat.exit_code != 0:
+                    codes.append("E_RUN_EXIT")
+                    repeat_failed = True
+                elif spec is not None and repeat.workdir:
+                    missing_repeat = [o.path for o in spec.outputs
+                                      if not os.path.exists(os.path.join(repeat.workdir, o.path))]
+                    if missing_repeat:
+                        codes.append("E_OUTPUT_MISSING")
+                        repeat_failed = True
+                repeat_checks.append({
+                    "run": index,
+                    "exit_code": repeat.exit_code,
+                    "timed_out": repeat.timed_out,
+                    "setup_ok": repeat.setup_ok,
+                    "missing_outputs": missing_repeat,
+                })
+            checks["repeat_runs"] = repeat_checks
         checks["numeric_diff"] = {
             "matched": sum(d.matched for d in compared),
             "total": sum(d.total for d in compared),
             "max_abs_err": max((d.max_abs_err for d in compared), default=0.0),
             "max_rel_err": max((d.max_rel_err for d in compared), default=0.0),
         }
-        if not ran_ok or missing:
+        # results_matched는 선언한 산출물 전부가 참조 결과와 비교돼 일치할 때만.
+        # 일부만 비교됐거나(no_reference 등) 비교 자체가 없으면 functional_pass다.
+        declared = len(spec.outputs) if spec is not None else len(diffs)
+        all_matched = bool(diffs) and len(diffs) >= declared and all(d.status == "match" for d in diffs)
+        if not ran_ok or missing or repeat_failed:
             acm_level = "fail"
-        elif compared and not drift:
+        elif all_matched:
             acm_level = "results_matched"
         else:
             acm_level = "functional_pass"

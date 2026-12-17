@@ -57,6 +57,15 @@ test('네트워크 API를 쓰지 않는다', () => {
   }
 });
 
+test('기록 삭제는 리포트가 직접 지우지 않고 백그라운드 큐를 거친다', () => {
+  const report = fs.readFileSync(path.join(dir, 'report.js'), 'utf8');
+  assert.match(report, /sendMessage\(\{ type: 'clear_events' \}\)/);
+  assert.doesNotMatch(report, /storage\.local\.set\(\{ events:/,
+    '직접 지우면 진행 중인 기록 쓰기가 지운 기록을 되살릴 수 있다');
+  const background = fs.readFileSync(path.join(dir, 'background.js'), 'utf8');
+  assert.match(background, /case 'clear_events':/);
+});
+
 test('확장 페이지에 인라인 스크립트가 없다 (MV3 CSP)', () => {
   for (const f of sources.filter((f) => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(dir, f), 'utf8');
