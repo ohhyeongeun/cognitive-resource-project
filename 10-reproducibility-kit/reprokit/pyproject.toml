@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reprokit"
+version = "0.1.0"
+description = "단일 명령으로 연구 코드를 격리 재실행하고 결과를 대조하는 재현성 점검 키트 (MVP)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6"]
+image = ["Pillow>=10", "numpy>=1.24"]
+
+[project.scripts]
+reprokit = "reprokit.cli:main"
+
+[tool.setuptools]
+packages = ["reprokit"]

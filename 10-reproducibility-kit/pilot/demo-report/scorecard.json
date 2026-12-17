@@ -1,0 +1,106 @@
+{
+  "schema": "reprokit/v0.1",
+  "tool": "reprokit 0.1.0",
+  "generated_at": "2026-12-17T05:08:30Z",
+  "target": "demo-paper",
+  "spec": "repro.yaml",
+  "grade": "Pass",
+  "acm_level": "results_matched",
+  "acm_alignment": {
+    "artifacts_evaluated_functional": "candidate",
+    "results_reproduced": "candidate",
+    "note": "ACM Artifact Review and Badging v1.1의 배지는 심사위원이 부여한다. reprokit의 판정은 심사 전 자동 점검 결과이며 배지가 아니다."
+  },
+  "checks": {
+    "manifest": "pass",
+    "lockfile": "pass",
+    "seed_pinned": "pass",
+    "data_checksums": "pass",
+    "hardcoded_paths": "pass",
+    "toolchain": "pass",
+    "isolated_run": "local",
+    "network_isolated": true,
+    "exit_code": 0,
+    "numeric_diff": {
+      "matched": 12,
+      "total": 12,
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0
+    }
+  },
+  "causes": [],
+  "findings": [
+    {
+      "check": "manifest",
+      "status": "pass",
+      "message": "명세를 읽었습니다"
+    },
+    {
+      "check": "lockfile",
+      "status": "pass",
+      "message": "의존성 잠금파일이 있습니다",
+      "details": [
+        "잠금: requirements.txt (모두 == 고정)"
+      ]
+    },
+    {
+      "check": "seed_pinned",
+      "status": "pass",
+      "message": "seed=42 고정"
+    },
+    {
+      "check": "data_checksums",
+      "status": "pass",
+      "message": "데이터 SHA-256 대조",
+      "details": [
+        "일치: data/input.csv"
+      ]
+    },
+    {
+      "check": "hardcoded_paths",
+      "status": "pass",
+      "message": "로컬 절대 경로를 찾지 못했습니다"
+    },
+    {
+      "check": "toolchain",
+      "status": "pass",
+      "message": "필요한 도구를 찾았습니다: python3"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/metrics.json",
+      "type": "json",
+      "status": "match",
+      "matched": 6,
+      "total": 6,
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0,
+      "message": ""
+    },
+    {
+      "path": "results/table.csv",
+      "type": "csv",
+      "status": "match",
+      "matched": 6,
+      "total": 6,
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0,
+      "message": ""
+    }
+  ],
+  "run": {
+    "mode": "local",
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_sec": 0.12,
+    "network_isolated": true,
+    "setup_ok": true,
+    "notes": []
+  },
+  "artifacts": {
+    "doi": null,
+    "swhid": null
+  },
+  "duration_sec": 0.12
+}
