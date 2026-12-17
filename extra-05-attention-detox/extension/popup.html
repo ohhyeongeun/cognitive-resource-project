@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="pages.css">
+<style>body { width: 300px; padding: 14px; }</style>
+</head>
+<body>
+<h1>주의 마찰</h1>
+<div class="stats" aria-label="오늘">
+  <div><b id="attempts">–</b><span class="muted">피드 진입 시도</span></div>
+  <div><b id="defense">–</b><span class="muted">방어율</span></div>
+  <div><b id="focus">–</b><span class="muted">최장 블록(분)</span></div>
+</div>
+<div id="sites"></div>
+<label class="row"><span>계속 볼 때 흑백으로</span><input type="checkbox" id="gray"></label>
+<label class="row"><span>YouTube Shorts 선반 숨기기</span><input type="checkbox" id="shorts"></label>
+<label class="row"><span>YouTube 영상 옆 추천 숨기기</span><input type="checkbox" id="related"></label>
+<p class="muted">켜고 끈 설정은 열린 탭에 바로 적용됩니다. 기록은 이 브라우저 프로필에만 저장됩니다.</p>
+<button class="primary" id="report" type="button">주간 리포트 열기</button>
+<script src="core.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
