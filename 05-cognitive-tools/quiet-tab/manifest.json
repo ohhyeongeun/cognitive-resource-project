@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "고요한 탭",
+  "version": "0.1.0",
+  "description": "선택한 홈 피드를 숨기고 시작한 집중 시간만 이 브라우저에 기록합니다.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "scripting"],
+  "optional_host_permissions": ["https://www.youtube.com/*", "https://www.reddit.com/*"],
+  "background": {"service_worker": "background.mjs", "type": "module"},
+  "action": {"default_popup": "popup.html"}
+}

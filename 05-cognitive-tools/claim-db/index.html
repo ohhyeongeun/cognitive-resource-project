@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주장 검증 노트</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+<header>
+<p class="tag">로컬 도구 · 데모 자료</p>
+<h1>주장 검증 노트</h1>
+<p>주장을 전제, 출처, 계산, 반론으로 나눠 살펴봅니다.</p>
+</header>
+<aside aria-label="검증 범위"><strong>계산 일치 ≠ 주장 입증.</strong> 기계는 입력된 숫자와 산식만 비교합니다. 표본의 대표성, 인과관계와 출처의 진위는 사람이 판단해야 합니다. 기본 데이터는 모두 합성 사례입니다.</aside>
+<section aria-labelledby="browse-title">
+<h2 id="browse-title">주장 찾아보기</h2>
+<div class="controls">
+<label for="query">주장·출처·반론 검색</label><input type="search" id="query" placeholder="예: 실험">
+<label for="status">산술 검증 상태</label>
+<select id="status" aria-label="산술 검증 상태">
+<option value="">모두 보기</option>
+<option value="match">산술 일치</option>
+<option value="mismatch">산술 불일치</option>
+<option value="not_applicable">산술로 판정 불가</option>
+</select>
+</div>
+<p id="summary" role="status">불러오는 중…</p>
+<div id="cards"></div>
+</section>
+</main>
+</body>
+</html>
+

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>열린 숙의 노트</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<main id="main" tabindex="-1">
+<header><p class="eyebrow">공개 도구 · v0.1</p><h1>열린 숙의 노트</h1><p>찬반 근거와 숨은 가정을 나눠 적고, 어떤 조건에서 결론을 다시 볼지 기록합니다.</p></header>
+<p id="status" role="status" aria-atomic="true"></p><p id="error" role="alert" aria-atomic="true"></p>
+<section aria-labelledby="topic-heading">
+<h2 id="topic-heading">1. 의제 정하기</h2>
+<form id="topic-form">
+<label for="topic">의제</label><input id="topic" required maxlength="120" placeholder="예: 도서관 주말 운영 시간을 늘릴까?">
+<label for="criteria">판단 기준과 범위 (선택)</label><textarea id="criteria" maxlength="1000" rows="2"></textarea>
+<button type="submit">의제 저장</button>
+</form>
+</section>
+<section aria-labelledby="arguments-heading">
+<h2 id="arguments-heading">2. 논거와 답변</h2>
+<form id="argument-form" aria-describedby="argument-help">
+<p id="argument-help">맨 위에는 찬성·반대 논거를, 기존 항목 아래에는 반박 또는 가정을 붙입니다.</p>
+<div class="columns"><div><label for="parent">답변할 항목</label><select id="parent"></select></div><div><label for="kind">유형</label><select id="kind"></select></div></div>
+<label for="argument">내용</label><textarea id="argument" required maxlength="600" rows="2"></textarea>
+<button type="submit">논거 추가</button>
+</form>
+<div id="tree"></div>
+</section>
+<section aria-labelledby="decision-heading">
+<h2 id="decision-heading">3. 결정 기록</h2>
+<form id="decision-form">
+<label for="outcome">결정 상태</label><select id="outcome"><option value="pending">검토 중</option><option value="adopted">채택</option><option value="rejected">기각</option><option value="deferred">보류</option></select>
+<label for="reason">판단 이유</label><textarea id="reason" maxlength="1200" rows="2"></textarea>
+<label for="review">다시 검토할 조건 (선택)</label><textarea id="review" maxlength="600" rows="2"></textarea>
+<button type="submit">결정 저장</button>
+</form>
+</section>
+<section aria-labelledby="storage-heading">
+<h2 id="storage-heading">4. 백업과 복원</h2>
+<p>데이터는 이 브라우저에만 저장됩니다. 파일로 열면 일부 브라우저는 로컬 저장을 제한하므로 JSON을 내려받아 보관하세요. 백업 파일에는 의제와 토론 내용이 그대로 들어갑니다.</p>
+<button id="export" type="button">JSON 내려받기</button>
+<label for="import">JSON 가져오기 (최대 1 MiB)</label><input id="import" type="file" accept=".json,application/json" aria-describedby="restore-help">
+<p id="restore-help">검사에 통과하면 미리보기를 표시합니다. 교체를 승인하기 전에는 현재 자료가 바뀌지 않습니다.</p>
+<div id="restore" hidden><p id="preview"></p><button id="replace" type="button">현재 자료 교체</button> <button id="cancel" type="button">가져오기 취소</button></div>
+</section>
+</main>
+</body></html>

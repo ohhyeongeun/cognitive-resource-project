@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고요한 탭</title><link rel="stylesheet" href="popup.css"><script type="module" src="popup.mjs"></script></head>
+<body><main>
+<h1>고요한 탭</h1>
+<p class="muted">보고 싶은 건 남겨두고, 습관처럼 보는 피드만 숨깁니다.</p>
+<section aria-labelledby="focus"><h2 id="focus">집중 타이머</h2>
+<p id="clock" role="timer" aria-label="남은 시간">00:00</p>
+<p id="state" role="status">불러오는 중</p>
+<div class="row"><label for="minutes">분량</label><select id="minutes"><option value="10">10분</option><option value="25" selected>25분</option><option value="50">50분</option></select>
+<button id="start" disabled>시작</button><button id="stop" disabled>끝내고 기록</button></div>
+</section>
+<section aria-labelledby="sites"><h2 id="sites">피드 숨기기</h2>
+<label class="toggle"><input type="checkbox" id="youtube" disabled> YouTube 홈·Shorts</label>
+<label class="toggle"><input type="checkbox" id="reddit" disabled> Reddit 홈</label>
+<p class="muted">권한을 허용한 사이트만 적용합니다. 바꾼 뒤 해당 탭을 새로고침하세요.</p>
+</section>
+<section aria-labelledby="audit"><h2 id="audit">최근 7일 기록</h2>
+<p class="muted">타이머에 흐른 시간입니다. 실제 집중도나 방문 기록은 측정하지 않습니다.</p>
+<table><thead><tr><th scope="col">날짜</th><th scope="col">기록 시간</th></tr></thead><tbody id="days"></tbody></table>
+<div class="row actions"><button id="export">30일 CSV</button><button id="reset">집중 기록 삭제</button></div>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+</main></body>
+</html>
