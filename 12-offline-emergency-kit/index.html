@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17455a">
+<meta name="description" content="대한민국 재난 대비를 위한 오프라인 참고 카드">
+<title>오프라인 재난 대비 카드</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f7;color:#152a36;font:1rem/1.66 system-ui,sans-serif}header{background:#17455a;color:white;padding:1.2rem 1rem}header>*,main{max-width:46rem;margin-inline:auto}main{padding:1rem}h1{font-size:clamp(1.5rem,5vw,2.2rem);margin-block:0 .4rem}h2{font-size:1.2rem;margin-block:.1rem .65rem}p{margin:.5rem 0}a{color:#164c78;text-underline-offset:.2em}header a{color:white}nav ul{display:flex;flex-wrap:wrap;gap:.35rem 1rem;padding:0;list-style:none}nav a{display:inline-block;min-height:44px;padding:.3rem 0}section{border:1px solid #8a9daa;border-radius:.5rem;background:white;margin:0 0 1rem;padding:.85rem 1rem}label{display:block;font-weight:700}textarea{width:100%;font:inherit;min-height:4.5rem;color:#152a36;padding:.6rem;border:1px solid #536c79}button{font:inherit;min-height:44px;padding:.35rem .65rem;margin:.3rem .3rem .3rem 0;color:#153948;background:#ecf6f8;border:1px solid #577284;border-radius:.3rem}button:disabled{color:#4e626d}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #aa4b00;outline-offset:3px}.urgent{border-left:.35rem solid #9f2821}.meta{font-size:.93rem;color:#354c59}header .meta{color:#e7f1f5}#status{margin-bottom:1rem}ul{padding-left:1.4rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>오프라인 재난 대비 카드</h1>
+  <p>대한민국용 · 마지막 출처 확인 <time datetime="2026-12-17">2026.12.17</time></p>
+  <p class="meta">실시간 경보나 구조 서비스가 아닙니다. 재난문자, 지자체·현장 대응 기관의 최신 안내를 우선하세요.</p>
+</header>
+<main>
+<nav aria-label="상황별 안내"><ul>
+<li><a href="#urgent">신고·화재</a></li>
+<li><a href="#ready">평소 대비</a></li>
+<li><a href="#power">정전</a></li>
+<li><a href="#water">수돗물 안내</a></li>
+<li><a href="#shelter">대피소·만날 장소</a></li>
+</ul></nav>
+<p role="status" id="status">오프라인 캐시 확인 중입니다.</p>
+<noscript><p>자바스크립트 없이 안내 카드를 읽을 수 있습니다. 설치, 오프라인 캐시 준비, 메모 저장은 사용할 수 없습니다.</p></noscript>
+<section class="urgent" id="urgent">
+  <h2>신고·화재</h2>
+  <p>대한민국에서 화재, 구조, 응급환자에 대한 긴급 도움이 필요하면 <a href="tel:119">119</a>에 전화하세요. 정확한 위치와 현재 상황을 알리고 상담원의 지시에 따르세요. 이 앱은 신고를 대신 접수하지 않습니다.</p>
+  <p>안전하게 사용할 수 있는 대피 경로가 있으면 엘리베이터 대신 계단으로 이동하고, 안전한 곳에서 신고하세요. 연기나 불로 경로가 막혀 있으면 무리하게 지나가지 말고 119에 현재 위치를 알리세요.</p>
+  <p class="meta">출처: <a href="https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=fires&amp;menuSn=4">행정안전부 국민안전24 화재 행동요령</a> · <a href="https://mois.go.kr/chd/sub/a06/fire_2/screen.do">행정안전부 119 안내</a></p>
+</section>
+<section id="ready">
+  <h2>평소 대비</h2>
+  <ul><li>재난문자 수신 설정을 확인하고, 거주지 지자체 공지와 국민안전24를 찾아두세요.</li><li>집에서 바로 챙길 수 있는 곳에 식수, 바로 먹을 수 있는 음식, 손전등과 여분 전지, 보조배터리, 개인에게 필요한 물품을 준비하세요.</li><li>가족과 연락 방법 및 만날 장소를 미리 정해 종이에도 기록하세요.</li></ul>
+  <p class="meta">출처: <a href="https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=stateOfEmergency">행정안전부 국민안전24 비상대비 행동요령</a></p>
+</section>
+<section id="power">
+  <h2>정전</h2>
+  <ul><li>불꽃 대신 전지로 작동하는 손전등을 사용하고, 냉장고와 냉동고 문은 가능한 한 닫아 두세요.</li><li>발전기나 숯을 쓰는 기구를 집 안, 지하실, 차고 등 밀폐된 곳에서 사용하지 마세요. 일산화탄소가 쌓일 수 있습니다.</li></ul>
+  <p class="meta">출처: <a href="https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-during-a-power-outage.html">미국 CDC 정전 안전 안내</a></p>
+</section>
+<section id="water">
+  <h2>수돗물 오염 공지</h2>
+  <ul><li>지자체·상수도 기관이 안내한 사용 금지 범위와 해제 여부를 따르세요. 안전한 것으로 확인된 병입수 등 안내된 대체 수원을 이용하세요.</li><li>연료나 유해 화학물질 오염이 의심되는 물은 끓여도 안전해지지 않습니다. 자체 처리로 사용하지 마세요.</li></ul>
+  <p class="meta">출처: <a href="https://www.cdc.gov/water-emergency/about/drinking-water-advisories-an-overview.html">미국 CDC 식수 사용 공지 안내</a> · <a href="https://www.cdc.gov/water-emergency/about/index.html">미국 CDC 비상시 식수 안내</a></p>
+</section>
+<section id="shelter">
+  <h2>대피소·만날 장소</h2>
+  <p><strong>이 앱에는 지역별 대피소 목록, 좌표, 지도, 운영 여부 정보가 없습니다.</strong> 연결이 있을 때 <a href="https://www.safekorea.go.kr/">국민안전24</a>에서 재난 유형에 맞는 대피시설을 찾거나 지자체에 확인하세요. 아래는 내가 미리 확인한 만남 장소를 남기는 메모일 뿐, 공식 대피시설 정보가 아닙니다.</p>
+  <label for="meeting">내가 확인한 만날 장소·확인 날짜 (선택)</label>
+  <textarea id="meeting" maxlength="250" autocomplete="off" aria-describedby="note-help"></textarea>
+  <p id="note-help" class="meta">250자 이하. 집 주소나 개인정보는 적지 마세요. 이 브라우저에만 저장되며, 사이트 데이터 삭제나 비공개 모드 사용 시 사라질 수 있습니다.</p>
+  <button id="save" type="button">이 기기에 저장</button><button id="clear" type="button">저장 메모 지우기</button>
+  <p role="status" id="note-status"></p>
+  <p class="meta">출처: <a href="https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=stateOfEmergency">행정안전부 국민안전24 대피시설 안내</a></p>
+</section>
+<section><h2>인터넷 없이 열기</h2>
+<p>HTTPS 페이지에서 처음 연 뒤 “오프라인 준비 완료”가 나온 것을 확인하세요. 설치 메뉴를 지원하는 브라우저에서는 홈 화면에 추가할 수 있습니다. 설치하지 않아도 브라우저의 저장 데이터가 남아 있으면 이 웹 주소를 오프라인으로 열 수 있습니다.</p>
+<p>또는 <a href="./index.html" download="emergency-kit-ko.html">HTML 파일을 내려받아 보관</a>하세요. 이 파일은 별도 자산 없이 열리며, 파일 모드에서는 브라우저 저장소가 지원되지 않을 수 있으므로 중요한 메모는 종이에 적어 두세요.</p></section>
+</main>
+<script>
+'use strict';(()=>{
+const note=document.querySelector('#meeting'), message=document.querySelector('#note-status'), status=document.querySelector('#status');
+const key='emergency-kit-suite:meeting:v1';
+const direct=location.protocol==='file:';
+const disableNote=(text)=>{
+ for(const id of ['meeting','save','clear']) document.getElementById(id).disabled=true;
+ message.textContent=text;
+};
+if(direct) disableNote('파일로 열었습니다. 메모는 따로 종이에 기록해 주세요.');
+else {
+ try{
+ note.value=(localStorage.getItem(key)||'').slice(0,250);
+ document.querySelector('#save').onclick=()=>{try{localStorage.setItem(key,note.value.trim().slice(0,250));message.textContent='이 브라우저에만 저장했습니다.';}catch{message.textContent='저장하지 못했습니다.';}};
+ document.querySelector('#clear').onclick=()=>{try{localStorage.removeItem(key);note.value='';message.textContent='저장 메모를 지웠습니다.';}catch{message.textContent='저장 메모를 지우지 못했습니다.';}};
+ }catch{disableNote('이 브라우저에서 로컬 저장소를 사용할 수 없습니다.');}
+}
+if(direct){status.textContent='오프라인 HTML 파일로 열었습니다.';return;}
+if(!('serviceWorker' in navigator)){status.textContent='이 환경에서는 오프라인 캐시를 준비할 수 없습니다. HTML 파일을 내려받으세요.';return;}
+const ready=()=>{status.textContent='오프라인 준비 완료. 브라우저의 저장 데이터가 유지되는 동안 사용할 수 있습니다.';};
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(navigator.serviceWorker.controller)ready();});
+if(navigator.serviceWorker.controller)ready();
+navigator.serviceWorker.register('./sw.js').then(reg=>{
+ const worker=reg.installing;
+ if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='redundant'&&!navigator.serviceWorker.controller)status.textContent='오프라인 준비에 실패했습니다. 다시 연결해 확인하거나 HTML 파일을 내려받으세요.';});
+}).catch(()=>{if(!navigator.serviceWorker.controller)status.textContent='오프라인 준비에 실패했습니다. HTML 파일을 내려받으세요.';});
+})();
+</script>
+</body></html>
