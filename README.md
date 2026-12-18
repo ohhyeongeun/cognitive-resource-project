@@ -1,4 +1,4 @@
-한국어 | [English](README.en.md)
+한국어 | [English](README.en.md) | [中文](README.zh.md)
 
 # 인류 인지자원 확충 프로젝트 1: 생물학적 병목 제거
 

@@ -1,4 +1,4 @@
-[한국어](README.md) | English
+[한국어](README.md) | English | [中文](README.zh.md)
 
 # Human Cognitive Resource Expansion Project 1: Removing Biological Bottlenecks
 
