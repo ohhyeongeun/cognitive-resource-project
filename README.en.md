@@ -1,5 +1,7 @@
 [한국어](README.md) | English | [中文](README.zh.md)
 
+[Developer quick start: run tests by project](CONTRIBUTING.md)
+
 # Human Cognitive Resource Expansion Project 1: Removing Biological Bottlenecks
 
 A research repository summarizing the evidence on cognitive losses from
