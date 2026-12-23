@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오색 바둑 · Multi-Color Go</title>
+<style>
+:root{
+  --bg:#f3efe7; --panel:#fffdf9; --ink:#2b2620; --muted:#857a6b; --line:#e6dccb; --accent:#b5651d;
+  --c1:#151515; --c2:#f7f7f4; --c3:#1f5ad6; --c4:#d62f2f; --c5:#f2c419;
+  --radius:14px; --shadow:0 6px 24px rgba(60,40,10,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#2b2620;color:#f8f1e4;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.brand small{color:#c9b99f;font-size:12px}
+.dots{display:flex;gap:3px}.dots i{width:11px;height:11px;border-radius:50%;display:block;box-shadow:inset 0 -2px 3px rgba(0,0,0,.25)}
+.topbar nav{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;transition:.15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.dark{background:#3d362e;color:#f8f1e4;border-color:#55493c}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:#b3261e;border-color:#efc9c5}
+.btn.ghost{background:transparent}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr) 270px;gap:16px;padding:16px;max-width:1500px;margin:0 auto;align-items:start}
+.panel{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.turn{display:flex;align-items:center;gap:12px}
+.turn .big{width:46px;height:46px;flex:none}
+.turn b{font-size:20px;display:block}
+.turn span{color:var(--muted);font-size:13px}
+.order{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:#fff;position:relative}
+.chip.cur{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;font-weight:700}
+.chip.out{opacity:.4;text-decoration:line-through}
+.chip .tag{font-size:10px;background:#eee4d3;border-radius:6px;padding:1px 4px;color:#6b5c46}
+.arrow{color:var(--muted);font-size:12px}
+.sw{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none;box-shadow:inset 0 -2px 3px rgba(0,0,0,.3)}
+.sw.c1{background:var(--c1)}.sw.c2{background:var(--c2);border:1px solid #9a9a9a}.sw.c3{background:var(--c3)}.sw.c4{background:var(--c4)}.sw.c5{background:var(--c5);border:1.5px solid #7a5a00}
+.scores{display:flex;flex-direction:column;gap:8px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;transition:.2s;position:relative}
+.pcard.cur{border-color:transparent;box-shadow:0 0 0 3px var(--pc),0 6px 18px rgba(0,0,0,.12);transform:scale(1.015)}
+.pcard.out{opacity:.45}
+.pcard .head{display:flex;align-items:center;gap:8px;font-weight:700}
+.pcard .head .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .total{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.pcard .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;font-size:12px;color:var(--muted);text-align:center}
+.pcard .stats b{display:block;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:#efe6d6;color:#6b5c46}
+.badge.turnb{background:var(--ink);color:#fff}
+.badge.passb{background:#e3eefc;color:#1f4c94}
+.badge.outb{background:#f6dcda;color:#a32a20}
+.board-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.banner{width:100%;max-width:calc(100vh - 150px);min-height:22px;text-align:center;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;background:#fff7e8;border:1px solid #f0dcb8;color:#7a4b10}
+.banner.info{background:#eef5ff;border-color:#cfe0fb;color:#1f4c94}
+.banner.over{background:#eaf7ee;border-color:#c6e8d0;color:#1d6b3a}
+#boardBox{width:min(100%, calc(100vh - 190px));min-width:260px;aspect-ratio:1/1;position:relative}
+#board{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px rgba(70,40,5,.28));touch-action:manipulation;user-select:none}
+#board .hit{fill:transparent;cursor:pointer}
+#board.locked .hit{cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.log{list-style:none;margin:0;padding:0;max-height:min(46vh,460px);overflow:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.log li{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px}
+.log li:nth-child(odd){background:#faf6ef}
+.log li.last{background:#fff1d6}
+.log .no{width:30px;color:var(--muted);text-align:right}
+.log .cap{margin-left:auto;font-size:11px;color:#a32a20;display:flex;gap:3px;align-items:center}
+.log .cap .sw{width:10px;height:10px}
+.empty{color:var(--muted);font-size:13px}
+.scoring .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(30,22,12,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.dialog{background:var(--panel);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dialog h2{margin:0 0 4px;font-size:22px}
+.dialog .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.field{margin:14px 0}
+.field>label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seats{display:flex;flex-direction:column;gap:6px}
+.seat{display:grid;grid-template-columns:22px 1fr 120px;gap:8px;align-items:center}
+.seat input,.seat select,.komi input{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;background:#fff;min-width:0;width:100%}
+.komi{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.komi label{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.rules h3{margin:18px 0 6px;font-size:16px}
+.rules p,.rules li{font-size:14px;line-height:1.65}
+.rules ul{padding-left:20px;margin:4px 0}
+table.rank{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.rank th,table.rank td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+table.rank th{color:var(--muted);font-size:12px}
+table.rank td.nm{text-align:left;display:flex;align-items:center;gap:6px}
+table.rank tr.win td{background:#fff6dd;font-weight:700}
+.trophy{font-size:40px;text-align:center}
+.winline{text-align:center;font-size:20px;font-weight:800;margin:4px 0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2b2620;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr) 260px}
+  .panel.left{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  .panel.left>.card{flex:1 1 240px}
+  .panel.left .scores{flex-direction:row;flex-wrap:wrap}
+  .panel.left .pcard{flex:1 1 160px}
+}
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr;padding:10px;gap:10px}
+  .topbar{padding:8px 10px}.brand small{display:none}
+  .btn{padding:7px 10px;font-size:13px}
+  #boardBox{width:100%;min-width:0}
+  .banner{max-width:100%}
+  .panel.left{flex-direction:column}
+  .panel.left .pcard{flex:1 1 130px}
+  .pcard .stats{font-size:11px}
+  .log{max-height:220px}
+  .seat{grid-template-columns:22px 1fr 96px}
+  .komi{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="dots"><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i><i style="background:var(--c5)"></i></div>
+    <h1>오색 바둑</h1><small>Multi-Color Go · 2~5인</small>
+  </div>
+  <nav>
+    <button class="btn dark" id="btnNew">새 게임</button>
+    <button class="btn dark" id="btnRestart" title="같은 설정으로 다시 시작">재시작</button>
+    <button class="btn dark" id="btnUndo" title="Ctrl+Z">↶ 되돌리기</button>
+    <button class="btn dark" id="btnRules">규칙</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <aside class="panel left">
+    <div class="card"><h3>현재 차례</h3><div class="turn" id="turnBox"></div></div>
+    <div class="card"><h3>턴 순서</h3><div class="order" id="orderStrip"></div></div>
+    <div class="card"><h3 id="scoreTitle">점수판</h3><div class="scores" id="scoreboard"></div></div>
+  </aside>
+
+  <section class="board-wrap">
+    <div class="banner" id="banner"></div>
+    <div id="boardBox"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="바둑판"></svg></div>
+    <div class="actions">
+      <button class="btn primary" id="btnPass" title="단축키 P">패스</button>
+      <button class="btn" id="btnTerritory">영역 보기</button>
+      <button class="btn" id="btnAiPause" hidden>⏸ AI 일시정지</button>
+      <button class="btn danger" id="btnResign">기권</button>
+    </div>
+  </section>
+
+  <aside class="panel right">
+    <div class="card scoring" id="scoringBox" hidden>
+      <h3>종료 단계 · 사석 합의</h3>
+      <div class="small">바둑판에서 <b>죽은 돌 그룹</b>을 클릭해 표시/해제하세요. 모든 생존 플레이어가 동의하면 점수가 확정됩니다. 합의가 안 되면 <b>대국 재개</b>로 실제로 두어 해결합니다.</div>
+      <div class="row" id="approveRow"></div>
+      <button class="btn" id="btnResume">대국 재개</button>
+    </div>
+    <div class="card"><h3>착수 기록</h3><ol class="log" id="log"></ol></div>
+  </aside>
+</main>
+
+<!-- 새 게임 설정 -->
+<div class="modal" id="setupModal">
+  <div class="dialog">
+    <h2>새 게임</h2>
+    <p class="sub">인원·바둑판·플레이어·덤을 정하세요. 한 기기에서 번갈아 두는 핫시트 방식이며, 원하는 좌석은 컴퓨터에게 맡길 수 있습니다.</p>
+    <div class="field"><label>인원 (게임 모드)</label><div class="seg" id="segPlayers"></div></div>
+    <div class="field"><label>바둑판 크기</label><div class="seg" id="segSize"></div></div>
+    <div class="field"><label>플레이어</label><div class="seats" id="seatList"></div></div>
+    <div class="field">
+      <label>착수 순서별 덤 <button class="btn ghost" id="btnKomiReset" style="padding:2px 8px;font-size:12px">기본값</button></label>
+      <div class="komi" id="komiList"></div>
+      <div class="small" style="margin-top:6px">덤은 색이 아니라 <b>착수 순서(좌석)</b>에 붙습니다. 늦게 두는 좌석일수록 더 받습니다.</div>
+    </div>
+    <div class="field">
+      <label class="check"><input type="checkbox" id="optRandom"> 턴 순서 무작위 (색은 그대로, 순서만 섞음)</label>
+      <label class="check"><input type="checkbox" id="optLive" checked> 대국 중 집 추정치 공개 (끄면 포획·덤만 표시)</label>
+    </div>
+    <div class="foot">
+      <button class="btn" id="btnSetupCancel">취소</button>
+      <button class="btn primary" id="btnStart">대국 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- 규칙 -->
+<div class="modal" id="rulesModal">
+  <div class="dialog rules">
+    <h2>오색 바둑 규칙</h2>
+    <p class="sub">기존 바둑 규칙 + 다인전 확장. 공식 동맹·팀·공동 승리 약속은 없습니다(동점만 공동 승리).</p>
+    <h3>1. 기본</h3>
+    <ul><li>2~5명(흑·백·청·적·황)이 정해진 순서대로 한 번에 한 수씩 둡니다. 행동은 <b>돌 놓기</b> 또는 <b>패스</b> 중 하나.</li>
+      <li>돌은 교차점에 놓고, 잡히기 전에는 움직이지 않습니다. 9×9(빠른)·13×13(일반)·19×19(정식).</li></ul>
+    <h3>2. 활로와 포획</h3>
+    <ul><li>활로 = 같은 색으로 상하좌우 연결된 그룹에 인접한 빈 점. 대각선은 연결도 활로도 아닙니다.</li>
+      <li>착수로 활로가 0이 된 <b>모든 상대 색</b> 그룹을 동시에 들어냅니다(다중 포획). 들어낸 돌 수만큼 포획 점수를 얻습니다.</li>
+      <li><b>자살수 금지</b>: 상대를 잡지 못하면서 자기 그룹의 활로가 0이 되는 수는 둘 수 없습니다. 상대를 잡아 활로가 생기면 허용됩니다.</li>
+      <li><b>상황적 초패</b>: 착수 결과 "같은 판 모양 + 같은 다음 차례 + 같은 생존자 구성"이 이전에 나온 적이 있으면 금지됩니다(단순 패·순환 패 모두 방지). 패스는 언제나 가능합니다.</li></ul>
+    <h3>3. 턴과 종료</h3>
+    <ul><li>기권한 플레이어 차례는 건너뜁니다. 돌을 모두 잃어도 탈락하지 않습니다.</li>
+      <li><b>모든 생존 플레이어가 연속으로 패스</b>하면 종료 단계. 한 명이라도 돌을 놓거나 누군가 기권하면 연속 패스는 초기화됩니다.</li>
+      <li>종료 단계에서 죽은 돌을 표시하고 전원이 동의하면 확정. 합의가 안 되면 대국을 재개해 실전으로 해결합니다(재개 시 다음 차례부터 이어감).</li>
+      <li>기권: 그 플레이어의 돌은 모두 판에서 제거(누구의 포획 점수도 아님)하고 나머지끼리 계속합니다. 1명만 남으면 그 플레이어가 승리합니다.</li></ul>
+    <h3>4. 점수</h3>
+    <ul><li><b>최종 점수 = 집 + 포획 + 덤</b></li>
+      <li>집: <b>한 가지 색 돌에만</b> 둘러싸인 빈 영역의 교차점 수. 두 색 이상과 맞닿은 빈 영역은 중립(누구의 집도 아님).</li>
+      <li>사석은 빈 점으로 보고 집을 계산하며, 사석은 그 영역의 주인 → (중립이면) 사석과 가장 많이 맞닿은 색 → (동률이면) 누구에게도 아님 순으로 포획 점수에 귀속됩니다.</li>
+      <li>덤: 착수 순서별로 지급. 기본값 = 한 수의 가치(19줄 13, 13줄 12, 9줄 10) × 좌석번호 ÷ 인원, x.5로 보정. 설정에서 변경 가능.</li>
+      <li>가장 높은 점수가 승리, 동점이면 공동 승리.</li></ul>
+    <h3>5. 다인전 전략 팁</h3>
+    <ul><li>한 명을 강하게 공격하면 그 사이 다른 사람이 큰 곳을 차지합니다.</li>
+      <li>선두는 견제 대상이 됩니다. 점수판의 추정치를 보고 판단하세요(설정에서 비공개 가능).</li>
+      <li>여러 색이 맞닿은 경계는 중립이 되기 쉬우므로, 확실히 내 색만으로 닫힌 집이 중요합니다.</li></ul>
+    <h3>조작</h3>
+    <ul><li>클릭/탭: 착수 · P: 패스 · Ctrl+Z: 되돌리기 · "영역 보기": 현재 집 추정 표시</li></ul>
+    <div class="foot"><button class="btn primary" data-close="rulesModal">닫기</button></div>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div class="modal" id="resultModal">
+  <div class="dialog">
+    <div class="trophy">🏆</div>
+    <div class="winline" id="winLine"></div>
+    <table class="rank"><thead><tr><th>순위</th><th style="text-align:left">플레이어</th><th>집</th><th>포획</th><th>덤</th><th>총점</th></tr></thead><tbody id="rankBody"></tbody></table>
+    <div class="foot">
+      <button class="btn" data-close="resultModal">판 살펴보기</button>
+      <button class="btn" id="btnResultNew">새 설정</button>
+      <button class="btn primary" id="btnResultAgain">같은 설정으로 다시</button>
+    </div>
+  </div>
+</div>
+
+<!-- 확인 -->
+<div class="modal" id="confirmModal">
+  <div class="dialog" style="max-width:420px">
+    <h2 id="confirmTitle">확인</h2><p class="sub" id="confirmText"></p>
+    <div class="foot"><button class="btn" data-close="confirmModal">취소</button><button class="btn primary" id="confirmOk">확인</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="engine">
+/* ===================== 오색 바둑 규칙 엔진 (UI 독립) ===================== */
+const Engine = (() => {
+  'use strict';
+  const COLORS = [null,
+    { id: 1, key: 'black',  name: '흑', en: 'Black'  },
+    { id: 2, key: 'white',  name: '백', en: 'White'  },
+    { id: 3, key: 'blue',   name: '청', en: 'Blue'   },
+    { id: 4, key: 'red',    name: '적', en: 'Red'    },
+    { id: 5, key: 'yellow', name: '황', en: 'Yellow' }];
+  const LETTERS = 'ABCDEFGHJKLMNOPQRST'; // 바둑 관례: I 제외
+  const MOVE_VALUE = { 9: 10, 13: 12, 19: 13 }; // 한 수의 가치(추정)
+
+  /* 착수 순서(좌석)별 기본 덤: 좌석 k(0부터) = M × k / P 를 x.5 로 내림 보정 */
+  function defaultKomi(size, nPlayers) {
+    const M = MOVE_VALUE[size] || 13, out = [];
+    for (let k = 0; k < nPlayers; k++) {
+      out.push(k === 0 ? 0 : Math.floor(M * k / nPlayers) + 0.5);
+    }
+    return out;
+  }
+
+  const nbrCache = {};
+  function neighborTable(size) {
+    if (nbrCache[size]) return nbrCache[size];
+    const t = [];
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const a = [];
+      if (y > 0) a.push((y - 1) * size + x);
+      if (y < size - 1) a.push((y + 1) * size + x);
+      if (x > 0) a.push(y * size + x - 1);
+      if (x < size - 1) a.push(y * size + x + 1);
+      t.push(a);
+    }
+    return (nbrCache[size] = t);
+  }
+
+  function coordName(size, pt) {
+    if (pt < 0) return '';
+    const x = pt % size, y = Math.floor(pt / size);
+    return LETTERS[x] + (size - y);
+  }
+  function parseCoord(size, s) {
+    const x = LETTERS.indexOf(s[0].toUpperCase()), row = parseInt(s.slice(1), 10);
+    return (size - row) * size + x;
+  }
+
+  /* 연결 그룹과 활로 계산 (상하좌우만 인정) */
+  function group(board, start, nbrs) {
+    const color = board[start], stones = [start], seen = new Set([start]), libs = new Set();
+    for (let i = 0; i < stones.length; i++) {
+      for (const q of nbrs[stones[i]]) {
+        const c = board[q];
+        if (c === 0) libs.add(q);
+        else if (c === color && !seen.has(q)) { seen.add(q); stones.push(q); }
+      }
+    }
+    return { color, stones, libs: libs.size, libPts: libs };
+  }
+
+  function posKey(board, nextColor, resigned) {
+    let mask = 0;
+    for (let c = 1; c <= 5; c++) if (resigned[c]) mask |= 1 << c;
+    return board.join('') + '|' + nextColor + '|' + mask;
+  }
+
+  function createGame(cfg) {
+    const size = cfg.size, n = size * size;
+    const order = cfg.order ? cfg.order.slice() : cfg.players.map(p => p.color);
+    const players = {};
+    cfg.players.forEach(p => { players[p.color] = Object.assign({ name: COLORS[p.color].name, type: 'human', komi: 0 }, p); });
+    if (cfg.komiBySeat) order.forEach((c, i) => { players[c].komi = cfg.komiBySeat[i] || 0; });
+    const st = {
+      size, n, order, players, nbrs: neighborTable(size),
+      board: new Int8Array(n), turnIdx: 0,
+      captures: new Array(6).fill(0), lost: new Array(6).fill(0),
+      resigned: new Array(6).fill(false), resignOrder: [],
+      passMask: 0, phase: 'play', lastMove: -1, lastCaptured: [],
+      log: [], moveNo: 0, posList: [], posCount: new Map(), history: [],
+      dead: new Set(), approvals: new Set(), result: null
+    };
+    recordPos(st);
+    return st;
+  }
+
+  function recordPos(st, key) {
+    key = key || posKey(st.board, currentColor(st), st.resigned);
+    st.posList.push(key);
+    st.posCount.set(key, (st.posCount.get(key) || 0) + 1);
+  }
+  const currentColor = st => st.order[st.turnIdx];
+  const activeColors = st => st.order.filter(c => !st.resigned[c]);
+  function nextTurnIdx(st, idx) {
+    const P = st.order.length;
+    for (let i = 1; i <= P; i++) { const j = (idx + i) % P; if (!st.resigned[st.order[j]]) return j; }
+    return idx;
+  }
+
+  /* 착수 시뮬레이션: 상태를 바꾸지 않고 합법성/결과만 계산 */
+  function simulate(st, pt, color) {
+    color = color || currentColor(st);
+    if (st.phase !== 'play') return { legal: false, reason: 'phase' };
+    if (!Number.isInteger(pt) || pt < 0 || pt >= st.n) return { legal: false, reason: 'range' };
+    if (st.board[pt] !== 0) return { legal: false, reason: 'occupied' };
+    const b = st.board.slice(); b[pt] = color;
+    const caps = new Array(6).fill(0), capPts = [], seen = new Set();
+    for (const q of st.nbrs[pt]) {               // 1) 모든 상대 색 그룹을 동시에 판정
+      const c = b[q];
+      if (c === 0 || c === color || seen.has(q)) continue;
+      const g = group(b, q, st.nbrs);
+      g.stones.forEach(s => seen.add(s));
+      if (g.libs === 0) { caps[c] += g.stones.length; capPts.push(...g.stones); }
+    }
+    for (const s of capPts) b[s] = 0;             // 2) 동시 제거
+    const own = group(b, pt, st.nbrs);            // 3) 자살수 판정 (포획 후)
+    if (own.libs === 0) return { legal: false, reason: 'suicide' };
+    const next = nextTurnIdx(st, st.turnIdx);     // 4) 상황적 초패
+    const key = posKey(b, st.order[next], st.resigned);
+    if (st.posCount.get(key)) return { legal: false, reason: 'superko' };
+    return { legal: true, board: b, caps, capPts, capTotal: capPts.length, ownLibs: own.libs, ownSize: own.stones.length, key, next };
+  }
+
+  function snapshot(st) {
+    st.history.push({
+      board: st.board, turnIdx: st.turnIdx, captures: st.captures.slice(), lost: st.lost.slice(),
+      resigned: st.resigned.slice(), resignOrder: st.resignOrder.slice(), passMask: st.passMask,
+      phase: st.phase, lastMove: st.lastMove, lastCaptured: st.lastCaptured, logLen: st.log.length,
+      posLen: st.posList.length, moveNo: st.moveNo, dead: new Set(st.dead), result: st.result
+    });
+  }
+
+  function play(st, pt) {
+    const color = currentColor(st);
+    const r = simulate(st, pt, color);
+    if (!r.legal) return r;
+    snapshot(st);
+    st.board = r.board;
+    st.captures[color] += r.capTotal;
+    for (let c = 1; c <= 5; c++) st.lost[c] += r.caps[c];
+    st.passMask = 0; st.lastMove = pt; st.lastCaptured = r.capPts; st.moveNo++;
+    st.log.push({ no: st.moveNo, type: 'move', color, pt, caps: r.caps.slice() });
+    st.turnIdx = r.next;
+    recordPos(st, r.key);
+    return r;
+  }
+
+  function pass(st) {
+    if (st.phase !== 'play') return false;
+    snapshot(st);
+    const color = currentColor(st);
+    st.passMask |= 1 << color; st.moveNo++; st.lastCaptured = [];
+    st.log.push({ no: st.moveNo, type: 'pass', color });
+    st.turnIdx = nextTurnIdx(st, st.turnIdx);
+    recordPos(st);
+    if (activeColors(st).every(c => st.passMask & (1 << c))) {
+      st.phase = 'scoring'; st.dead = new Set(); st.approvals = new Set();
+    }
+    return true;
+  }
+
+  function resign(st, color) {
+    if (st.phase !== 'play') return false;
+    color = color || currentColor(st);
+    if (!st.order.includes(color) || st.resigned[color]) return false;
+    snapshot(st);
+    const b = st.board.slice(); let removed = 0;
+    for (let i = 0; i < st.n; i++) if (b[i] === color) { b[i] = 0; removed++; }
+    st.board = b; st.resigned[color] = true; st.resignOrder.push(color);
+    st.passMask = 0; st.moveNo++; st.lastCaptured = [];
+    st.log.push({ no: st.moveNo, type: 'resign', color, removed });
+    if (activeColors(st).length <= 1) { finalize(st); return true; }
+    if (st.order[st.turnIdx] === color) st.turnIdx = nextTurnIdx(st, st.turnIdx);
+    recordPos(st);
+    return true;
+  }
+
+  function undo(st) {
+    const s = st.history.pop();
+    if (!s) return false;
+    while (st.posList.length > s.posLen) {
+      const k = st.posList.pop(), v = st.posCount.get(k) - 1;
+      if (v > 0) st.posCount.set(k, v); else st.posCount.delete(k);
+    }
+    Object.assign(st, {
+      board: s.board, turnIdx: s.turnIdx, captures: s.captures, lost: s.lost, resigned: s.resigned,
+      resignOrder: s.resignOrder, passMask: s.passMask, phase: s.phase, lastMove: s.lastMove,
+      lastCaptured: s.lastCaptured, moveNo: s.moveNo, dead: s.dead, result: s.result, approvals: new Set()
+    });
+    st.log.length = s.logLen;
+    return true;
+  }
+
+  /* ---------- 종료 단계 ---------- */
+  function toggleDead(st, pt) {
+    if (st.phase !== 'scoring' || st.board[pt] === 0) return false;
+    const g = group(st.board, pt, st.nbrs);
+    const allDead = g.stones.every(s => st.dead.has(s));
+    g.stones.forEach(s => allDead ? st.dead.delete(s) : st.dead.add(s));
+    st.approvals = new Set();      // 표시가 바뀌면 합의를 다시 받는다
+    return true;
+  }
+  function approve(st, color) {
+    if (st.phase !== 'scoring' || st.resigned[color]) return false;
+    st.approvals.add(color);
+    if (activeColors(st).every(c => st.approvals.has(c))) { snapshot(st); finalize(st); }
+    return true;
+  }
+  function resume(st) {
+    if (st.phase !== 'scoring') return false;
+    snapshot(st);
+    st.phase = 'play'; st.dead = new Set(); st.approvals = new Set(); st.passMask = 0;
+    st.log.push({ no: st.moveNo, type: 'resume', color: currentColor(st) });
+    return true;
+  }
+
+  /* ---------- 집 / 사석 / 점수 ---------- */
+  function analyze(st, useDead) {
+    const { n, nbrs, board: b } = st;
+    const dead = useDead ? st.dead : new Set();
+    const isOpen = p => b[p] === 0 || dead.has(p);
+    const owner = new Int8Array(n).fill(-1), regionSize = new Int16Array(n);
+    const terr = new Array(6).fill(0), deadCaps = new Array(6).fill(0);
+    const visited = new Uint8Array(n);
+    for (let p = 0; p < n; p++) {
+      if (!isOpen(p) || visited[p]) continue;
+      const region = [p]; visited[p] = 1; let mask = 0;
+      for (let i = 0; i < region.length; i++) for (const q of nbrs[region[i]]) {
+        if (isOpen(q)) { if (!visited[q]) { visited[q] = 1; region.push(q); } }
+        else mask |= 1 << b[q];
+      }
+      let own = 0;
+      for (let c = 1; c <= 5; c++) if (mask === (1 << c)) own = c;   // 단일 색에만 접할 때만 집
+      for (const q of region) { owner[q] = own; regionSize[q] = region.length; }
+      if (own) terr[own] += region.length;
+    }
+    // 사석 귀속: 사석이 속한 영역의 주인 → 없으면 가장 많이 맞닿은 색 → 동률이면 귀속 없음
+    const seenDead = new Set();
+    for (const p of dead) {
+      if (seenDead.has(p) || b[p] === 0) continue;
+      const dc = b[p], grp = [p]; seenDead.add(p);
+      for (let i = 0; i < grp.length; i++) for (const q of nbrs[grp[i]])
+        if (!seenDead.has(q) && dead.has(q) && b[q] === dc) { seenDead.add(q); grp.push(q); }
+      let to = owner[p] > 0 && owner[p] !== dc ? owner[p] : 0;
+      if (!to) {
+        const contact = new Array(6).fill(0);
+        for (const s of grp) for (const q of nbrs[s]) if (b[q] && !dead.has(q) && b[q] !== dc) contact[b[q]]++;
+        let best = 0, bc = 0, tie = false;
+        for (let c = 1; c <= 5; c++) { if (contact[c] > best) { best = contact[c]; bc = c; tie = false; } else if (contact[c] === best && best > 0) tie = true; }
+        if (best > 0 && !tie) to = bc;
+      }
+      if (to) deadCaps[to] += grp.length;
+    }
+    return { owner, regionSize, terr, deadCaps };
+  }
+
+  function scores(st, useDead) {
+    if (useDead === undefined) useDead = st.phase !== 'play';
+    const an = analyze(st, useDead);
+    const rows = st.order.map((c, seat) => {
+      const p = st.players[c];
+      const territory = an.terr[c], captures = st.captures[c] + an.deadCaps[c], komi = p.komi;
+      return { color: c, seat, name: p.name, type: p.type, territory, captures, komi,
+        total: territory + captures + komi, resigned: st.resigned[c] };
+    });
+    return { rows, analysis: an };
+  }
+
+  function finalize(st) {
+    const { rows } = scores(st, true);
+    const alive = rows.filter(r => !r.resigned).sort((a, b) => b.total - a.total || a.seat - b.seat);
+    let rank = 0, prev = null;
+    alive.forEach((r, i) => { if (prev === null || r.total !== prev) rank = i + 1; r.rank = rank; prev = r.total; });
+    const out = st.resignOrder.slice().reverse().map(c => Object.assign(rows.find(r => r.color === c), { rank: null }));
+    const winners = alive.filter(r => r.rank === 1).map(r => r.color);
+    st.result = { ranking: alive.concat(out), winners, byResign: activeColors(st).length <= 1 };
+    st.phase = 'over';
+    return st.result;
+  }
+
+  /* ---------- 간단한 휴리스틱 컴퓨터 플레이어 ---------- */
+  function aiChoose(st, rng) {
+    rng = rng || Math.random;
+    if (st.phase !== 'play') return -1;
+    const color = currentColor(st), { n, size, nbrs, board: b } = st;
+    if (st.moveNo > n * 3) return -1;
+    // 그룹 정보 미리 계산
+    const gid = new Int32Array(n).fill(-1), gLibs = [], gSize = [];
+    for (let p = 0; p < n; p++) if (b[p] && gid[p] < 0) {
+      const g = group(b, p, nbrs), id = gLibs.length;
+      g.stones.forEach(s => gid[s] = id); gLibs.push(g.libs); gSize.push(g.stones.length);
+    }
+    const an = analyze(st, false);
+    const sc = scores(st, false).rows.filter(r => !r.resigned && r.color !== color);
+    const leader = sc.length ? sc.reduce((a, r) => r.total > a.total ? r : a).color : 0;
+    let stones = 0; for (let p = 0; p < n; p++) if (b[p]) stones++;
+    const early = stones < n * 0.12, late = stones > n * 0.55;
+    // 세력(영향력) 지도: 각 돌이 거리 3까지 영향
+    const inf = [null, new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+    const W = [4, 2, 1, 0.5];
+    for (let p = 0; p < n; p++) if (b[p]) {
+      const px = p % size, py = (p / size) | 0, arr = inf[b[p]];
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const d = Math.abs(dx) + Math.abs(dy), xx = px + dx, yy = py + dy;
+        if (d <= 3 && xx >= 0 && yy >= 0 && xx < size && yy < size) arr[yy * size + xx] += W[d];
+      }
+    }
+    let best = -1, bestScore = -Infinity;
+    for (let p = 0; p < n; p++) {
+      if (b[p]) continue;
+      let ownNb = 0; for (const q of nbrs[p]) if (b[q] === color) ownNb++;
+      const r = simulate(st, p, color);
+      if (!r.legal) continue;
+      if (ownNb === nbrs[p].length && r.capTotal === 0) continue;       // 자기 눈은 메우지 않음
+      let s = r.capTotal ? r.capTotal * 10 + 4 : 0;
+      const saved = new Set();
+      for (const q of nbrs[p]) if (b[q] === color && gLibs[gid[q]] === 1 && !saved.has(gid[q]) && r.ownLibs >= 2) {
+        saved.add(gid[q]); s += 8 + gSize[gid[q]] * 2;                    // 단수 탈출
+      }
+      if (r.ownLibs === 1) s -= r.capTotal ? 2 : 12 + r.ownSize * 2;   // 스스로 단수 회피
+      else if (r.ownLibs === 2) s -= 1.5;
+      else s += Math.min(r.ownLibs, 5) * 0.4;
+      const hit = new Set();
+      for (const q of nbrs[p]) {
+        const c = r.board[q];
+        if (!c || c === color || hit.has(gid[q])) continue;
+        hit.add(gid[q]);
+        const g = group(r.board, q, nbrs), mult = c === leader ? 1.35 : 1;  // 선두 견제
+        if (g.libs === 1) s += (4 + g.stones.length * 1.5) * mult;
+        else if (g.libs === 2) s += 1.2 * mult;
+      }
+      let mine = inf[color][p], other = 0;
+      for (let c = 1; c <= 5; c++) if (c !== color && inf[c][p] > other) other = inf[c][p];
+      const tactical = r.capTotal > 0 || saved.size > 0;
+      if (!tactical) {
+        if (mine >= 3 && other === 0) s -= 3.5;                    // 이미 내 세력권: 메우지 않음
+        else if (other >= 3 && mine === 0 && !early) s -= 1;       // 상대 세력 깊숙이: 신중
+        else if (mine > 0 && other > 0) s += 1.5;                  // 경계 다툼
+      }
+      const o = an.owner[p], rs = an.regionSize[p];
+      if (o === color) s -= 4;
+      else if (o > 0) s += (rs >= 15 && !late) ? 2 : -3;
+      else s += rs <= 6 ? 0.5 : 2;
+      const x = p % size, y = (p / size) | 0, d = Math.min(x, y, size - 1 - x, size - 1 - y);
+      if (early) { if (d === 2 || d === 3) s += 3; else if (d === 0) s -= 3; else if (d === 1) s -= 1.5; }
+      else if (d === 0) s -= 1;
+      if (early) {
+        let near = 0;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx >= 0 && yy >= 0 && xx < size && yy < size && b[yy * size + xx]) near++;
+        }
+        s += near === 0 ? 1.5 : -0.4 * near;
+      }
+      s += rng() * 1.5;
+      if (s > bestScore) { bestScore = s; best = p; }
+    }
+    return bestScore < 2.5 ? -1 : best;
+  }
+
+  return { COLORS, LETTERS, defaultKomi, createGame, simulate, play, pass, resign, undo, toggleDead,
+    approve, resume, analyze, scores, finalize, aiChoose, currentColor, activeColors, coordName,
+    parseCoord, group };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
+if (typeof window !== 'undefined') window.Engine = Engine;
+
+</script>
+
+<script>
+(() => {
+'use strict';
+const E = Engine, C = E.COLORS;
+const $ = id => document.getElementById(id);
+const STONE = { 1: ['#5a5a5a', '#050505', '#000'], 2: ['#ffffff', '#d4d4cf', '#8f8f8a'], 3: ['#7eaaff', '#1440b0', '#0d2f86'],
+                4: ['#ff8a8a', '#b51b1b', '#7f1010'], 5: ['#fff6b0', '#eab500', '#6e5200'] };
+const MARK = { 1: '#fff', 2: '#111', 3: '#fff', 4: '#fff', 5: '#111' };
+const CELL = 40;
+
+let cfg = { nPlayers: 3, size: 19, seats: [], komi: E.defaultKomi(19, 3), random: false, live: true };
+for (let c = 1; c <= 5; c++) cfg.seats[c] = { name: C[c].name, type: c === 1 ? 'human' : 'human' };
+let st = null, showTerritory = false, aiTimer = null, aiPaused = false, hoverPt = -1;
+
+/* ---------------- 설정 창 ---------------- */
+function openSetup() {
+  const segP = $('segPlayers'); segP.innerHTML = '';
+  [2, 3, 4, 5].forEach(k => {
+    const b = document.createElement('button'); b.textContent = k + '인 · ' + ['', '', '2파전', '3파전', '4파전', '5파전'][k];
+    b.className = cfg.nPlayers === k ? 'on' : ''; b.onclick = () => { cfg.nPlayers = k; cfg.komi = E.defaultKomi(cfg.size, k); openSetup(); };
+    segP.appendChild(b);
+  });
+  const segS = $('segSize'); segS.innerHTML = '';
+  [[9, '빠른 게임'], [13, '일반 게임'], [19, '정식 게임']].forEach(([s, l]) => {
+    const b = document.createElement('button'); b.textContent = `${s}×${s} · ${l}`;
+    b.className = cfg.size === s ? 'on' : ''; b.onclick = () => { cfg.size = s; cfg.komi = E.defaultKomi(s, cfg.nPlayers); openSetup(); };
+    segS.appendChild(b);
+  });
+  const list = $('seatList'); list.innerHTML = '';
+  for (let c = 1; c <= cfg.nPlayers; c++) {
+    const row = document.createElement('div'); row.className = 'seat';
+    row.innerHTML = `<span class="sw c${c}"></span><input maxlength="12" value="${esc(cfg.seats[c].name)}" aria-label="${C[c].name} 이름">
+      <select aria-label="${C[c].name} 조작"><option value="human">사람</option><option value="ai">컴퓨터</option></select>`;
+    const [inp, sel] = [row.querySelector('input'), row.querySelector('select')];
+    sel.value = cfg.seats[c].type;
+    inp.oninput = () => cfg.seats[c].name = inp.value.trim() || C[c].name;
+    sel.onchange = () => cfg.seats[c].type = sel.value;
+    list.appendChild(row);
+  }
+  const kl = $('komiList'); kl.innerHTML = '';
+  for (let i = 0; i < cfg.nPlayers; i++) {
+    const d = document.createElement('div');
+    d.innerHTML = `<label>${i + 1}번째${cfg.random ? '' : ' (' + C[i + 1].name + ')'}</label><input type="number" step="0.5" min="-50" max="100" value="${cfg.komi[i]}">`;
+    d.querySelector('input').oninput = e => cfg.komi[i] = parseFloat(e.target.value) || 0;
+    kl.appendChild(d);
+  }
+  $('optRandom').checked = cfg.random; $('optLive').checked = cfg.live;
+  $('btnSetupCancel').hidden = !st;
+  openModal('setupModal');
+}
+$('optRandom').onchange = e => { cfg.random = e.target.checked; openSetup(); };
+$('optLive').onchange = e => { cfg.live = e.target.checked; };
+$('btnKomiReset').onclick = () => { cfg.komi = E.defaultKomi(cfg.size, cfg.nPlayers); openSetup(); };
+$('btnSetupCancel').onclick = () => closeModal('setupModal');
+$('btnStart').onclick = () => { closeModal('setupModal'); startGame(); };
+
+function startGame() {
+  clearTimeout(aiTimer); aiPaused = false; hoverPt = -1;
+  const colors = [1, 2, 3, 4, 5].slice(0, cfg.nPlayers);
+  const order = colors.slice();
+  if (cfg.random) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  st = E.createGame({ size: cfg.size, order, komiBySeat: cfg.komi.slice(0, cfg.nPlayers),
+    players: colors.map(c => ({ color: c, name: cfg.seats[c].name, type: cfg.seats[c].type })) });
+  closeModal('resultModal');
+  render();
+  toast(`${cfg.nPlayers}인 · ${cfg.size}×${cfg.size} 대국 시작 — ${C[order[0]].name} 먼저`);
+}
+
+/* ---------------- 바둑판 렌더링 (SVG) ---------------- */
+function boardSVG() {
+  const N = st.size, M = CELL * 1.05, W = (N - 1) * CELL + M * 2, R = CELL * 0.47;
+  const X = i => M + i * CELL;
+  const an = E.scores(st).analysis;
+  const showTerr = st.phase !== 'play' || showTerritory;
+  let s = `<defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9c48a"/><stop offset=".5" stop-color="#dcae6c"/><stop offset="1" stop-color="#cf9e5c"/></linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.6" flood-opacity=".35"/></filter>`;
+  for (let c = 1; c <= 5; c++) s += `<radialGradient id="g${c}" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="${STONE[c][0]}"/><stop offset="1" stop-color="${STONE[c][1]}"/></radialGradient>`;
+  s += `</defs><rect width="${W}" height="${W}" rx="14" fill="url(#wood)"/>`;
+  for (let k = 0; k < 14; k++) {  // 은은한 나뭇결
+    const y = (k + .5) * W / 14 + Math.sin(k * 1.7) * 9;
+    s += `<path d="M0 ${y.toFixed(1)} Q ${W * .3} ${(y + 12 * Math.sin(k)).toFixed(1)} ${W * .55} ${y.toFixed(1)} T ${W} ${(y + 6).toFixed(1)}" stroke="#a8743a" stroke-opacity=".10" stroke-width="${3 + (k % 3) * 2}" fill="none"/>`;
+  }
+  s += `<g stroke="#3b2814" stroke-width="1.3">`;
+  for (let i = 0; i < N; i++) s += `<line x1="${X(0)}" y1="${X(i)}" x2="${X(N - 1)}" y2="${X(i)}"/><line x1="${X(i)}" y1="${X(0)}" x2="${X(i)}" y2="${X(N - 1)}"/>`;
+  s += `</g><rect x="${X(0)}" y="${X(0)}" width="${(N - 1) * CELL}" height="${(N - 1) * CELL}" fill="none" stroke="#3b2814" stroke-width="2.4"/>`;
+  const stars = { 9: [2, 4, 6], 13: [3, 6, 9], 19: [3, 9, 15] }[N] || [];
+  stars.forEach(a => stars.forEach(b => { if (N !== 9 || (a === 4) === (b === 4)) s += `<circle cx="${X(a)}" cy="${X(b)}" r="4.2" fill="#3b2814"/>`; }));
+  s += `<g font-size="13" fill="#5a3d1c" font-weight="600" text-anchor="middle" dominant-baseline="central">`;
+  for (let i = 0; i < N; i++) {
+    s += `<text x="${X(i)}" y="${M * .38}">${E.LETTERS[i]}</text><text x="${X(i)}" y="${W - M * .38}">${E.LETTERS[i]}</text>`;
+    s += `<text x="${M * .38}" y="${X(i)}">${N - i}</text><text x="${W - M * .38}" y="${X(i)}">${N - i}</text>`;
+  }
+  s += `</g>`;
+  if (showTerr) {   // 집 표시
+    s += `<g opacity=".8">`;
+    for (let p = 0; p < st.n; p++) {
+      const o = an.owner[p]; if (o <= 0) continue;
+      const x = X(p % N), y = X(Math.floor(p / N)), q = CELL * .26;
+      s += `<rect class="terr t${o}" x="${x - q / 2}" y="${y - q / 2}" width="${q}" height="${q}" rx="2" fill="${STONE[o][1]}" stroke="${STONE[o][2]}" stroke-width="1"/>`;
+    }
+    s += `</g>`;
+  }
+  s += `<g id="stones">`;
+  for (let p = 0; p < st.n; p++) {
+    const c = st.board[p]; if (!c) continue;
+    const x = X(p % N), y = X(Math.floor(p / N)), dead = st.dead.has(p);
+    const sw = c === 5 ? 2.6 : c === 2 ? 1.2 : 1;
+    s += `<circle class="stone c${c}${dead ? ' dead' : ''}" data-pt="${p}" cx="${x}" cy="${y}" r="${R}" fill="url(#g${c})" stroke="${STONE[c][2]}" stroke-width="${sw}" filter="url(#sh)"${dead ? ' opacity=".42"' : ''}/>`;
+    if (dead) s += `<path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="#c0221a" stroke-width="3.2" stroke-linecap="round"/>`;
+  }
+  s += `</g>`;
+  if (st.lastMove >= 0 && st.board[st.lastMove]) {   // 마지막 착수
+    const p = st.lastMove, c = st.board[p];
+    s += `<circle id="lastMark" cx="${X(p % N)}" cy="${X(Math.floor(p / N))}" r="${R * .38}" fill="none" stroke="${MARK[c]}" stroke-width="3"/>`;
+  }
+  (st.lastCaptured || []).forEach(p => {   // 방금 잡힌 자리
+    s += `<circle class="capfx" cx="${X(p % N)}" cy="${X(Math.floor(p / N))}" r="${R * .28}" fill="none" stroke="#c0221a" stroke-width="2" stroke-dasharray="3 3" opacity=".75"/>`;
+  });
+  s += `<g id="ghost"></g><g id="hits">`;
+  for (let p = 0; p < st.n; p++) s += `<rect class="hit" data-pt="${p}" x="${X(p % N) - CELL / 2}" y="${X(Math.floor(p / N)) - CELL / 2}" width="${CELL}" height="${CELL}"/>`;
+  s += `</g>`;
+  return { svg: s, W };
+}
+
+function render() {
+  if (!st) return;
+  const { svg, W } = boardSVG();
+  const board = $('board');
+  board.setAttribute('viewBox', `0 0 ${W} ${W}`);
+  board.innerHTML = svg;
+  board.classList.toggle('locked', !canHumanAct() && st.phase !== 'scoring');
+  renderPanels();
+  scheduleAI();
+}
+
+function isAI(c) { return st.players[c] && st.players[c].type === 'ai'; }
+function canHumanAct() { return st && st.phase === 'play' && !isAI(E.currentColor(st)); }
+function anyHuman() { return st.order.some(c => !st.resigned[c] && !isAI(c)); }
+function anyAI() { return st.order.some(c => !st.resigned[c] && isAI(c)); }
+function nm(c) { const p = st.players[c]; return p.name === C[c].name ? C[c].name : `${C[c].name} · ${esc(p.name)}`; }
+
+function renderPanels() {
+  const cur = E.currentColor(st), act = E.activeColors(st), sc = E.scores(st).rows;
+  const passCount = act.filter(c => st.passMask & (1 << c)).length;
+  // 현재 차례
+  const big = `<svg class="big" viewBox="0 0 46 46"><defs><radialGradient id="tb" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="${STONE[cur][0]}"/><stop offset="1" stop-color="${STONE[cur][1]}"/></radialGradient></defs><circle cx="23" cy="23" r="20" fill="url(#tb)" stroke="${STONE[cur][2]}" stroke-width="${cur === 5 ? 2.6 : 1.2}"/></svg>`;
+  let sub;
+  if (st.phase === 'play') sub = `제 ${st.moveNo + 1}수 · 연속 패스 ${passCount}/${act.length}${isAI(cur) ? ' · 컴퓨터 생각 중…' : ''}`;
+  else if (st.phase === 'scoring') sub = '종료 단계 — 사석 합의 중';
+  else sub = '대국 종료';
+  $('turnBox').innerHTML = st.phase === 'over'
+    ? `<div><b>대국 종료</b><span>${winnersText()}</span></div>`
+    : `${big}<div><b id="turnName">${nm(cur)} 차례</b><span>${sub}</span></div>`;
+  // 턴 순서
+  $('orderStrip').innerHTML = st.order.map((c, i) => {
+    const cls = ['chip', c === cur && st.phase === 'play' ? 'cur' : '', st.resigned[c] ? 'out' : ''].join(' ');
+    const tag = st.resigned[c] ? '<span class="tag">기권</span>' : (st.passMask & (1 << c)) ? '<span class="tag">패스</span>' : isAI(c) ? '<span class="tag">AI</span>' : '';
+    return (i ? '<span class="arrow">→</span>' : '') + `<span class="${cls}" data-color="${c}"><span class="sw c${c}"></span>${C[c].name}${tag}</span>`;
+  }).join('') + '<span class="arrow">↺</span>';
+  // 점수판
+  const hide = st.phase === 'play' && !cfg.live;
+  $('scoreTitle').textContent = st.phase === 'play' ? (hide ? '점수판 (집 비공개)' : '점수판 (현재 추정)') : '점수판 (사석 반영)';
+  $('scoreboard').innerHTML = sc.map(r => {
+    const c = r.color, isCur = c === cur && st.phase === 'play';
+    const badge = r.resigned ? '<span class="badge outb">기권</span>' : isCur ? '<span class="badge turnb">차례</span>' : (st.passMask & (1 << c)) && st.phase === 'play' ? '<span class="badge passb">패스</span>' : '';
+    const total = r.resigned ? '—' : hide ? fmt(r.captures + r.komi) + '+' : fmt(r.total);
+    return `<div class="pcard${isCur ? ' cur' : ''}${r.resigned ? ' out' : ''}" data-color="${c}" style="--pc:${c === 2 ? '#8f8f8a' : c === 5 ? '#d9a800' : STONE[c][1]}">
+      <div class="head"><span class="sw c${c}"></span><span class="nm">${nm(c)}</span>${isAI(c) ? '<span class="badge">AI</span>' : ''}${badge}<span class="total">${total}</span></div>
+      <div class="stats"><div><b>${hide ? '?' : r.territory}</b>집</div><div><b class="capn">${r.captures}</b>포획</div><div><b>${fmt(r.komi)}</b>덤</div><div><b>${st.lost[c]}</b>잃은 돌</div></div></div>`;
+  }).join('');
+  // 기록
+  const log = $('log');
+  log.innerHTML = st.log.length ? st.log.map((m, i) => {
+    let body;
+    if (m.type === 'move') body = E.coordName(st.size, m.pt);
+    else if (m.type === 'pass') body = '<i>패스</i>';
+    else if (m.type === 'resign') body = `<b style="color:#a32a20">기권</b> (돌 ${m.removed}개 제거)`;
+    else body = '<i>대국 재개</i>';
+    let cap = '';
+    if (m.caps) { const parts = []; for (let c = 1; c <= 5; c++) if (m.caps[c]) parts.push(`<span class="sw c${c}"></span>${m.caps[c]}`); if (parts.length) cap = `<span class="cap">잡음 ${parts.join(' ')}</span>`; }
+    return `<li class="${i === st.log.length - 1 ? 'last' : ''}"><span class="no">${m.type === 'resume' ? '' : m.no + '.'}</span><span class="sw c${m.color}"></span>${C[m.color].name} ${body}${cap}</li>`;
+  }).join('') : '<li class="empty">아직 착수가 없습니다.</li>';
+  log.scrollTop = log.scrollHeight;
+  // 배너
+  const bn = $('banner');
+  bn.className = 'banner';
+  if (st.phase === 'scoring') { bn.classList.add('info'); bn.textContent = '모든 생존 플레이어가 패스했습니다 — 죽은 돌을 클릭해 표시하고 각자 동의하세요.'; }
+  else if (st.phase === 'over') { bn.classList.add('over'); bn.textContent = '대국 종료 · ' + winnersText(); }
+  else {
+    const last = st.log[st.log.length - 1];
+    if (aiPaused && anyAI()) bn.textContent = 'AI가 일시정지되었습니다. ▶ 버튼으로 재개하세요.';
+    else if (last && last.type === 'pass') bn.textContent = `${C[last.color].name} 패스 → ${C[cur].name} 차례`;
+    else if (last && last.type === 'move' && last.caps.some(Boolean)) {
+      const parts = []; for (let c = 1; c <= 5; c++) if (last.caps[c]) parts.push(`${C[c].name} ${last.caps[c]}점`);
+      bn.textContent = `${C[last.color].name}이(가) ${parts.join(', ')}을(를) 따냈습니다${parts.length > 1 ? ' — 다중 포획!' : ''}`;
+    } else bn.textContent = `${nm(cur).replace(/<[^>]+>/g, '')} 차례입니다`;
+  }
+  // 종료 단계 패널
+  const sb = $('scoringBox'); sb.hidden = st.phase !== 'scoring';
+  if (st.phase === 'scoring') {
+    $('approveRow').innerHTML = act.map(c => {
+      const okd = st.approvals.has(c);
+      return `<button class="btn${okd ? ' primary' : ''}" data-approve="${c}" ${okd || isAI(c) ? 'disabled' : ''}><span class="sw c${c}" style="vertical-align:-3px"></span> ${C[c].name} ${okd ? '동의함' : '동의'}</button>`;
+    }).join('');
+    $('approveRow').querySelectorAll('[data-approve]').forEach(b => b.onclick = () => { E.approve(st, +b.dataset.approve); afterAction(); });
+  }
+  // 버튼 상태
+  $('btnPass').disabled = !canHumanAct();
+  $('btnResign').disabled = !canHumanAct();
+  $('btnUndo').disabled = !st.history.length;
+  $('btnTerritory').textContent = showTerritory ? '영역 숨기기' : '영역 보기';
+  $('btnTerritory').disabled = st.phase !== 'play';
+  $('btnAiPause').hidden = !anyAI() || st.phase !== 'play';
+  $('btnAiPause').textContent = aiPaused ? '▶ AI 재개' : '⏸ AI 일시정지';
+}
+
+function winnersText() {
+  if (!st.result) return '';
+  const w = st.result.winners.map(c => C[c].name);
+  return w.length > 1 ? `공동 승리: ${w.join(', ')}` : `${w[0]} 승리${st.result.byResign ? ' (나머지 기권)' : ''}`;
+}
+const fmt = v => (Math.round(v * 10) / 10).toString();
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+/* ---------------- 입력 처리 ---------------- */
+const REASON = { occupied: '이미 돌이 있는 자리입니다.', suicide: '자살수(활로 없는 착수)는 금지입니다.', superko: '패(초패) — 같은 판 모양이 반복되므로 둘 수 없습니다.', phase: '지금은 착수할 수 없습니다.' };
+
+function handlePoint(pt) {
+  if (!st) return;
+  if (st.phase === 'scoring') {
+    if (E.toggleDead(st, pt)) afterAction(); return;
+  }
+  if (!canHumanAct()) return;
+  const r = E.play(st, pt);
+  if (!r.legal) { toast(REASON[r.reason] || '둘 수 없는 자리입니다.'); return; }
+  afterAction();
+}
+function afterAction() {
+  hoverPt = -1;
+  if (st.phase === 'scoring') st.order.forEach(c => { if (!st.resigned[c] && isAI(c) && !st.approvals.has(c) && st.phase === 'scoring') E.approve(st, c); });
+  render();
+  if (st.phase === 'over') setTimeout(showResult, 250);
+}
+function showGhost(pt) {
+  const g = $('ghost'); if (!g) return;
+  hoverPt = pt;
+  if (pt < 0 || !canHumanAct() || st.board[pt]) { g.innerHTML = ''; return; }
+  const N = st.size, M = CELL * 1.05, x = M + (pt % N) * CELL, y = M + Math.floor(pt / N) * CELL, c = E.currentColor(st);
+  const r = E.simulate(st, pt, c);
+  g.innerHTML = r.legal
+    ? `<circle cx="${x}" cy="${y}" r="${CELL * .47}" fill="url(#g${c})" stroke="${STONE[c][2]}" stroke-width="${c === 5 ? 2.6 : 1}" opacity=".5" pointer-events="none"/>`
+    : `<path d="M${x - 8} ${y - 8}L${x + 8} ${y + 8}M${x + 8} ${y - 8}L${x - 8} ${y + 8}" stroke="#c0221a" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`;
+}
+const board = $('board');
+board.addEventListener('click', e => { const t = e.target.closest('[data-pt]'); if (t) handlePoint(+t.dataset.pt); });
+board.addEventListener('mouseover', e => { const t = e.target.closest('.hit'); if (t && +t.dataset.pt !== hoverPt) showGhost(+t.dataset.pt); });
+board.addEventListener('mouseleave', () => showGhost(-1));
+
+$('btnPass').onclick = () => { if (canHumanAct()) { E.pass(st); afterAction(); } };
+$('btnResign').onclick = () => {
+  if (!canHumanAct()) return;
+  const c = E.currentColor(st);
+  confirmBox(`${C[c].name} 기권`, `${nm(c).replace(/<[^>]+>/g, '')}의 돌이 모두 판에서 제거되고, 나머지 플레이어끼리 대국을 이어갑니다.`, () => { E.resign(st); afterAction(); });
+};
+$('btnUndo').onclick = doUndo;
+function doUndo() {
+  if (!st || !st.history.length) return;
+  clearTimeout(aiTimer);
+  E.undo(st);
+  // 사람이 있다면 사람 차례가 될 때까지 컴퓨터의 수도 함께 되돌림
+  if (anyHuman()) while (st.history.length && st.phase === 'play' && isAI(E.currentColor(st))) E.undo(st);
+  else aiPaused = true;
+  closeModal('resultModal');
+  render();
+}
+$('btnResume').onclick = () => { E.resume(st); afterAction(); toast('대국을 재개합니다. ' + C[E.currentColor(st)].name + ' 차례'); };
+$('btnTerritory').onclick = () => { showTerritory = !showTerritory; render(); };
+$('btnAiPause').onclick = () => { aiPaused = !aiPaused; render(); };
+$('btnRules').onclick = () => openModal('rulesModal');
+$('btnNew').onclick = () => {
+  if (st && st.phase !== 'over' && st.moveNo > 0) confirmBox('새 게임', '진행 중인 대국을 끝내고 새 게임 설정으로 이동할까요?', openSetup);
+  else openSetup();
+};
+$('btnRestart').onclick = () => {
+  if (st && st.phase !== 'over' && st.moveNo > 0) confirmBox('재시작', '같은 설정으로 처음부터 다시 시작할까요?', startGame); else startGame();
+};
+$('btnResultAgain').onclick = startGame;
+$('btnResultNew').onclick = () => { closeModal('resultModal'); openSetup(); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.modal.open') || e.target.tagName === 'INPUT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
+  else if (e.key === 'p' || e.key === 'P') $('btnPass').click();
+});
+
+/* ---------------- 컴퓨터 플레이어 ---------------- */
+function scheduleAI() {
+  clearTimeout(aiTimer);
+  if (!st || st.phase !== 'play' || aiPaused || !isAI(E.currentColor(st))) return;
+  aiTimer = setTimeout(() => {
+    if (!st || st.phase !== 'play' || aiPaused || !isAI(E.currentColor(st))) return;
+    const pt = E.aiChoose(st);
+    if (pt < 0) E.pass(st); else E.play(st, pt);
+    afterAction();
+  }, anyHuman() ? 420 : 160);
+}
+
+/* ---------------- 결과 / 모달 / 토스트 ---------------- */
+function showResult() {
+  if (!st.result) return;
+  $('winLine').innerHTML = esc(winnersText());
+  $('rankBody').innerHTML = st.result.ranking.map(r => `<tr class="${r.rank === 1 ? 'win' : ''}">
+    <td>${r.rank ? r.rank + '위' : '기권'}</td><td class="nm"><span class="sw c${r.color}"></span>${nm(r.color)}</td>
+    <td>${r.resigned ? '—' : r.territory}</td><td>${r.resigned ? '—' : r.captures}</td><td>${r.resigned ? '—' : fmt(r.komi)}</td><td><b>${r.resigned ? '—' : fmt(r.total)}</b></td></tr>`).join('');
+  openModal('resultModal');
+}
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+function confirmBox(title, text, fn) {
+  $('confirmTitle').textContent = title; $('confirmText').textContent = text;
+  $('confirmOk').onclick = () => { closeModal('confirmModal'); fn(); };
+  openModal('confirmModal');
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+
+window.OSEOK = { get state() { return st; }, cfg, startGame, handlePoint, render, doUndo };
+openSetup();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+results/
+*.csv
+*.safetensors
+*.pt
+.venv/
+.env*
+__pycache__/
+upstream/

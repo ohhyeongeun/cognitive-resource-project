@@ -1,0 +1,8 @@
+[package]
+name = "sovereign_capital"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "SOVEREIGN CAPITAL - 국가 경제·금융·지정학·비밀권력 시뮬레이션 (Pure Rust std)"
+
+[dependencies]

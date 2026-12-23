@@ -1,0 +1,6 @@
+-r requirements.txt
+torch>=2.3
+einops>=0.8
+huggingface_hub>=0.33
+safetensors>=0.5
+tqdm

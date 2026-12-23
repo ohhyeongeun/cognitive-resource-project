@@ -1,0 +1,128 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NOOS · 성장 대시보드</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);--bg:#f3f5fa;--paper:white;--ink:#182541;--line:#e4e9f2;--mut:#62728b;color:var(--ink);font:15px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+body.dark{color-scheme:dark;--paper:#1d2940;--bg:#11192a;--ink:#eef;--line:#354360;--mut:#b3c4de}
+aside{position:fixed;inset:0 auto 0 0;width:212px;background:#121f39;color:white;padding:29px 18px;overflow:auto}strong{font:800 24px Arial;letter-spacing:4px}aside button{display:block;width:100%;text-align:left;color:#c8d4ed;background:none;margin:4px 0}nav{margin:32px 0}button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid transparent;border-radius:10px;padding:9px 13px;min-width:0;max-width:100%}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{border-color:#6699ff}.blue,.on{background:#315dec;color:white}
+main{margin-left:212px;padding:32px 4%;max-width:1500px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:115px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:18px;margin-bottom:14px}small,.mut{color:var(--mut);font-size:13px}.grid,.stats,.fields{display:grid;gap:16px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);margin:20px 0}.stats{grid-template-columns:repeat(4,1fr)}section,dialog{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:22px;min-width:0;box-shadow:0 4px 14px #132b5c04}article{padding:15px 0;border-top:1px solid var(--line)}article:last-child{padding-bottom:0}.stats b{display:block;font:700 25px/1.6 Arial}.hero{background:radial-gradient(circle at 87% 150%,transparent 28%,#ffffff17 28.2%,transparent 28.5%,transparent 35%,#ffffff22 35.2%,transparent 35.5%),linear-gradient(120deg,#183ca4,#486bf5);color:white;padding:24px;margin-top:20px;border:0}.hero button{background:white;color:#284aa7}.hero h2{margin:4px 0;font-size:22px}.tag{color:#5278ee;font-size:13px;font-weight:bold}.late{color:#e04754}i{display:block;height:7px;border-radius:8px;background:var(--line);margin:10px 0;overflow:hidden}i span{display:block;background:#527aff;height:100%}dialog{width:570px;color:inherit;max-height:90vh}dialog::backdrop{background:#0b173787}.fields{grid-template-columns:1fr 1fr}label{font-size:13px}label>*{width:100%;display:block;margin-top:4px;border-color:var(--line)}.wide{grid-column:1/-1}.bars{display:flex;align-items:end;height:170px;text-align:center;gap:3%;font-size:12px}.bars div{flex:1}.bars i{background:#799aff;width:65%;margin:5px auto 10px}.bars div:last-child i{background:#315dec}a{color:#5479ed}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){aside{position:static;width:auto;padding:12px 16px}nav{display:flex;overflow:auto;margin:6px 0 0}nav button{white-space:nowrap;width:auto}main{margin:0;padding:18px 14px}section{padding:16px}.stats{gap:9px}.stats b{font-size:21px}h1{font-size:21px}.fields{gap:9px}header input{width:100%}}
+</style>
+<aside><strong>◈ NOOS</strong><nav id=menu></nav></aside><main><header><div class=grow><small id=date></small><h1 id=title></h1></div><button onclick="theme()">◐ 모드</button><button class=blue onclick="edit()">＋ 새 기록</button><input id=q placeholder="제목 · 메모 검색" oninput="render()"></header><div id=view></div></main>
+<dialog id=box><form id=form></form></dialog><input hidden type=file id=upload accept=".json">
+<script>
+const $=x=>document.getElementById(x), cats='학업·편입 영어 자격증 연구 개발 재무 지식 생활'.split(' '),tabs=['홈','전체 기록','장기 목표',...cats,'설정·백업'],types='할일 목표 집중 성적 풀이 오답 연구 PR 자산 부채 예정 수입 지출 생활 회고'.split(' ')
+const day=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},diff=d=>Math.round((Date.parse(d)-Date.parse(day()))/86400000)
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),pct=(a,b)=>b?Math.round(a/b*100)+'%':'기록 없음',sum=(a,k='v')=>a.reduce((n,r)=>n+Number(r[k]||0),0),get=t=>data.filter(r=>r.t===t),meter=n=>'<i><span style="width:'+Math.min(100,Math.max(0,n||0))+'%"></span></i>'
+let data=[],page=0,db,timer=null,filter='전체',demo=false
+const key=()=>demo?'demo':'real',uid=()=>crypto.randomUUID(),btn=(s,f,c='')=>'<button type=button class="'+c+'" onclick="'+f+'">'+s+'</button>'
+function theme(){document.body.classList.toggle('dark');localStorage.noosPublicTheme=document.body.className}
+document.body.className=localStorage.noosPublicTheme||''
+function save(){
+let tx=db.transaction('app','readwrite');tx.objectStore('app').put({data,timer},key());tx.onabort=()=>alert('저장 실패. JSON 백업을 받으세요.');render()}
+function load(){const requested=key();let r=db.transaction('app').objectStore('app').get(key());r.onsuccess=()=>{if(key()!==requested)return;data=r.result?.data||[];timer=r.result?.timer||null;go(0)}}
+const req=indexedDB.open('noos-growth-public-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('app');req.onsuccess=()=>{db=req.result;load()};req.onerror=()=>alert('브라우저 저장소 접근을 허용하세요.')
+function go(i){page=i;filter='전체';$('q').value='';render();window.scrollTo(0,0)}
+function score(r){return Math.round(7*r.imp+5*r.urg+4*r.rel+2*Math.min(5,Math.max(0,-diff(r.changed)))+2*r.fit)}
+const stages=['아이디어','선행연구','가설','모델','실험','검증','집필','공개','투고','게재']
+function edit(id,kind,base){
+let r=data.find(x=>x.id===id)||base||{}, t=kind||r.t||(['목표','성적','풀이','목표','연구','PR','지출','할일','생활'][page-2]||'할일')
+let field=(k,l,type='text',v='',opt='required',wide=false)=>{let val=r[k]??v;return '<label class="'+(wide?'wide':'')+'">'+l+(Array.isArray(type)?'<select name='+k+'>'+type.map(x=>'<option '+(x==val?'selected':'')+'>'+x+'</option>').join('')+'</select>':type==='memo'?'<textarea rows=3 name='+k+'>'+esc(val)+'</textarea>':'<input name='+k+' type='+type+' value="'+esc(val)+'" '+opt+'>')+'</label>'}
+let num=(k,l,v='',min=0,max=1e12)=>field(k,l,'number',v,'required step=any min='+min+' max='+max)
+let s=field('t','기록 종류',types,t)+field('cat','분야',cats,cats[page-3]||'영어')+field('name','제목','text','','required maxlength=160',true)+field('date',t==='할일'?'계획일':'기록일','date',day())
+if(['할일','목표','연구'].includes(t))s+=field('due','마감일 (선택)','date','','')
+if(t==='할일')s+=['중요도','긴급도','목표 연관성','실행 가능성'].map((l,i)=>field(['imp','urg','rel','fit'][i],l,[1,2,3,4,5],4)).join('')+num('plan','예상 시간 (분)',25)+num('v','실제 시간 (분)',0)+field('pin','추천 순서',['자동','고정 1','고정 2','고정 3'])
+else if(t==='목표')s+=num('start','시작값',0)+num('v','현재값',0)+num('target','목표값',100)+field('unit','단위','text','%')
+else if(t==='성적')s+=num('v','평점',4,0,4.5)+num('weight','반영 학점',3,0.5,10)
+else if(t==='풀이')s+=field('part','범위',['전체',...Array.from({length:7},(_,i)=>'Part '+(i+1))])+num('v','정답 수')+num('total','응답 수','',1)
+else if(t==='오답')s+=field('topic','오답 유형',['어휘','문법','독해','듣기','기타'])
+else if(t==='연구')s+=field('stage','연구 단계',stages)+field('next','다음 행동')
+else if(t==='PR')s+=field('stage','상태',['후보','작성 중','제출','병합','종료'])+field('ci','CI',['미확인','통과','실패'])
+else if(t==='생활')s+=num('v','수면 (시간)',7,0,24)+num('exercise','운동 (분)',0)+field('mood','컨디션',[1,2,3,4,5],3)
+else if(t!=='회고')s+=num('v',t==='집중'?'집중 시간 (분)':'금액 (원)',t==='집중'?25:'')
+$('form').innerHTML='<h2>'+(id?'기록 수정':'새 기록')+'</h2><div class=fields>'+s+field('url','관련 링크 (선택)','url','','pattern="https?://.+"',true)+field('memo',t==='연구'?'가설 · 출처 · 검증 결과':t==='회고'?'성과 · 어려움 · 내일 할 일':'메모 (선택)','memo','','',true)+'</div><div class=row>'+btn('취소',"$('box').close()")+(id?btn('삭제',"removeRow('"+id+"')",'late'):'')+'<button class=blue>저장</button></div>'
+let f=$('form');f.elements.t.disabled=!!id;f.elements.t.onchange=e=>edit(null,e.target.value,{name:f.elements.name.value,cat:f.cat.value,date:f.date.value,memo:f.memo.value,url:f.url.value})
+f.onsubmit=e=>{e.preventDefault();let x={...r,...Object.fromEntries(new FormData(f)),id:id||uid(),t,changed:day()};x.name=x.name.trim();if(!x.name||t==='목표'&&+x.start===+x.target||t==='풀이'&&(+x.v>+x.total||![+x.v,+x.total].every(Number.isInteger)))return alert('제목과 숫자 범위를 확인하세요. 시작값과 목표값은 달라야 합니다.');data=[x,...data.filter(y=>y.id!==id)];$('box').close();filter='전체';$('q').value='';save()}
+$('box').showModal()}
+function removeRow(id){if(confirm('이 기록을 삭제할까요?')){data=data.filter(x=>x.id!==id);$('box').close();save()}}
+function check(id){let r=data.find(x=>x.id===id);r.done=r.done?'':day();r.changed=day();save()}
+function row(r){
+let d=r.due?diff(r.due):null,late=d!==null&&d<0&&!r.done,n=100*(r.v-r.start)/(r.target-r.start)
+let info=({할일:score(r)+'점 · '+r.plan+'분 예정 / '+r.v+'분 기록',목표:r.v+' / '+r.target+r.unit+' · '+Math.round(n)+'%',집중:r.v+'분',성적:r.v+'점 · '+r.weight+'학점',풀이:r.part+' · '+r.v+'/'+r.total+' · '+pct(r.v,r.total),오답:r.topic+' · '+[1,3,7,14].map(i=>day((diff(r.date)||0)+i).slice(5)).join(' / ')+' 복습',연구:r.stage+' → '+r.next,PR:r.stage+' · CI '+r.ci,생활:'수면 '+r.v+'h · 운동 '+r.exercise+'분 · 컨디션 '+r.mood,회고:''})[r.t]??Number(r.v).toLocaleString()+'원'
+return '<article><div class=row>'+(r.t==='할일'?btn(r.done?'✓':'○',"check('"+r.id+"')",r.done?'blue':''):'')+'<div class=grow><div class=tag>'+esc(r.cat+' · '+r.t)+' <small>'+esc(r.date)+'</small></div><b style="'+(r.done?'text-decoration:line-through':'')+'">'+esc(r.name)+'</b><div class=mut>'+esc(info)+'</div></div>'+btn('수정',"edit('"+r.id+"')")+'</div>'+(r.t==='목표'?meter(n):'')+(r.done?'완료':d===null?'':'<small class="'+(late?'late':'')+'">'+(late?-d+'일 지남':d?'D-'+d:'오늘 마감')+'</small>')+' <span style="white-space:pre-wrap">'+esc(r.memo)+'</span> '+(/^https?:\/\//.test(r.url)?'<a rel=noopener target=_blank href="'+esc(r.url)+'">원문 ↗</a>':'')+'</article>'}
+const list=a=>a.map(row).join('')||'<p class=mut>표시할 기록이 없습니다.</p>',stats=a=>'<div class=stats>'+a.map(([l,v])=>'<section><small>'+l+'</small><b>'+v+'</b></section>').join('')+'</div>',card=(h,s)=>'<section><h2>'+h+'</h2>'+s+'</section>'
+function focus(){if(!timer)timer=Date.now();else{let v=Math.floor((Date.now()-timer)/60000);if(v>0)data.unshift({id:uid(),name:'집중 세션',date:day(),changed:day(),t:'집중',cat:$('fc').value,v});else if(!confirm('1분 미만입니다. 기록 없이 종료할까요?'))return;timer=null}save()}
+function tick(){if($('clock')&&timer)$('clock').textContent=Math.floor((Date.now()-timer)/60000)+'분 '+Math.floor((Date.now()-timer)/1000%60)+'초'}
+setInterval(()=>{tick();if($('date').dataset.day!==day()&&db)render()},1000)
+function render(){
+$('menu').innerHTML=tabs.map((s,i)=>btn(s,'go('+i+')',page===i?'on':'')).join('')
+$('date').dataset.day=day();$('date').textContent=(demo?'예시 모드 · ':'')+day()+'  /  '+'일월화수목금토'[new Date().getDay()]+'요일';$('title').textContent=tabs[page]
+let tasks=get('할일'),today=tasks.filter(r=>r.date===day()),done=tasks.filter(r=>r.done),pending=tasks.filter(r=>!r.done),goals=get('목표'),xp=done.length*20+Math.floor(sum(get('집중'))/5),minutes=d=>sum(get('집중').filter(r=>r.date===d))+sum(tasks.filter(r=>(r.done||r.date)===d)),week=Array.from({length:7},(_,i)=>minutes(day(i-6))),s='',q=$('q').value.trim().toLowerCase()
+let top=pending.filter(r=>diff(r.date)<=0||diff(r.due)<=0).sort((a,b)=>((+a.pin?.slice(-1)||4)-(+b.pin?.slice(-1)||4))||score(b)-score(a)).slice(0,3)
+if(q)s='<br>'+card('전체 검색 결과',list(data.filter(r=>(r.name+' '+(r.memo||'')).toLowerCase().includes(q))))
+else if(!page){
+s='<section class="hero row"><div class=grow>LEVEL '+(1+Math.floor(xp/100))+'　·　'+xp+' XP<h2>'+esc(top[0]?.name||'오늘의 첫 목표를 정해 보세요')+'</h2>다음 레벨까지 '+(100-xp%100)+' XP'+meter(xp%100)+'</div><select id=fc style="color:var(--ink)" aria-label="집중 분야">'+cats.map(c=>'<option '+(c===top[0]?.cat?'selected':'')+'>'+c+'</option>').join('')+'</select><span id=clock></span>'+btn(timer?'■ 집중 종료':'▶ 집중 시작','focus()')+'</section>'
+s+=stats([['오늘 달성률',pct(today.filter(r=>r.done).length,today.length)],['오늘 집중',minutes(day())+'분'],['7일 내 마감',pending.filter(r=>diff(r.due)>=0&&diff(r.due)<=7).length+'건'],['기한 초과',pending.filter(r=>diff(r.due)<0).length+'건']])
+if(!data.length)s+=btn('기본 목표 18개 불러오기','seed()','blue')+' '+btn('예시 둘러보기','switchMode()')
+let old=data.filter(r=>['연구','PR'].includes(r.t)&&!['게재','병합','종료'].includes(r.stage)&&diff(r.changed)<=-14)
+s+='<div class=grid>'+card('오늘의 우선순위',list(top)+btn('오늘 계획 최대 3건 추가','plan()','blue')+'<p><small>중요도 35 · 긴급도 25 · 연관성 20 · 미진행 10 · 실행 가능성 10</small></p>'+btn('전체 기록 →','go(1)'))+card('장기 목표',list(goals.slice(0,3))+btn('모든 목표 →','go(2)'))+card('최근 7일 집중　'+week.reduce((a,b)=>a+b,0)+'분','<div class=bars>'+week.map((m,i)=>'<div>'+m+'<i style="height:'+Math.max(3,110*m/Math.max(1,...week))+'px"></i>'+day(i-6).slice(5)+'</div>').join('')+'</div>')+card('주간 점검',[pending.some(r=>diff(r.due)<0)?'기한이 지난 일을 먼저 재조정하세요.':'마감일이 없는 작업을 점검하세요.',old.length?'14일 이상 멈춘 프로젝트 '+old.length+'건을 확인하세요.':'진행 중인 연구의 다음 행동을 기록하세요.',sum(today,'plan')>360?'오늘 계획이 6시간을 넘습니다. 작업을 나눠 보세요.':'오늘 가장 어려웠던 일을 회고에 남겨 보세요.'].map(x=>'<article>'+x+'</article>').join('')+btn('회고 작성',"edit(null,'회고')"))+'</div>'+card('프로젝트 현황',list([...get('연구'),...get('PR')].slice(0,5)))
+}else if(page===11)s='<br>'+card('데이터 관리 · '+(demo?'예시':'개인')+' 기록 '+data.length+'건','<div class=row>'+btn('JSON 백업','download(false)','blue')+btn('복원',"$('upload').click()")+btn('CSV 내보내기','download(true)')+btn(demo?'개인 모드로':'예시 모드로','switchMode()')+btn('기본 목표 추가','seed()')+btn('현재 모드 초기화','resetData()','late')+'</div><br>이 브라우저에만 저장됩니다. 파일 이동이나 브라우저 변경 전에 백업하세요. 복원하면 현재 모드의 기록을 교체합니다.<br>완료 1건당 20 XP, 타이머·집중 기록 5분당 1 XP입니다. 같은 시간을 할 일과 집중에 중복 입력하지 마세요.')
+else{
+let a=page===1?data:page===2?goals:data.filter(r=>r.cat===tabs[page]),g=get('성적'),p=get('풀이'),pr=get('PR').filter(r=>['제출','병합','종료'].includes(r.stage)),money=t=>sum(get(t)).toLocaleString()
+if(page===3)s+=stats([['평균 평점',g.length?(g.reduce((n,r)=>n+r.v*r.weight,0)/sum(g,'weight')).toFixed(2):'기록 없음'],['이수 학점',sum(g,'weight')]])
+if(page===4)s+=stats([['전체 정답률',pct(sum(p),sum(p,'total'))],['오늘 복습',get('오답').filter(r=>[1,3,7,14].includes(-diff(r.date))).length],...Array.from(new Set(p.map(r=>r.part)),part=>{let b=p.filter(r=>r.part===part);return [esc(part),pct(sum(b),sum(b,'total'))]})])
+if(page===6)s+='<br>'+card('선행연구 검색','<div class=row><input id=term class=grow placeholder=연구주제>'+btn('논문 검색','searchPapers()')+'</div><small>검색하면 입력한 검색어를 Crossref에 전송합니다.</small><div id=results></div>')
+if(page===7)s+=stats([['제출 PR',pr.length],['병합률',pct(get('PR').filter(r=>r.stage==='병합').length,pr.length)]])
+if(page===8){let month=t=>sum(get(t).filter(r=>r.date.startsWith(day().slice(0,7)))),inc=month('수입'),out=month('지출');s+=stats([['순자산 ₩',(sum(get('자산'))-sum(get('부채'))).toLocaleString()],['입금 예정 ₩',money('예정')],['이번 달 지출 ₩',out.toLocaleString()],['저축률',pct(inc-out,inc)]])}
+s+='<br>'+card('기록 목록','<div class=row>'+['전체','미완료','완료',...new Set(a.map(r=>r.t))].map(t=>btn(esc(t),"filter='"+t+"';render()",filter===t?'on':'')).join('')+'</div>'+list(a.filter(r=>filter==='전체'||filter===r.t||r.t==='할일'&&(filter==='완료'&&r.done||filter==='미완료'&&!r.done))))
+}
+$('view').innerHTML=s;tick()}
+function seed(){['어휘 복습','강의 복습','학습 계획 작성','읽은 자료 정리','실습 문제 풀이','기초 개념 복습','자격 학습 계획','오답 정리','연구 질문 작성','자료 비교','재현 실험','오픈소스 문서 읽기','테스트 추가','작은 프로그램 완성','프로젝트 정리','비상금 목표 설정','독서 기록','수면 기록'].forEach((name,i)=>{if(!data.some(r=>r.t==='목표'&&r.name===name))data.push({id:uid(),t:'목표',name,date:day(),changed:day(),cat:cats[+'100022223334444567'[i]],start:0,v:0,target:({0:30,1:12,11:2,15:3,17:7})[i]||100,unit:({0:'개',1:'회',11:'건',15:'개월',17:'시간'})[i]||'%'})});save();go(2)}
+function switchMode(){demo=!demo;load();if(demo){let r=db.transaction('app').objectStore('app').get('demo');r.onsuccess=()=>{if(!r.result&&demo){data=['어휘 10개 복습','다음 주 학습 일정 정리','예제 테스트 작성'].map((name,i)=>({id:uid(),name,cat:cats[[1,0,3][i]],date:day(),due:day(i-1),changed:day(),t:'할일',imp:5-i,urg:5-i,rel:5,fit:4,plan:25,v:0}));seed();go(0)}}}}
+function resetData(){if(confirm('현재 모드의 모든 기록과 타이머를 삭제할까요?')){data=[];timer=null;save()}}
+function download(csv){
+let keys=[...new Set(data.flatMap(Object.keys))],cell=v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"',a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob([csv?'\ufeff'+[keys,...data.map(r=>keys.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n'):JSON.stringify({noos:1,data})],{type:csv?'text/csv;charset=utf-8':'application/json'}));a.download='NOOS-'+key()+'-'+day()+(csv?'.csv':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const backupLimit=2_000_000, maxRecords=5000
+const recordFields=new Set('id t cat name date changed due done imp urg rel fit plan v pin start target unit weight part total topic stage next ci exercise mood url memo'.split(' '))
+const dateOnly=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v
+function readBackup(text){
+ if(typeof text!=='string'||text.length>backupLimit)throw Error('size')
+ const x=JSON.parse(text)
+ if(x?.noos!==1||!Array.isArray(x.data)||x.data.length>maxRecords)throw Error('format')
+ const ids=new Set()
+ for(const r of x.data){
+  if(!r||Object.getPrototypeOf(r)!==Object.prototype||!types.includes(r.t)||!cats.includes(r.cat)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160||!dateOnly(r.date)||typeof r.id!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(r.id)||ids.has(r.id))throw Error('record')
+  if(!Object.entries(r).every(([k,v])=>recordFields.has(k)&&(typeof v==='string'||typeof v==='number'&&Number.isFinite(v))))throw Error('field')
+  for(const k of ['changed','due','done'])if(r[k]!==undefined&&r[k]!==''&&!dateOnly(r[k]))throw Error('date')
+  for(const k of ['imp','urg','rel','fit','plan','v','start','target','weight','total','exercise','mood'])if(r[k]!==undefined&&(String(r[k]).trim()===''||!Number.isFinite(Number(r[k]))||Number(r[k])<0||Number(r[k])>1e12))throw Error('number')
+  if(r.url&&(!/^https?:\/\//i.test(r.url)||typeof r.url!=='string'))throw Error('url')
+  ids.add(r.id)
+ }
+ return x.data
+}
+$('upload').onchange=async e=>{const target=key();try{let file=e.target.files[0];if(!file)return;if(file.size>backupLimit)throw Error('size')
+const records=readBackup(await file.text());if(target!==key())throw Error('mode')
+if(confirm(records.length+'건으로 교체하고 타이머를 종료할까요?')){data=records;timer=null;save()}}catch{alert('복원하지 않았습니다. 2 MB 이하의 유효한 백업인지, 현재 모드가 바뀌지 않았는지 확인하세요.')}finally{e.target.value=''}}
+let papers=[]
+function plan(){
+let count=0
+for(let r of [...get('연구').filter(x=>x.stage!=='게재'),...get('오답').filter(x=>[1,3,7,14].includes(-diff(x.date))),...get('목표').filter(x=>(x.v-x.start)/(x.target-x.start)<1)]){
+let name=r.t==='연구'?r.next:r.name+(r.t==='목표'?' · 25분 실천':' · 복습')
+if(data.some(x=>x.t==='할일'&&x.name===name&&(!x.done||x.date===day())))continue
+data.unshift({id:uid(),t:'할일',name,cat:r.cat,date:day(),changed:day(),due:r.due||day(),imp:4,rel:5,urg:4,fit:4,plan:25,v:0,pin:'자동'})
+if(++count===3)break}
+save();go(0);if(!count)alert('새로 계획할 연구, 복습 또는 미완료 목표가 없습니다.')}
+async function searchPapers(){
+let term=$('term').value.trim(),out=$('results')
+if(!term)return
+out.textContent='검색 중…'
+try{let res=await fetch('https://api.crossref.org/works?rows=5&query.bibliographic='+encodeURIComponent(term),{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)})
+if(!res.ok)throw Error()
+papers=(await res.json()).message.items.filter(p=>p.title?.length&&p.DOI)
+out.innerHTML=papers.map((p,i)=>'<article>'+esc(p.title[0])+' · '+esc(p.published?.['date-parts']?.[0]?.[0])+' '+btn('연구 후보로 열기','candidate('+i+')')+'</article>').join('')||'검색 결과가 없습니다.'}
+catch{out.textContent='연결할 수 없습니다. 인터넷 연결과 Crossref 사용 가능 여부를 확인하세요.'}}
+function candidate(i){let p=papers[i];edit(null,'연구',{cat:'연구',name:p.title[0].slice(0,160),stage:'선행연구',url:'https://doi.org/'+p.DOI,next:'원문에서 연구 방법과 한계 확인 · '+p.DOI})}
+
+</script></html>
+
+

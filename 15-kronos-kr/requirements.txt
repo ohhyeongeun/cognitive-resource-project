@@ -1,0 +1,6 @@
+numpy>=1.26,<3
+pandas>=2.2,<3
+streamlit>=1.46,<2
+yfinance>=0.2.55,<2
+statsmodels>=0.14,<1
+xgboost>=2,<4
