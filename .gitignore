@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+__pycache__/
+.venv/
+node_modules/
+dist/
+build/
+.DS_Store
