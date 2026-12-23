@@ -1,0 +1,7 @@
+{
+ "name":"jeoseung-jido",
+ "version":"0.3.0",
+ "private":true,
+ "scripts":{"build":"node prepare.mjs","test":"node --test verify.test.mjs"},
+ "dependencies":{"three":"0.180.0"}
+}

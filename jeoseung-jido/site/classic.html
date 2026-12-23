@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111b1b"><title>저승지도: 이름 없는 길</title>
+<style>
+:root{color-scheme:dark;--bg:#111b1b;--panel:#192825;--ink:#f1eade;--muted:#c5c3ad;--gold:#f1c17f;--line:#557066}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#283c33,var(--bg) 65%);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;min-height:100vh}main{max-width:1080px;margin:auto;padding:clamp(1rem,4vw,2.6rem)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:.75rem}.brand{color:var(--gold);font-weight:800;letter-spacing:.13em;font-size:.9rem}h1,h2,h3,p{margin:0 0 .7em}h1{font-family:Georgia,"Batang",serif;font-size:clamp(2rem,6vw,3.8rem);line-height:1.1;letter-spacing:-.055em}h2{font-size:1.45rem;line-height:1.3}p{word-break:keep-all}.kicker,.subtle{color:var(--muted)}.kicker{font-size:.9rem;letter-spacing:.12em;margin:1rem 0 .45rem}.intro{padding:1rem 0 1.1rem}.intro p{max-width:62ch}.layout{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:1rem;align-items:start}.panel{background:var(--panel);padding:1rem;border:1px solid var(--line);border-radius:14px}.map-panel{padding:.75rem}.map-panel h2{margin:.25rem .3rem}.map{width:100%;height:auto;display:block;border-radius:8px;border:1px solid #685e45;background:#dcd1ab;color:#252b21}.map text{fill:#26251b;font-size:16px;font-weight:700;paint-order:stroke;stroke:#e4d8b7;stroke-width:3px;stroke-linejoin:round}.map text.small{font-size:14px}.map path.road{fill:none;stroke:#9a8663;stroke-width:8}.map g[data-route]{cursor:pointer}.map .guide{fill:none;stroke:#4e3d26;stroke-dasharray:7 6;stroke-width:3}.map g:focus-visible .guide,.map g.chosen .guide{stroke:#9b3826;stroke-width:5;stroke-dasharray:none}.map-key{display:flex;gap:.3rem;flex-wrap:wrap;margin:.6rem 0 0}.buttons{display:grid;gap:.45rem}.choice,button{font:inherit;color:var(--ink);min-height:44px;border:1px solid #6f8977;background:#263b34;border-radius:8px;padding:.45rem .7rem;cursor:pointer}button:hover{background:#395147}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.choice{text-align:left}.primary{background:var(--gold);color:#24231b;border-color:transparent;font-weight:800}.primary:hover{background:#ffe2a1}[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.journal{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}.journal summary,footer summary{cursor:pointer;color:var(--gold)}.journal li{margin:.3rem 0}.tag{font-size:.85rem;color:var(--gold);letter-spacing:.07em}.detail{background:#111c18;border-left:3px solid var(--gold);padding:.7rem .8rem;margin:.7rem 0}.detail p:last-child{margin:0}.rationale{margin:.7rem 0;font-size:.96rem}.map-note{margin:.55rem .2rem 0;color:var(--muted);font-size:.9rem}footer{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:.9rem;color:var(--muted)}a{color:var(--gold)}ol,ul{padding-left:1.4rem}#headline:focus{outline:none}.steps{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.65rem}.steps span{color:var(--muted);border-bottom:2px solid var(--line);padding:0 .3rem;font-size:.87rem}.steps [aria-current]{border-color:var(--gold);color:var(--gold);font-weight:750}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.intro{padding:.6rem 0}.panel{padding:.8rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}} 
+</style></head><body><main><header><div class="brand">저승지도</div><button id="reset" type="button">처음부터</button></header>
+<section class="intro"><div class="kicker">제주 · 첫 장</div><h1>명부에 없는 집</h1><p>썰물에 옛 돌담이 드러난 밤. 차사가 가져온 명부에 아직 살아 있는 사람의 이름이 적혔다. 새벽까지 길을 하나 그어야 한다.</p></section>
+<div class="layout"><section class="panel map-panel" aria-labelledby="map-title"><h2 id="map-title">썰물마을 지적도</h2>
+<svg class="map" viewBox="0 0 440 288" role="img" aria-labelledby="svg-title svg-desc"><title id="svg-title">썰물마을 지도</title><desc id="svg-desc">마을길 왼편에 두 집, 동쪽에 제방, 남쪽에 바다. 지도 아래 버튼으로 후보선을 고를 수 있습니다.</desc>
+<path fill="#b4bd91" d="M0 0H440V180Q350 140 300 211Q180 217 0 244Z"/><path fill="#8ba69e" d="M0 240Q164 198 268 214Q358 168 440 175V288H0Z"/>
+<path fill="none" stroke="#526e69" stroke-width="2" d="M3 253Q162 211 273 227Q359 182 438 187M3 263Q155 226 279 240Q365 196 438 198"/>
+<path class="road" d="M220 -5 Q194 91 226 145T251 223 M225 146 Q303 108 430 79"/>
+<path fill="#dbc18a" stroke="#514d3a" stroke-width="2" d="M30 42L176 44 192 95 158 138 39 121Z"/><path fill="#c9af80" stroke="#514d3a" stroke-width="2" d="M44 125L159 141 193 101 211 158 165 195 57 201Z"/>
+<path fill="none" stroke="#615942" stroke-width="5" stroke-dasharray="6 3" d="M52 199L164 192 210 157 M257 204L347 150 429 142"/>
+<path fill="#785e46" d="M71 86l23-18 24 18v22H71z"/><path fill="none" stroke="#75452e" stroke-width="2" d="M82 168l24-18 23 18v19H82z"/>
+<g data-route="road"><path d="M220 7Q192 97 228 150T251 215" fill="none" stroke="transparent" stroke-width="25"/><path class="guide" d="M220 7Q192 97 228 150T251 215"/></g>
+<g data-route="stone"><path d="M37 122L158 141 193 100" fill="none" stroke="transparent" stroke-width="25"/><path class="guide" d="M37 122L158 141 193 100"/></g>
+<g data-route="sea"><path d="M256 203Q344 149 429 141" fill="none" stroke="transparent" stroke-width="25"/><path class="guide" d="M256 203Q344 149 429 141"/></g>
+<text x="59" y="65">등록된 집</text><text x="57" y="184">사라진 집</text><text class="small" x="244" y="47">마을길</text><text class="small" x="297" y="125">제방</text><text x="330" y="254">바다</text></svg>
+<div class="map-key" id="mapKeys" hidden></div><p class="map-note" id="mapNote">먼저 조사하고, 마지막에 지도 위의 선을 선택합니다.</p></section>
+<section class="panel" aria-labelledby="headline"><div class="steps" id="steps"></div><h2 id="headline" tabindex="-1"></h2><div id="story"></div><details class="journal" open><summary id="journalTitle">조사 수첩</summary><ul id="journal"></ul></details></section></div>
+<footer><details><summary>전승과 창작의 경계</summary><p>제주 굿의 서사무가 <a href="https://folkency.nfm.go.kr/topic/detail/5400">〈차사본풀이〉(국립민속박물관)</a>에서 이승의 사람과 저승차사가 만나는 발상을 빌렸습니다. 썰물마을, 인물, 지적도 규칙과 모든 대사는 창작이며 실제 제의의 재현이 아닙니다. 함경·황해·진도 등 다른 지역 장은 이 판에 포함되지 않습니다.</p></details><p class="subtle">진행 상태는 이 브라우저에만 저장됩니다. 기기 간 동기화는 하지 않습니다.</p></footer></main>
+<script>
+const E={
+ register:['저승 명부','‘오정녀, 17번지.’ 첨부된 옛 초본엔 ‘17-2’의 뒷부분이 긁혀 있다. 현재 주소 17번지에 사는 이는 이름이 같은 조카다.'],
+ stone:['경계석','바다 쪽으로 젖은 홈 아래 ‘十七의二’가 새겨져 있다. 새 도로가 나기 전, 두 집의 경계가 여기서 꺾였다.'],
+ door:['공동 대문','안쪽 걸쇠가 두 개다. 대문 하나를 함께 썼지만 안마당은 둘이었다. 오래된 도면에 대문 하나만 표시된 이유다.'],
+ aunt:['조카의 증언','“제 이름도 정녀예요. 다들 집을 비웠다고 하는데, 이모는 마지막 밤에도 여기 있었어요. 저 문을 밀면 늘 오른쪽으로 가셨고요.”'],
+ work:['제방 작업일지','“공동 출입부를 한 필지로 기입.” 주소 합산 항목에 당시 서기 강호의 도장이 찍혀 있다. 사망한 오정녀는 합칠 때까지 그 집에 살았다.'],
+ clerk:['서기의 증언','“제방이 무너지기 전에 길을 내야 했어요. 빈집이라 적으면 공사가 늦어지지 않았죠. 그날도 그 집에 사람이 있단 걸 알았습니다.”']
+};
+const routes={road:'현재 마을길',stone:'옛 돌담 경계',sea:'제방 쪽 우회로'};
+const endings={
+ corrected:['이름의 정정','차사는 ‘오정녀’ 아래에 ‘17-2번지’를 다시 적는다. 조카의 등잔이 꺼질 때, 화면에서 사라지는 건 이모의 발자국뿐이다. 이모는 바다 너머로 갔고, 마을 도면엔 여전히 빈 땅만 남는다.'],
+ restored:['지워지지 않는 집','당신이 돌담을 따라 선을 긋자, 지도에 바다보다 먼저 마루가 나타난다. 서기는 빈집이라 적었던 난에 자기 이름을 쓴다. 차사가 문을 두드리자, 오정녀는 오른쪽 방문을 한 번 돌아보고 길을 나선다. 이튿날 조카는 헌 대문에 두 번째 문패를 건다.'],
+ shelter:['새벽까지의 유예','차사를 제방 끝에 세워두고, 두 정녀의 이름을 명부 바깥에 나란히 적는다. 누구도 잘못 데려가지 않았지만 누구도 아직 떠나지 못했다. 새벽을 알리는 첫 배의 불빛 아래, 조카가 이모의 집 쪽으로 의자 두 개를 가져간다.']
+};
+const fresh=()=>({step:0,seen:[],route:null,end:null,last:null,challenged:false});
+const saveKey='jeoseung-jido-demo-v1';
+const own=(obj,k)=>Object.hasOwn(obj,k);
+function recover(raw){try{const a=JSON.parse(raw);if(!a||!Number.isInteger(a.step)||a.step<0||a.step>3||!Array.isArray(a.seen))return fresh();return {...fresh(),step:a.step,seen:[...new Set(a.seen.filter(k=>own(E,k)))],route:own(routes,a.route)?a.route:null,end:own(endings,a.end)?a.end:null,last:own(E,a.last)?a.last:null,challenged:a.challenged===true}}catch{return fresh()}}
+function has(s,...keys){return keys.every(k=>s.seen.includes(k))}
+function advance(s){return s.step===0&&has(s,'register','aunt') || s.step===1&&has(s,'stone','door')}
+function canRestore(s){return s.route==='stone'&&s.challenged&&has(s,'work','clerk','stone','door')}
+function resolve(s,key){if(s.step!==2||s.end)return false;if(key==='corrected'&&s.route==='road'&&has(s,'register','aunt')||key==='restored'&&canRestore(s)||key==='shelter'&&s.route==='sea'){s.end=key;s.step=3;return true}return false}
+let s=fresh(); try{s=recover(localStorage.getItem(saveKey))}catch{}
+const $=id=>document.getElementById(id);
+
+function record(){try{localStorage.setItem(saveKey,JSON.stringify(s))}catch{}}
+function selectRoute(k){if(s.step!==2||!own(routes,k))return;s.route=k;record();render('route-'+k)}
+function render(focus){
+ const hs=['두 정녀','두 개의 걸쇠','당신이 그을 선','오늘의 기록'];$('headline').textContent=hs[s.step];
+ $('steps').innerHTML=['명부','돌담','판정','결말'].map((h,i)=>'<span'+(i===s.step?' aria-current="step"':'')+'>'+h+'</span>').join('');
+ const b=$('story');b.replaceChildren();
+ function add(t,tag='p',cls=''){const n=document.createElement(tag);n.textContent=t;n.className=cls;b.append(n);return n}
+ function make(label,action,cls='choice',id='',pressed){const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=label;if(id)n.id=id;if(pressed!==undefined)n.setAttribute('aria-pressed',String(pressed));n.onclick=action;b.append(n);return n}
+ if(s.step<2){
+ add(s.step===0?'차사가 정녀의 손목에 줄을 걸려 한다. 등잔을 든 정녀가 명부 위로 자기 이름을 짚었다. “제 이름 맞아요. 그런데 왜 제가 죽어요?”':'오른쪽 안마당엔 장독 자국만 남아 있다. 전직 서기가 돌담을 등지고 서 있다. “옛날 지도까지 볼 것 있습니까?”');
+ const keys=s.step===0?['register','aunt']:['stone','door','work'];
+ keys.forEach(k=>make(E[k][0]+' 살펴보기',()=>{if(!s.seen.includes(k))s.seen.push(k);s.last=k;record();render('detail')},'choice','clue-'+k,s.last===k));
+ if(s.step===1&&has(s,'work'))make('작업일지를 보여 주고 서기에게 다시 묻기',()=>{s.challenged=true;if(!s.seen.includes('clerk'))s.seen.push('clerk');s.last='clerk';record();render('detail')},'choice','clue-clerk',s.last==='clerk');
+ if(s.last){const d=add(E[s.last][1],'p','detail');d.id='detail';d.tabIndex=-1}
+ add(s.step===0?'명부와 조카의 증언을 맞춰 보세요.':'경계석과 대문을 확인하면 지도에 선을 그을 수 있습니다. 작업일지는 다른 결말의 단서입니다.','p','rationale subtle');
+ const go=make(s.step===0?'공동 대문으로':'지도 펴기',()=>{if(!advance(s))return;s.step++;s.last=null;record();render('headline')},'primary');go.disabled=!advance(s);if(go.disabled)go.style.opacity='.55';
+ }else if(s.step===2){
+ add('차사가 붓을 건넨다. “살아 있는 자와 죽은 자를 나누는 선이다. 어느 길로 보낼 거냐?”');
+ if(!s.route)add('지도나 아래 버튼에서 후보선을 고르세요.');
+ const config=s.route==='road'?['살아 있는 정녀는 남기되 옛집은 지도에 복구하지 않습니다.','명부의 주소만 바로잡기','corrected']:s.route==='stone'?(canRestore(s)?['옛 경계와 서기의 증언을 함께 기록해 집을 되돌릴 수 있습니다.','경계를 복원하고 증언 남기기','restored']:['돌담의 위치는 알지만 왜 집이 지워졌는지 증언이 부족합니다. 서기에게 작업일지를 보여 주세요.',null,null]):s.route==='sea'?['잘못 데려갈 위험은 막지만, 망자를 떠나보내는 일은 미뤄집니다.','인도를 보류하고 새벽 기다리기','shelter']:null;
+ if(config){add(config[0],'p','detail');if(config[1])make(config[1],()=>{if(resolve(s,config[2])){record();render('headline')}},'primary');}
+ make('돌담으로 돌아가 더 조사하기',()=>{s.step=1;record();render('headline')});
+ }else if(s.end){
+ add(endings[s.end][0],'h3');add(endings[s.end][1],'p','detail');
+ make('판정 직전으로 돌아가기',()=>{s.end=null;s.step=2;record();render('headline')},'primary');
+ }else{Object.assign(s,fresh());return render('headline')}
+ const choices=$('mapKeys');choices.innerHTML='';choices.hidden=s.step!==2;
+ for(const k in routes){const g=document.querySelector('[data-route="'+k+'"]');g.classList.toggle('chosen',s.route===k&&s.step>=2);g.onclick=s.step===2?()=>selectRoute(k):null;if(s.step===2){const n=document.createElement('button');n.id='route-'+k;n.type='button';n.textContent=routes[k];n.setAttribute('aria-pressed',String(s.route===k));n.onclick=()=>selectRoute(k);choices.append(n)}}
+ $('mapNote').textContent=s.step===2?(s.route?'선택한 선: '+routes[s.route]:'지도 또는 버튼에서 후보선을 선택하세요.'):s.step===3?'기록한 선: '+routes[s.route]:'단서를 조사하면 마지막에 후보선을 선택할 수 있습니다.';
+ $('journalTitle').textContent='조사 수첩 '+s.seen.length+'/6';$('journal').replaceChildren();
+ for(const k of s.seen){const li=document.createElement('li');li.textContent=E[k][0]+' · '+E[k][1];$('journal').append(li)}
+ if(!s.seen.length){const li=document.createElement('li');li.textContent='아직 기록이 없습니다.';$('journal').append(li)}
+ if(focus)$(focus)?.focus();
+}
+$('reset').onclick=()=>{if(s.seen.length&&!confirm('이번 조사의 단서와 결말을 지우고 처음부터 시작할까요?'))return;s=fresh();record();render('headline')};
+render();
+</script></body></html>
