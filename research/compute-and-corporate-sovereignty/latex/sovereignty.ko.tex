@@ -1,0 +1,309 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{Noto Serif CJK KR}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{american}
+\ifPDFTeX
+\else
+\babelfont{rm}[]{Noto Serif CJK KR}
+\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip=0pt plus 1pt
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={기업의 기술력이 왜 곧 주권이 되지 않는가},
+  pdflang={en-US},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{기업의 기술력이 왜 곧 주권이 되지 않는가}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{국가의 동의가 없는 기업 주도 독립의 제도적·물질적 제약}
+\author{}
+\date{2026년 12월 24일, 동료심사 전 작업원고}
+
+\begin{document}
+\maketitle
+
+\section{초록}\label{uxcd08uxb85d}
+
+로봇과 초지능에 대한 투자는 기업의 생산능력과 협상력을 높일 수 있다.
+그러나 기존 국가가 계속 기능하고 영토 분리에 동의하지 않는 경우, 이러한
+능력이 독립적인 영토 통치나 국가성으로 자동 전환되지는 않는다. 본 연구는
+소유권, 위임된 통치권, 사실상 통치, 국제법상 국가성 및 국제기구 가입을
+분리하고, 국가성을 논하기 이전에 기업이 직면하는 세 가지 제약을
+분석한다. 첫째, 사유재산이나 기업 계약은 최종 관할권을 이전하지 않는다.
+둘째, 독립된 공공서비스 운영은 자본 총액이 아니라 여러 필수 투입과
+제도의 연속성에 달려 있다. 셋째, 주민과 제3자가 통치 규칙을 받아들이는
+문제는 기업 내부의 기술 투자로 해결되지 않는다. 동인도회사, 온두라스
+프로스페라 관련 투자중재, 코소보에 관한 국제사법재판소 권고의견을 각각
+다른 경계 사례로 검토한다. 결론은 모든 기업 주도 독립이 영원히
+불가능하다는 것이 아니다. 연구의 범위에서 기술 우위만으로
+법적·운영적·대외적 병목을 동시에 해소할 수 없다는 조건부 설명이다.
+
+\textbf{주제어:} 기업 권력, 국가성, 영토 주권, 규제 자치, 공공 인프라,
+국가 역량
+
+\section{1. 서론}\label{uxc11cuxb860}
+
+기업이 대량의 로봇과 연산 설비를 소유하면 시장에서 새로운 권력을 갖게
+된다. 그렇다면 기존 국가의 관할권을 벗어나 그 국가에 맞서 독립할 수
+있는가? 이 질문을 기업의 매출이 어느 국가의 GDP보다 큰지로 답할 수는
+없다. 매출은 사적 거래의 흐름이며 GDP는 경제 전체의 부가가치다. 어느
+통계도 주민 일반에게 적용할 법을 만들거나 제3국과 국가로서 관계를 맺는
+권한을 측정하지 않는다.
+
+본고는 (가) 모국 또는 소재국의 행정·사법 제도가 작동하고, (나) 해당
+국가가 영토의 주권 이전에 동의하지 않으며, (다) 기업이 기존 국경 안에서
+영토 통치를 표방하는 경우를 분석한다. 한 지역의 제도 붕괴, 국제합의에
+따른 영토 지위 변경, 비국가 행위자가 먼저 국가적 헌정체로 전환하는
+경우는 별도 문제다. 기술의 물리적 실행을 다룬 짝 논문과 달리 이 논문은
+기술의 종류나 GPU 수를 국가성의 대용치로 쓰지 않는다.
+
+\section{2. 개념과 검토
+방법}\label{uxac1cuxb150uxacfc-uxac80uxd1a0-uxbc29uxbc95}
+
+'기업 독립국'은 기존 영토국의 동의 없이 기업에서 출발한 통치기관이 그
+영토에서 주민 일반에 대해 최종적 공권력을 행사하고, 국가로서 독자적인
+대외관계를 지속한다는 가설적 유형을 뜻한다. '최종'이란 해당 권한의
+근거와 변경 여부가 일상적으로 다른 영토국의 법령에 매이지 않는다는
+뜻이다. 기업이 국제 거래를 하거나 투자자 자격으로 국제중재에 접근하는
+것과, 영토에 대해 공적 지위를 갖는 것은 다른 범주다.
+
+국가성에 관해 몬테비데오 협약 제1조는 상주 인구, 일정한 영토, 정부, 다른
+국가와 관계를 맺을 능력을 든다. 제3조는 국가의 정치적 존재가 타국 승인과
+별개라는 입장을 취한다.\footnote{Organization of American States,
+  \href{https://www.oas.org/juridico/english/sigs/a-40.html}{\emph{Convention
+  on Rights and Duties of States},} Montevideo, 1933, arts. 1 and 3;
+  \href{https://www.jus.uio.no/english/services/library/treaties/01/1-02/rights-duties-states.html}{조문
+  열람본}.} 본고는 그 틀을 출발점으로 삼되 이 지역 조약을 분쟁 지역에
+관한 보편적 자동 판정 공식으로 사용하지 않는다. 외교적 승인은 대외
+관계의 실제 작동에 중요할 수 있으나 만장일치 승인을 필요조건으로 두지
+않는다. 유엔 가입은 헌장 제4조의 별도 절차다.\footnote{United Nations,
+  \href{https://www.un.org/en/about-us/un-charter/chapter-2}{\emph{Charter
+  of the United Nations},} art. 4.}
+
+방법은 공개 조약·법령·판례 및 사례 기록의 구조화된 질적 비교다.
+동인도회사는 가장 강한 기업형 영토 통치의 역사적 사례, 프로스페라는
+현대의 투자자·자치·국가 관계 사례, 코소보 권고의견은 독립선언과 국가성의
+구별을 검토하는 비기업 대조 사례다. 사례 선정은 서로 다른 개념을
+구별하기 위한 것이며, 독립 발생률이나 인과효과를 통계적으로 추정하기
+위한 표본은 아니다.
+
+\section{3. 기술 우위의 전환을 가로막는 세
+제약}\label{uxae30uxc220-uxc6b0uxc704uxc758-uxc804uxd658uxc744-uxac00uxb85cuxb9c9uxb294-uxc138-uxc81cuxc57d}
+
+\subsection{3.1 지방적·사적 권한과 최종 관할권의
+격차}\label{uxc9c0uxbc29uxc801uxc0acuxc801-uxad8cuxd55cuxacfc-uxcd5cuxc885-uxad00uxd560uxad8cuxc758-uxaca9uxcc28}
+
+토지 소유자는 배타적 이용권 등 사법상 권리의 범위에서 행동한다.
+공공행정이 별도로 수권되지 않았다면 이 권리는 토지 밖 제3자에게 세금을
+부과하거나 거주자 일반에게 법률을 정하는 권한을 뜻하지 않는다. 섬을
+매입해 토지 소유자가 바뀌어도 그것만으로 영역 주권이 이전되는 것은
+아니다. 특구 규칙이나 계약 기반 분쟁해결이 광범위하게 허용되더라도
+권한의 효력, 취소 절차, 보상과 상급 심사는 관련 법과 조약의 문제다.
+합법적으로 행사할 수 있는 권한을 분석하는 것과 국가가 무엇이든 임의로 할
+수 있다고 가정하는 것은 다르다.
+
+법률 변경, 심사, 인허가의 효과는 관할별로 다르고 사법적 구제와 투자보호
+약속에 의해 제약될 수 있다. 그러나 이러한 제약은 투자자의 권리 구제와
+관계될 뿐, 영토 주권을 상대방에게 배분한다는 결론을 직접 주지 않는다.
+독립 문제를 사적 손해배상이나 행정 자율성의 크기로 환원해서는 안 된다.
+
+\subsection{3.2 필수 서비스의
+지속성}\label{uxd544uxc218-uxc11cuxbe44uxc2a4uxc758-uxc9c0uxc18duxc131}
+
+기업 지배력이 국가적 운영 능력으로 전환되려면 적어도
+전력·통신·상수도·필수 서비스·분쟁 해결처럼 주민이 지속적으로 이용할 수
+있는 체계가 유지되어야 한다. 여기에는 민간 로봇, 현금이나 GPU로 즉시
+대체할 수 없는 장기 계약과 인력이 포함된다. 문제는 자급자족 여부가
+아니다. 국가도 상호 의존한다. 핵심은 외부 파트너가 끊겼을 때 대체 공급이
+가능하고, 기존 국가가 결정을 바꾸더라도 주민의 필수 서비스를 유지할 수
+있는가이다.
+
+필수 서비스 \(j\)의 기간별 필요량을 \(d_j(t)>0\), 자체 공급과 외부
+가용량의 합을 \(s_j(t)\)라고 하자. 가용량은 실제로 배송·결제·사용 가능한
+단위로 측정한다. 분석 구간 중 하나라도 \(s_j(t)/d_j(t)<1\)인 상태가 허용
+중단 기간을 넘으면, 본고의 지속성 기준은 충족되지 않는다. 이는 운영상의
+필요조건이지 국가성의 법적 정의가 아니다. 예를 들어 필수 서비스의 70\%를
+현지에서 확보하고 추가로 20\%만 제때 대체할 수 있다면, 이를 만족하지
+못한다. 다른 부문의 공급이 두 배라도 해당 서비스 부족을 자동으로
+상쇄하지 않는다. 수치는 설명용으로, 특정 기업 또는 지역을 측정한 결과는
+아니다.
+
+재력이 독립에 영향을 주지 않는다는 뜻은 아니다. 투입을 늘리고 대체선을
+확보할 수 있다. 다만 기업의 성장으로 주민 또는 기존 국가가 비용을 함께
+부담할 관계가 생기면, 국가의 법적 통제 능력과 의지가 서로 다르게 변한다.
+정부의 정보가 항상 완전하거나 정부 간 협력이 항상 가능하다고 가정하지
+않는다. 공급의 대체 가능성과 규제의 실효성은 사례별로 검증해야 한다.
+
+\subsection{3.3 주민, 대외관계와 권력
+분산}\label{uxc8fcuxbbfc-uxb300uxc678uxad00uxacc4uxc640-uxad8cuxb825-uxbd84uxc0b0}
+
+플랫폼 사용이나 고용계약에 동의한 것이 일반적 통치에 대한 주민 동의를
+뜻하지 않는다. 기업 본사에 집중된 의사결정 능력도 공적 책임성, 조세와
+복지의 지속성, 이의 제기 절차를 제공한다는 보장은 아니다. 주민의
+이주·계약 해지 권리가 형식적으로 존재하더라도 생활 기반이 한 사업자에
+잠겨 있으면 실제 선택은 좁아진다. 주민의 정당성 인식은 법적 국가성
+기준과 동일하지 않으나, 지속적 통치 여부를 설명하는 중요한 경험적
+변수다.
+
+대외적으로도 기업 계좌를 열거나 해외 업체와 계약하는 능력은 국가 지위에
+근거한 외교·여권 처리·상호 공법적 협력과 다르다. 반대로 다른 주체와
+자발적으로 일부 기능을 분담하는 것이 반드시 종속을 뜻하지 않는다. 구별의
+핵심은 관계 상대와 사적 계약을 체결할 수 있는지, 아니면 공적 지위로
+독립해 관계를 유지하는지다.
+
+\section{4. 공개 기록 사례
+비교}\label{uxacf5uxac1c-uxae30uxb85d-uxc0acuxb840-uxbe44uxad50}
+
+\subsection{4.1 동인도회사: 영토 통치의 가능성, 독립의 증거는
+아님}\label{uxb3d9uxc778uxb3c4uxd68cuxc0ac-uxc601uxd1a0-uxd1b5uxce58uxc758-uxac00uxb2a5uxc131-uxb3c5uxb9bduxc758-uxc99duxac70uxb294-uxc544uxb2d8}
+
+영국 동인도회사는 행정권을 폭넓게 행사했으므로 '기업은 영토를 통치하지
+못한다'는 보편 명제를 반박한다. 영국 의회 자료에 따르면 영국은 18세기
+후반 회사에 대한 감독을 강화했고, 1858년 인도통치법 이후 회사의 행정권과
+인도 내 통치가 왕실로 이관됐다.\footnote{UK Parliament,
+  \href{https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-empire/parliament-and-the-american-colonies-before-1765/parliament-and-the-east-india-company/}{``Parliament
+  and the East India Company,''} and
+  \href{https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-empire/parliament-and-the-american-colonies-before-1765/east-india-company-and-raj-1785-1858/}{``East
+  India Company and Raj 1785--1858.''}} 이 사례는 기업형 통치의 규모와
+최종 감독권이 서로 다른 변수임을 보여준다. 식민지에서 성립한 통치 구조를
+현대 국가 내부에 그대로 적용할 수 없으며, 1858년의 전환을 일반적인
+개입의 필연성으로 해석하지 않는다.
+
+\subsection{4.2 프로스페라: 국제중재 접근과 국가성의
+차이}\label{uxd504uxb85cuxc2a4uxd398uxb77c-uxad6duxc81cuxc911uxc7ac-uxc811uxadfcuxacfc-uxad6duxac00uxc131uxc758-uxcc28uxc774}
+
+온두라스 관련 사건에서 법인 등 신청인과 온두라스 정부가 투자협정 및
+안정성 약정을 둘러싸고 다투며, 공개 사건부는 사건을 ICSID 투자중재로
+분류한다.\footnote{International Centre for Settlement of Investment
+  Disputes,
+  \href{https://icsid.worldbank.org/cases/case-database/case-detail?CaseNo=ARB\%2F23\%2F2}{\emph{Honduras
+  Próspera Inc.~et al.~v. Republic of Honduras},} ICSID Case
+  No.~ARB/23/2, 사건 분류 및 청구 근거 항목.} 여기서 확인되는 사실은
+투자자의 대외적 권리 구제 통로와 국가의 행위가 분쟁 대상이라는 점이다.
+어떠한 투자 청구가 인정되는지, 해당 지역 규칙이 현재 어디까지 유효한지,
+최종 결과가 무엇인지는 사건부 등재 사실에서 도출할 수 없다. 따라서
+이것은 자치구의 국제적 연결과 회사의 독립적 국가 지위가 동일하지 않다는
+사례다.
+
+\subsection{4.3 코소보: 국제법상 금지 부재가 국가성 인정은
+아니다}\label{uxcf54uxc18cuxbcf4-uxad6duxc81cuxbc95uxc0c1-uxae08uxc9c0-uxbd80uxc7acuxac00-uxad6duxac00uxc131-uxc778uxc815uxc740-uxc544uxb2c8uxb2e4}
+
+국제사법재판소의 2010년 권고의견은 문제의 독립선언 그 자체가 국제법에
+어긋났는지를 다뤘다. 재판소는 질문이 선언의 법적 효과나 코소보가
+국가성을 획득했는지의 판단을 요구하지 않는다고 명시했고, 일반 국제법에
+독립선언을 금지하는 규범이 없다고 보았다.\footnote{International Court
+  of Justice,
+  \href{https://api.icj-cij.org/sites/default/files/case-related/141/15692.pdf}{\emph{Accordance
+  with International Law of the Unilateral Declaration of Independence
+  in Respect of Kosovo},} Advisory Opinion, July 22, 2010, paras. 51,
+  79--84.} 비기업 사례이므로 기업 행동의 인과증거는 아니다. 독립선언을
+했다는 사실, 그 선언의 국제법상 위법성, 그리고 국가라는 결과가 별개라는
+논리적 경계를 보여준다.
+
+\section{5. 반론과 검증 가능한
+예측}\label{uxbc18uxb860uxacfc-uxac80uxc99d-uxac00uxb2a5uxd55c-uxc608uxce21}
+
+\textbf{강한 기업이 국가를 사실상 움직이는 경우.} 시장 집중과 공공조달
+의존이 커지면 정부의 재량이 제약되고 기업의 사실상 영향력이 커질 수
+있다. 그러나 정책 변경에 성공하는 것과 그 영토에서 최종 권한의 보유자가
+바뀌는 것은 다르다. 이 반론은 기업 권력의 하향평가를 막지만 곧바로
+국가성의 증거가 되지는 않는다.
+
+\textbf{지역이 멀다면 제약도 사라지는가.} 물리적 거리가 감독비용을 높일
+수 있지만 그 자체로 법적 지위와 보급 문제를 해결하지 않는다. 우주조약
+제2조는 국가의 전유를 금지하고, 제6조는 비정부 우주활동에 적절한
+당사국의 허가와 지속 감독을 요구한다. 이 조항만으로 장래 모든 민간
+활동·권리 분쟁을 판정할 수는 없지만, 지구에서 멀다는 이유로 통치 지위가
+자동으로 생긴다는 주장의 근거는 되지 않는다.\footnote{United Nations
+  Office for Outer Space Affairs,
+  \href{https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/outerspacetreaty.html}{\emph{Treaty
+  on Principles Governing the Activities of States in the Exploration
+  and Use of Outer Space},} 1967, arts. II and VI.}
+
+\textbf{관찰 설계.} 향후 연구는 기업의 투자 이전과 이후를 비교하고, 권한
+위임 근거·상급 심사 경로·주민 참여·외부 서비스 대체와 실제 중단
+기록·대외 관계 문서를 사전 정의한 표에 코딩해야 한다. 초기에 통치가 약한
+곳으로 기업이 진출하는 선택 효과와, 기업의 성장 이후 규제 집행이 바뀌는
+역인과를 구분해야 한다. 반증이 될 관측은 기능하는 기존 국가가 지속적으로
+반대하는 영토에서 기업 기반 통치기관이 최종 공권력을 장기간 독립
+행사하고, 공적 지위의 대외 관계와 필수 서비스를 지속한 사례다. 단일
+항목의 변화는 그 조건을 충족하지 않는다. 사례 선정 기준은 후보 결과를 본
+뒤 바꾸지 않는다.
+
+\section{6. 결론}\label{uxacb0uxb860}
+
+기업 주도 독립을 막는 것은 단순히 기술이 부족하다는 사실이 아니다. 사적
+소유는 최종 관할권을 부여하지 않고, 기술은 운영 자원의 일부만 대체하며,
+주민과 대외 파트너는 기업 지휘체계 밖에 있다. 현대의 기능하는 국가에서
+기술·자본 집중은 독립국보다 규제 협상, 위임 자치, 인프라 의존을 먼저
+설명한다는 것이 본고의 가설이다. 확인한 공개 사례만으로 전 세계의
+불가능성을 증명하지 않았다. 이후에는 가장 강한 반례 후보를 포함한 비교와
+운영 자료를 통해 제약별 설명력을 따로 검증해야 한다.
+
+\textbf{자료 윤리.} 비공개 토론은 연구 질문을 형성하는 데만 사용했다.
+발언 인용, 인물 식별, 실제 기업의 의도에 관한 추정은 배제했다.
+실명·소속·제출처는 저자가 확인한 뒤 기재한다.
+
+\end{document}
