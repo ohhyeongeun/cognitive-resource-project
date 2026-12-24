@@ -69,9 +69,9 @@ theorem sensitivityRows :
 
 /-- Rates in U.S. cents per 8-GPU instance-hour, output in cents. -/
 theorem rentCases :
-    servers * 90 * 24 * 6232 = 5249836800000 ∧
+    servers * 90 * 24 * 6152 = 5182444800000 ∧
     servers * 90 * 24 * 11504 = 9690969600000 ∧
-    servers * hoursYear * 6232 = 21291004800000 ∧
+    servers * hoursYear * 6152 = 21017692800000 ∧
     servers * hoursYear * 11504 = 39302265600000 := by decide
 
 /-- Installed server demand in megawatts; the facility ratio is not reapplied. -/

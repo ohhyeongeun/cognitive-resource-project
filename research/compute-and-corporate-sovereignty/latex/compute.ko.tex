@@ -104,13 +104,15 @@
 FLOP/s이다. 제조사 최대 시스템 전력과 전력사용효율(PUE) 1.20을 적용한
 설계 시나리오는 6.6924 GW이고, 100 MW를 시설 전체의 수전 한도로 정의하면
 최소 67곳이 필요하다. 이는 연결망·예비 용량을 반영하지 않은 조건부 산술
-결과다. 공개 임대료의 365일 단순 외삽은 2,129억\textasciitilde3,930억
+결과다. 공개 임대료의 365일 단순 외삽은 2,102억\textasciitilde3,930억
 달러이며, 자체 구축 기준 시나리오의 장비·건설 소계는 2,241억 달러,
 자본비 연환산과 전기요금 소계는 연 552억 달러다. 마지막으로 실제 능력
 변화와 평가 지표가 만들어내는 문턱 효과를 구별할 검증 설계를 제안한다.
 이 연구는 초지능의 존재, 의식, 등장 시기 또는 최소 연산량을 추정하지
-않는다. 동일 과업의 연산 등가 시점은 가정에 따라 2031--2037년이지만 정렬
-시점은 식별할 수 없다.
+않는다. 동일 과업의 연산 등가 시점은 의도적으로 낮게 잡은 가상의 시작점
+10만 개에서는 2031--2037년이고, 2026년 최대 데이터센터의 공개 추정치에서
+출발하면 2027--2031년으로 당겨진다. 어느 쪽으로도 정렬 시점은 식별할 수
+없다.
 
 \textbf{주제어:} 초지능, 연산 규모, FP8, 데이터센터, 민감도 분석, 능력
 창발
@@ -250,9 +252,9 @@ FP32와 TF32 Tensor Core 경로를 동일한 수치로 대체하면 안 된다.
 6곳'이란 표현은 발전소당 공급 능력을 정의해야 검증된다. 예컨대 발전소당
 순 1 GW를 상시 공급하는 가정에서는 총 6 GW로 부족하다. 카드만 575 W를
 쓴다는 가정에서조차 여섯 곳의 순공급이 곳당 평균 약 1.773 GW 이상이어야
-한다. 카드당 75조 원 ÷ 1,850만 장은 약 405만 원이지만 이는 원문의 총액에
-내재된 단가이지 실거래가가 아니다. 기기 수의 처리량 등가성은 별도
-벤치마크가 없어 검증하지 못했다.
+한다. 총액 75조 원을 1,850만 장으로 나누면 카드당 약 405만 원이다. 이는
+원문의 총액에서 역산한 단가이지 실거래가가 아니다. 기기 수의 처리량
+등가성은 별도 벤치마크가 없어 검증하지 못했다.
 
 \textbf{저장과 부피.} 30 TB × 6,500만 개는 십진 단위에서 1.95 EB의 명목
 용량이다. 복제·여유 용량·고장 교체·접근 대역폭은 빠져 있다. 25 cm
@@ -272,15 +274,22 @@ FP32와 TF32 Tensor Core 경로를 동일한 수치로 대체하면 안 된다.
 \subsection{4.1 임대: 학습 1회와 상시 운영을
 분리}\label{uxc784uxb300-uxd559uxc2b5-1uxd68cuxc640-uxc0c1uxc2dc-uxc6b4uxc601uxc744-uxbd84uxb9ac}
 
-8-GPU 인스턴스 단가는 2026년 12월 24일 열람 기준으로 Lambda의 B200 SXM
-8장 구성은 GPU당 시간당 7.79달러, 즉 인스턴스당 62.32달러, CoreWeave의
-HGX B200 8장 온디맨드는 인스턴스당 115.04달러다.\footnote{Lambda,
-  \href{https://lambda.com/instances}{``GPU Instances,''} 8× B200 SXM,
-  GPU·시간 가격, 2026년 12월 24일 열람.}\footnote{CoreWeave,
+8-GPU 인스턴스 단가는 2026년 12월 24일 열람 기준으로 Lambda의 B200 8장
+구성은 GPU당 시간당 7.69달러, 즉 인스턴스당 61.52달러, CoreWeave의 HGX
+B200 8장 온디맨드는 인스턴스당 115.04달러다.\footnote{Lambda,
+  \href{https://lambda.com/instances}{``GPU Instances,''} HGX B200 8장
+  구성, GPU·시간 가격, 2026년 12월 24일 열람.}\footnote{CoreWeave,
   \href{https://www.coreweave.com/pricing}{``Cloud Pricing,''} NVIDIA
   HGX B200, 8-GPU 온디맨드 인스턴스, 2026년 12월 24일 열람.} 두 공개
 가격은 구성, 지역 및 계약 조건이 다른 별개의 사례다. 현물 가격, 장기
-할인, 대규모 동시 할당은 가정하지 않는다.
+할인, 대규모 동시 할당은 가정하지 않는다. 공개 가격 자체도 변동이 크다.
+CoreWeave 단가는 68.80달러였다가 2026년 12월 1일 약 67\%
+인상됐다.\footnote{UsagePricing,
+  \href{https://www.usagepricing.com/blueprint/activity/coreweave-2026-12-01-gpu-list-price-increase}{``CoreWeave
+  Raises GPU List Prices,''} 2026년 11월 9일과 12월 1일에 저장된
+  CoreWeave 가격 페이지 비교.} 인상 전 단가를 쓰면 아래 365일 금액은
+3,930억 달러가 아니라 2,350억 달러다. 따라서 범위의 상단은 열람 시점의
+값이지 안정된 시장 수준이 아니다.
 
 \[
 K_{rent}=n r H + K_{storage}+K_{transfer}+K_{support}.
@@ -316,14 +325,14 @@ K_{rent}=n r H + K_{storage}+K_{transfer}+K_{support}.
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Lambda B200 & 62.32 & 52.50 & 212.91 & 308.7 \\
+Lambda B200 & 61.52 & 51.82 & 210.18 & 304.8 \\
 CoreWeave HGX B200 & 115.04 & 96.91 & 393.02 & 569.9 \\
 \end{longtable}
 
 학습 1회의 청구 시간은 \(H_{train}=F_{train}/(3600 n q\eta)\)로 근사할
 수 있다. 예를 들어 가상의 \(10^{28}\) FLOP을 기준 처리율로 제공하면 약
 495시간이며, 표의 단가로 단일 실행의 임대료는 약
-120억\textasciitilde222억 달러다. 이 FLOP 선택은 예시일 뿐이다.
+119억\textasciitilde222억 달러다. 이 FLOP 선택은 예시일 뿐이다.
 실패·재학습, 데이터 준비, 탐색 실험과 상시 추론은 별도로 예산에 넣어야
 한다. 짧은 실험의 평균 처리율을 초대형 클러스터에 외삽하면 실제 학습비를
 과소평가할 수 있다.
@@ -441,7 +450,9 @@ K_{electric}=P_{facility,kW}\,u\,(8760\,\mathrm{h})\,p_e.
   \href{https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus/}{``NVIDIA
   Ethernet Networking Accelerates World's Largest AI Supercomputer,
   Built by xAI,''} October 28, 2024. 공급사 발표이며 본 모형의
-  시작점이나 성장률을 실측한 자료가 아님.} 여기서 목표는 312만 B200의
+  시작점이나 성장률을 실측한 자료가 아님.} 이 시작점은 의도적으로 낮게
+잡았다. 현재 최대 시설에 대한 공개 추정치는 이보다 몇 배 크며, 그 값을
+쓸 때의 결과는 표 5에서 시험한다. 여기서 목표는 312만 B200의
 \textbf{같은 워크로드에서의 유효 처리율}이며, 임의의 초지능 문턱이
 아니다. 시작점과 목표의 비는 31.2배다.
 
@@ -485,7 +496,98 @@ K_{electric}=P_{facility,kW}\,u\,(8760\,\mathrm{h})\,p_e.
 빠름 & 60\% & 35\% & 2034 & 2031 \\
 \end{longtable}
 
-따라서 기준 시나리오의 산술은 \textbf{2033년 동일 과업 환산, 2037년
+\textbf{공개 추정치에 대한 민감도.} 표 4는 시작점과 성장률이 모두 현재의
+외부 추정치보다 크게 낮다. Epoch AI는 최대 데이터센터인 Colossus 2를
+H100 환산 147만 5천 개로 집계한다.\footnote{Epoch AI,
+  \href{https://epoch.ai/data/ai-data-centers}{``AI Data Centers,''}
+  Colossus 2 항목, H100 환산 147만 5천 개, 2026년 12월 24일 열람.
+  위성사진·인허가·공시에 근거한 외부 추정이며 계측 용량이 아님.} H100의
+밀집 피크는 FP8과 FP16에서 모두 B200의 약 0.44배이므로 B200 환산 약 64만
+9천 개, 즉 본고 시작점의 6.5배다. 성장률의 경우, Epoch AI는 단일 시설
+최고 기록이 2024년 8월 이후 연 약 3.3배,\footnote{Epoch AI,
+  \href{https://epoch.ai/data-insights/largest-data-center-compute}{``The
+  Record for Computing Capacity in a Single Data Center Has Doubled
+  Every 7 Months,''} 2026년 6월 11일. 개별 용량과 가동 시점에 불확실성이
+  있다고 밝힘.} 전 세계 AI 연산 용량의 분기별 추가분이 2024년 이후 연 약
+2.5배 늘었다고 보고한다.\footnote{Epoch AI,
+  \href{https://epoch.ai/data-insights/ai-computing-capacity-additions-doubling}{``New
+  Global AI Computing Capacity Is Doubling Every 9 Months,''} 2026년
+  10월 29일.} 선도 AI 슈퍼컴퓨터를 다룬 별도 자료도 2019--2025년에 연
+2.5배를 얻었다.\footnote{Konstantin F. Pilz et al.,
+  \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
+  Supercomputers,''} arXiv:2504.16026v2 (2025). 자료는 정의에 드는
+  시스템의 약 10--20\%만 포함한 것으로 추정됨.} 알고리즘의 경우, 한
+연구는 일정한 언어모델 성능에 필요한 연산량이 2012--2023년에 약
+8개월마다 절반으로 줄었다고 추정했고(연 약 2.8배),\footnote{Anson Ho et
+  al., \href{https://arxiv.org/abs/2403.05812}{``Algorithmic Progress in
+  Language Models,''} arXiv:2403.05812 (2024), 초록.} 다른 연구는 같은
+벤치마크 성능의 가격 하락에서 연 약 3배를 도출했다.\footnote{Hans
+  Gundlach et al., \href{https://arxiv.org/abs/2511.23455}{``The Price
+  of Progress: Price Performance and the Future of AI,''}
+  arXiv:2511.23455v2 (2025), 초록.}
+
+\textbf{표 5. 2026년 말 B200 환산 64만 9천 개에서 출발할 때의 도달
+연도.} 목표는 표 4와 같다. 위 세 행은 표 4의 성장률을 그대로 쓴다. 아래
+두 행은 공개된 추세를 연장한 것이며 예측이 아니다.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+시나리오
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+하드웨어 연간 배수
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+알고리즘 연간 배수
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+하드웨어만
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+동일 과업 환산
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+느림 & 1.25 & 1.10 & 2034 & 2031 \\
+기준 & 1.40 & 1.20 & 2031 & 2030 \\
+빠름 & 1.60 & 1.35 & 2030 & 2029 \\
+공개 추세 2.5배 & 2.50 & 3.00 & 2028 & 2027 \\
+공개 추세 3.3배 & 3.30 & 3.00 & 2028 & 2027 \\
+\end{longtable}
+
+해석에는 세 가지 주의가 필요하다. 첫째, 64만 9천 개는 한 시설의 피크
+환산값이고 목표는 특정 워크로드의 유효 처리율이다. 이 비교는 양쪽의 유효
+비율이 같다고 가정한다. 둘째, Epoch AI는 2027년 하반기까지 Colossus 2를
+뚜렷이 넘는 시설이 없을 것으로 본다.\footnote{Epoch AI,
+  \href{https://epoch.ai/data-insights/largest-data-center-compute}{``The
+  Record for Computing Capacity in a Single Data Center Has Doubled
+  Every 7 Months,''} 2026년 6월 11일. 개별 용량과 가동 시점에 불확실성이
+  있다고 밝힘.} 따라서 2027년이라는 값은 알고리즘 배수에 기댄 것이다. 이
+배수는 정해진 언어모델링·벤치마크 과업에서 측정됐으므로 다른 워크로드에
+그대로 적용된다는 보장이 없다. 셋째, 이 속도가 이어지려면 3장과 4장에서
+계산한 규모의 전력과 자본이 필요하다. 슈퍼컴퓨터 연구도 자체 외삽의 가장
+큰 장애물로 전력을 꼽는다.\footnote{Konstantin F. Pilz et al.,
+  \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
+  Supercomputers,''} arXiv:2504.16026v2 (2025). 자료는 정의에 드는
+  시스템의 약 10--20\%만 포함한 것으로 추정됨.}
+
+그 외삽은 대략적인 교차검증이 된다. 이 연구는 추세가 이어지면 선도
+시스템이 2030년 중반 16비트 정밀도로 2 × 10²² FLOP/s에 이른다고
+본다.\footnote{Konstantin F. Pilz et al.,
+  \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
+  Supercomputers,''} arXiv:2504.16026v2 (2025). 자료는 정의에 드는
+  시스템의 약 10--20\%만 포함한 것으로 추정됨.} 본고의 B200 312만 개가
+갖는 FP16 명목 피크는 FP8의 절반인 7.02 × 10²¹ FLOP/s이고, 같은 추세라면
+2029년 무렵 이를 넘는다. 독립된 자료로 보아도 최근의 성장이 이어지면
+하드웨어 기준점은 2020년대 말에, 표 4의 속도로 둔화하면 2030년대에
+놓인다. 두 표의 차이 자체가 결과다. 도달 연도는 목표보다 시작점과 성장률
+가정에 더 크게 좌우된다.
+
+표 4의 기준 시나리오 산술은 \textbf{2033년 동일 과업 환산, 2037년
 하드웨어 등가}다. 시작점을 5만으로 낮추면 각각 2034년과 2039년이다.
 전력계통, 냉각, 시설 간 통신, 자본 조달이 장기간 제한되면 도달 시점은
 늦어지거나 모델 기간 안에 없을 수 있다. 반대로 다른 구조가 같은 품질을
@@ -532,13 +634,14 @@ NIST의 배포 전 위험평가 지침과 국제 AI 안전 보고서도 평가�
 예시다. 상관된 반복, 평가 오염, 새로운 환경, 전략적으로 표시되지 않는
 실패에는 이 숫자를 적용할 수 없다.
 
-\textbf{전망.} 현 자료로 정렬 연도를 제시할 수 없다. 2031--2037년은 특정
-과업의 연산 수요를 충족할 수 있다는 가정별 산출값이고 정렬 달성 기간이
-아니다. 만약 기준 시나리오의 2033년에 같은 과업의 연산 등가치에
-도달하더라도, 그 해에 전문가 초과 성능과 독립 안전 검증이 함께 확인되지
-않으면 '정렬된 초지능을 배치할 수 있다'고 판단하지 않는다. 반대로 더
-적은 자원으로 같은 능력과 안전 요건을 입증하는 다른 접근은 이 연산
-시나리오보다 앞설 수 있다.
+\textbf{전망.} 현 자료로 정렬 연도를 제시할 수 없다. 2031--2037년(표
+4)과 2027--2031년(표 5)은 특정 과업의 연산 수요를 충족할 수 있다는
+가정별 산출값이고 정렬 달성 기간이 아니다. 연산 도달이 앞당겨지면 안전
+검증에 쓸 시간이 줄어들 뿐, 검증이 저절로 이루어지지는 않는다. 만약 기준
+시나리오대로 같은 과업의 연산 등가치에 도달하더라도, 그 해에 전문가 초과
+성능과 독립 안전 검증이 함께 확인되지 않으면 '정렬된 초지능을 배치할 수
+있다'고 판단하지 않는다. 반대로 더 적은 자원으로 같은 능력과 안전 요건을
+입증하는 다른 접근은 이 연산 시나리오보다 앞설 수 있다.
 
 \section{7. 한계와 결론}\label{uxd55cuxacc4uxc640-uxacb0uxb860}
 
@@ -549,7 +652,7 @@ NIST의 배포 전 위험평가 지침과 국제 AI 안전 보고서도 평가�
 않았다. 후속 연구는 잘 정의한 워크로드에서 정확도와 처리율, 전력과 꼬리
 지연을 동시에 측정한 다음에야 인프라 요구량으로 외삽할 수 있다.
 
-\textbf{재현 자료.} 함께 제공한 Python 파일은 표 1--4와 주요 단위 산술을
+\textbf{재현 자료.} 함께 제공한 Python 파일은 표 1--5와 주요 단위 산술을
 표준 라이브러리만으로 다시 계산한다. 실험 데이터나 개인 대화는 포함하지
 않았다.
 

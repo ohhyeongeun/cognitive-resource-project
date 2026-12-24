@@ -7,7 +7,7 @@ Two independent working papers, not peer reviewed. The compute paper audits equi
 | 원고 / Paper | 국문 / Korean | 영문 / English |
 |---|---|---|
 | 초지능의 연산 요구량은 추정 가능한가 / Can We Estimate the Compute Requirements of Superintelligence? | [Markdown](compute.ko.md) · [LaTeX](latex/compute.ko.tex) | [Markdown](compute.en.md) · [LaTeX](latex/compute.en.tex) |
-| 기업의 기술력이 왜 곧 주권이 되지 않는가 / Why Corporate Technological Power Does Not Automatically Become Sovereignty | [Markdown](sovereignty.ko.md) · [LaTeX](latex/sovereignty.ko.tex) | [Markdown](sovereignty.en.md) · [LaTeX](latex/sovereignty.en.tex) |
+| 기업의 기술력이 왜 곧 주권이 되지 않는가 / Why Corporate Technological Power Does Not Confer Sovereignty | [Markdown](sovereignty.ko.md) · [LaTeX](latex/sovereignty.ko.tex) | [Markdown](sovereignty.en.md) · [LaTeX](latex/sovereignty.en.tex) |
 
 ## 재현 / Reproduce
 
@@ -18,7 +18,7 @@ python3 reproduce_compute.py
 lean -DwarningAsError=true Verify.lean
 ```
 
-[Compute script](reproduce_compute.py): only the standard library. Reproduces dollar and won cost subtotals, power, capacity, the scenario crossing years, and illustrative IID zero-failure trial counts. [Lean audit](Verify.lean): certifies discrete equipment and power arithmetic, cost arithmetic and rational annualization bounds, first crossing in six deterministic growth scenarios, and one conditional result about public-service continuity. Its original 14 audited results do not rely on axioms; the additional timing results use only standard `propext`. No `sorryAx`, no custom axioms. It does not verify the Python implementation end-to-end, data provenance, law, observed hardware performance, capability, or alignment.
+[Compute script](reproduce_compute.py): only the standard library. Reproduces dollar and won cost subtotals, power, capacity, the scenario crossing years, and illustrative IID zero-failure trial counts. [Lean audit](Verify.lean): certifies discrete equipment and power arithmetic, cost arithmetic and rational annualization bounds, first crossing in the six growth cases of Table 4 (Table 5, which uses a published starting estimate, is checked only by the Python script), and one conditional result about public-service continuity. Its original 14 audited results do not rely on axioms; the additional timing results use only standard `propext`. No `sorryAx`, no custom axioms. It does not verify the Python implementation end-to-end, data provenance, law, observed hardware performance, capability, or alignment.
 
 연산 등가 도달연도는 가정으로부터 계산한 값이며 초지능 출현 또는 정렬 날짜가 아닙니다. 비용 역시 구매·임대 계약가나 총소유비용이 아닙니다. / A compute crossing is not a predicted emergence or alignment date. The partial cost figures are neither contract quotes nor total cost of ownership.
 
