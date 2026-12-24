@@ -116,7 +116,16 @@ def run_lean_check(chk, base_dir, compile_lean):
     lean = shutil.which("lean")
     if lean is None:
         return {"result": "fail", "detail": "--lean을 줬지만 lean 실행 파일이 없음"}
-    proc = subprocess.run([lean, path.name], cwd=path.parent, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(
+            [lean, path.name],
+            cwd=path.parent,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except subprocess.TimeoutExpired:
+        return {"result": "fail", "detail": "Lean 컴파일 시간 초과(60초)"}
     if proc.returncode != 0:
         return {"result": "fail", "detail": (proc.stdout + proc.stderr)[-400:]}
     return {"result": "pass"}
