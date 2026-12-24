@@ -102,15 +102,17 @@ manufacturer's maximum server power and a power usage effectiveness
 (PUE) of 1.20, modeled facility load is 6.6924 GW. With a site-wide grid
 limit of 100 MW, at least 67 sites are needed before external IT loads
 and reserves. A full-year extrapolation of two published rental prices
-gives USD 212.9--393.0 billion. The self-build base case is USD 224.1
+gives USD 210.2--393.0 billion. The self-build base case is USD 224.1
 billion in initial hardware and construction costs and USD 55.2 billion
 per year for annualized capital and electricity. These are conditional
 subtotals, not quotes. We propose a test for distinguishing genuine
 changes in capability from thresholds induced by scoring. The model does
 not estimate the minimum compute for superintelligence or its arrival
-date, and makes no claim about consciousness. Conditional same-task
-compute crossings span 2031--2037, but the date of alignment cannot be
-inferred.
+date, and makes no claim about consciousness. From a deliberately low
+hypothetical start of 100,000 units, conditional same-task compute
+crossings span 2031--2037; restarting from a published estimate of the
+largest 2026 data center moves them to 2027--2031. The date of alignment
+cannot be inferred from either.
 
 \textbf{Keywords:} superintelligence, compute scaling, FP8, data
 centers, sensitivity analysis, emergent abilities
@@ -287,16 +289,24 @@ exchange rate, not a measured spot rate.
 \subsection{4.1 Renting: one training run versus sustained
 service}\label{renting-one-training-run-versus-sustained-service}
 
-As accessed on December 24, 2026, Lambda lists USD 7.79 per GPU-hour for
-an eight-GPU B200 SXM instance, or USD 62.32 per instance-hour;
-CoreWeave lists USD 115.04 per hour for its on-demand eight-GPU HGX B200
+As accessed on December 24, 2026, Lambda lists USD 7.69 per GPU-hour for
+an eight-GPU B200 instance, or USD 61.52 per instance-hour; CoreWeave
+lists USD 115.04 per hour for its on-demand eight-GPU HGX B200
 instance.\footnote{Lambda, \href{https://lambda.com/instances}{``GPU
-  Instances,''} eight-GPU B200 SXM per-GPU rate, accessed December 24,
-  2026.}\footnote{CoreWeave,
+  Instances,''} HGX B200 per-GPU rate for the eight-GPU configuration,
+  accessed December 24, 2026.}\footnote{CoreWeave,
   \href{https://www.coreweave.com/pricing}{``Cloud Pricing,''} HGX B200
   eight-GPU on-demand instance, accessed December 24, 2026.} Hardware
 configurations, regions, and contracts may differ. Spot pricing, volume
 discounts, and simultaneous allocation at this scale are not assumed.
+List prices are also volatile: the CoreWeave rate was USD 68.80 until it
+was raised by about 67\% on December 1, 2026.\footnote{UsagePricing,
+  \href{https://www.usagepricing.com/blueprint/activity/coreweave-2026-12-01-gpu-list-price-increase}{``CoreWeave
+  Raises GPU List Prices,''} comparing captures of the CoreWeave pricing
+  page from November 9 and December 1, 2026.} At the earlier rate, the
+365-day figure below would be USD 235.0 billion rather than USD 393.0
+billion, so the upper end of the range is a snapshot and not a stable
+market level.
 
 \[
 K_{rent}=n r H + K_{storage}+K_{transfer}+K_{support}.
@@ -333,14 +343,14 @@ USD/8-GPU hour
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Lambda B200 & 62.32 & 52.50 & 212.91 & 308.7 \\
+Lambda B200 & 61.52 & 51.82 & 210.18 & 304.8 \\
 CoreWeave HGX B200 & 115.04 & 96.91 & 393.02 & 569.9 \\
 \end{longtable}
 
 For one training job, modeled billed time is
 \(H_{train}=F_{train}/(3600nq\eta)\). A hypothetical \(10^{28}\) FLOP
 job at the reference throughput takes about 495 hours and costs roughly
-USD 12.0--22.2 billion at the listed rates. This budget is illustrative,
+USD 11.9--22.2 billion at the listed rates. This budget is illustrative,
 not a proposed threshold. Restarts, hyperparameter exploration,
 preprocessing and ongoing inference must be budgeted separately;
 applying a small-run utilization measurement to a very large cluster may
@@ -477,10 +487,12 @@ equivalence.\footnote{NVIDIA,
   \href{https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus/}{``NVIDIA
   Ethernet Networking Accelerates World's Largest AI Supercomputer,
   Built by xAI,''} October 28, 2024. A supplier announcement, not a
-  measurement of this model's baseline or growth rates.} The target is
-the same-workload effective throughput of 3.12 million B200s, not a
-proposed threshold for superintelligence. It is 31.2 times the
-illustrative starting point.
+  measurement of this model's baseline or growth rates.} The baseline is
+deliberately low; published estimates of the largest current site are
+several times higher, and Table 5 tests what follows from using one of
+them. The target is the same-workload effective throughput of 3.12
+million B200s, not a proposed threshold for superintelligence. It is
+31.2 times the illustrative starting point.
 
 Let \(g_H\) denote the annual growth factor of useful deployed hardware
 throughput, including fleet size, device performance and systems
@@ -524,12 +536,111 @@ Reference & 40\% & 20\% & 2037 & 2033 \\
 Fast & 60\% & 35\% & 2034 & 2031 \\
 \end{longtable}
 
-The reference arithmetic gives \textbf{2033 for same-task equivalence
-and 2037 for hardware equivalence}. Halving the hypothetical baseline
-gives 2034 and 2039, respectively. Grid capacity, cooling, inter-site
-communication and financing can delay convergence or prevent it within
-the modeled horizon. A different architecture could reach the same
-quality with fewer resources. The IEA's 2030 global electricity
+\textbf{Sensitivity to published estimates.} Table 4 sits well below
+current outside estimates in both its starting point and its growth
+rates. Epoch AI lists the largest data center, Colossus 2, at 1.475
+million H100-equivalents.\footnote{Epoch AI,
+  \href{https://epoch.ai/data/ai-data-centers}{``AI Data Centers,''}
+  Colossus 2 entry, 1,475 thousand H100-equivalents, accessed December
+  24, 2026. An outside estimate from imagery, permits, and disclosures,
+  not metered capacity.} The dense peak of an H100 is about 0.44 that of
+a B200 in both FP8 and FP16, which gives roughly 649,000
+B200-equivalents, or 6.5 times our starting point. On growth, Epoch AI
+reports that the single-site record has risen about 3.3 times per year
+since August 2024,\footnote{Epoch AI,
+  \href{https://epoch.ai/data-insights/largest-data-center-compute}{``The
+  Record for Computing Capacity in a Single Data Center Has Doubled
+  Every 7 Months,''} June 11, 2026. The source notes uncertainty in
+  individual capacities and dates.} and that quarterly additions of
+global AI computing capacity have grown about 2.5 times per year since
+2024.\footnote{Epoch AI,
+  \href{https://epoch.ai/data-insights/ai-computing-capacity-additions-doubling}{``New
+  Global AI Computing Capacity Is Doubling Every 9 Months,''} October
+  29, 2026.} An independent dataset of leading AI supercomputers
+likewise finds 2.5 times per year for 2019--2025.\footnote{Konstantin F.
+  Pilz et al., \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
+  Supercomputers,''} arXiv:2504.16026v2 (2025). The dataset covers an
+  estimated 10--20\% of systems within its definition.} For algorithms,
+one study finds that the compute needed to reach a fixed language-model
+performance halved about every eight months between 2012 and 2023, or
+roughly 2.8 times per year;\footnote{Anson Ho et al.,
+  \href{https://arxiv.org/abs/2403.05812}{``Algorithmic Progress in
+  Language Models,''} arXiv:2403.05812 (2024), abstract.} another infers
+about 3 times per year from the falling price of fixed benchmark
+performance.\footnote{Hans Gundlach et al.,
+  \href{https://arxiv.org/abs/2511.23455}{``The Price of Progress: Price
+  Performance and the Future of AI,''} arXiv:2511.23455v2 (2025),
+  abstract.}
+
+\textbf{Table 5. The same target from a 649,000 B200-equivalent start at
+the end of 2026.} The first three rows reuse the rates in Table 4. The
+last two extrapolate published trends and are not forecasts.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Scenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Annual hardware factor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Annual algorithmic factor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Hardware only
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Same-task equivalent
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Slow & 1.25 & 1.10 & 2034 & 2031 \\
+Reference & 1.40 & 1.20 & 2031 & 2030 \\
+Fast & 1.60 & 1.35 & 2030 & 2029 \\
+Published trend, 2.5× & 2.50 & 3.00 & 2028 & 2027 \\
+Published trend, 3.3× & 3.30 & 3.00 & 2028 & 2027 \\
+\end{longtable}
+
+Three cautions apply. First, the 649,000 figure is a peak rating at one
+site, whereas the target is effective throughput on a specified
+workload; the comparison assumes the same effective fraction for both.
+Second, Epoch AI expects no site to exceed Colossus 2 meaningfully until
+the second half of 2027.\footnote{Epoch AI,
+  \href{https://epoch.ai/data-insights/largest-data-center-compute}{``The
+  Record for Computing Capacity in a Single Data Center Has Doubled
+  Every 7 Months,''} June 11, 2026. The source notes uncertainty in
+  individual capacities and dates.} The 2027 entries therefore rest on
+the algorithmic factor, which was measured on fixed language-modeling
+and benchmark tasks and may not carry over to other workloads. Third,
+continued growth at these rates requires power and capital on the scale
+of Sections 3 and 4. The supercomputer study names power as the main
+obstacle to its own extrapolation.\footnote{Konstantin F. Pilz et al.,
+  \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
+  Supercomputers,''} arXiv:2504.16026v2 (2025). The dataset covers an
+  estimated 10--20\% of systems within its definition.}
+
+That extrapolation offers a rough cross-check. It puts the leading
+system at 2 × 10²² FLOP/s in 16-bit precision by mid-2030.\footnote{Konstantin
+  F. Pilz et al., \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
+  Supercomputers,''} arXiv:2504.16026v2 (2025). The dataset covers an
+  estimated 10--20\% of systems within its definition.} The nominal FP16
+peak of our 3.12 million B200 fleet is half its FP8 peak, or 7.02 × 10²¹
+FLOP/s, which the same trend would pass around 2029. Independent data
+thus place the hardware reference near the end of this decade if recent
+growth persists, and in the 2030s if it slows to the rates in Table 4.
+The spread between the tables is itself the result: the crossing year
+depends more on the assumed start and growth than on the target.
+
+The reference arithmetic in Table 4 gives \textbf{2033 for same-task
+equivalence and 2037 for hardware equivalence}. Halving the hypothetical
+baseline gives 2034 and 2039, respectively. Grid capacity, cooling,
+inter-site communication and financing can delay convergence or prevent
+it within the modeled horizon. A different architecture could reach the
+same quality with fewer resources. The IEA's 2030 global electricity
 projection does not guarantee availability to any single
 operator.\footnote{International Energy Agency,
   \href{https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai}{\emph{Energy
@@ -582,9 +693,11 @@ to correlated repetitions, contaminated evaluations, distribution
 shifts, or failures not revealed by testing.
 
 \textbf{Forecast.} No alignment year is identifiable from the available
-evidence. The 2031--2037 interval is a span of modeled same-task compute
-crossings, not a window for aligned superintelligence. Even if the 2033
-reference scenario is met, deployment is not supported by this
+evidence. The intervals 2031--2037 (Table 4) and 2027--2031 (Table 5)
+are spans of modeled same-task compute crossings, not windows for
+aligned superintelligence. An earlier compute crossing shortens the time
+available for safety evaluation; it does not supply the evaluation. Even
+if a reference scenario is met, deployment is not supported by this
 calculation absent both stronger-than-expert capability evidence and
 independent safety evaluation. Conversely, a different design could
 demonstrate the relevant capability and safety on less compute before
@@ -603,7 +716,7 @@ power, throughput, accuracy and tail latency on the same specified
 workload before extrapolating infrastructure requirements.
 
 \textbf{Reproducibility.} The accompanying Python script recalculates
-the four tables and headline checks using only the standard library. It
+the five tables and headline checks using only the standard library. It
 does not include private messages or empirical benchmark runs.
 
 \end{document}

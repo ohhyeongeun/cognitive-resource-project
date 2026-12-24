@@ -71,7 +71,7 @@ def main():
     for (eta,pue),(gpu,gw,sites) in zip(cases,actual):
         print(f"{eta},{pue},{gpu},{gw:.5f},{sites}")
     print("rate_USD/server-hour,90_days_USD_billion,365_days_USD_billion,365_days_KRW_trillion")
-    for rate in (D("62.32"), D("115.04")):
+    for rate in (D("61.52"), D("115.04")):
         print(f"{rate},{SERVERS*90*24*rate/BILLION:.4f},{SERVERS*HOURS*rate/BILLION:.4f},"
               f"{SERVERS*HOURS*rate*FX/D('1e12'):.4f}")
     print("scenario,CAPEX_USD_billion,TWh,Power_bill_USD_billion,Annualized_USD_billion")
@@ -91,7 +91,7 @@ def main():
     train_hours = D("1e28") / (D(3600) * TARGET)
     print(f"1e28 FLOP example: {train_hours:.2f} hours; " +
           ", ".join(f"{SERVERS * train_hours * r / BILLION:.3f} billion USD"
-                    for r in (D("62.32"), D("115.04"))))
+                    for r in (D("61.52"), D("115.04"))))
     data = [("slow","1.25","1.10"), ("reference","1.40","1.20"), ("fast","1.60","1.35")]
     years = []
     print("scenario,hardware_crossing_year,same_task_crossing_year")
@@ -99,6 +99,24 @@ def main():
         hardware, same_task = (2026 + crossing(100000, GPU, f) for f in (D(h), D(h)*D(a)))
         years.append((hardware, same_task))
         print(f"{name},{hardware},{same_task}")
+    # Table 5: published start (1.475M H100-equivalents, H100/B200 dense peak 0.44).
+    start = int(D(1_475_000) * D("0.44"))
+    assert start == 649_000
+    published = data + [("trend 2.5x","2.50","3.00"), ("trend 3.3x","3.30","3.00")]
+    anchored = []
+    for name, h, a in published:
+        pair = tuple(2026 + crossing(start, GPU, f) for f in (D(h), D(h)*D(a)))
+        anchored.append(pair)
+        print(f"published start: {name},{pair[0]},{pair[1]}")
+    assert anchored == [(2034,2031),(2031,2030),(2030,2029),(2028,2027),(2028,2027)]
+    # Cross-check: 2e22 FP16 FLOP/s in mid-2030 at 2.5x per year (Pilz et al.).
+    fp16_peak = SERVERS * FP8_DENSE / 2
+    assert fp16_peak == D("7.02e21")
+    crosscheck = 2030.5 - log(2e22 / float(fp16_peak)) / log(2.5)
+    print(f"Trend passes fleet FP16 peak around {crosscheck:.1f}")
+    assert 2029 <= crosscheck < 2030
+    # Earlier CoreWeave list price (before December 1, 2026).
+    print(f"CoreWeave at 68.80: {SERVERS*HOURS*D('68.80')/BILLION:.2f} billion USD per 365 days")
     assert years == [(2042,2037),(2037,2033),(2034,2031)]
     assert [2026 + crossing(50000, GPU, f) for f in (D("1.4"), D("1.68"))] == [2039,2034]
     assert zero_failure_examples() == (2995, 29956)
