@@ -1,0 +1,48 @@
+# 명세 우선(Spec-First) 검증
+# 1) 명세 게이트: 정리의 서술부·정의가 바뀌면 사람이 `spec-approved` 라벨을 붙여야 통과
+#    sorry/admit, 새 axiom 선언은 언제나 실패
+# 2) 커널 검증: lakefile 이 있으면 Lean 으로 전체 빌드 (없으면 건너뛰고 알림)
+name: spec-first
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  spec-gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 명세·증명 변경 분리와 승인 확인
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          python3 scripts/spec_gate.py --base "$BASE_SHA" --labels "$PR_LABELS" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+  kernel-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 빌드 설정 확인
+        id: cfg
+        run: |
+          if [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
+            echo "has_lake=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_lake=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::lakefile 이 아직 없어 Lean 커널 검증을 건너뛰었어요. 빌드 설정이 들어오면 자동으로 켜져요."
+            echo "Lean 커널 검증: lakefile 이 없어 건너뜀" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Lean 빌드 (커널 검증)
+        if: steps.cfg.outputs.has_lake == 'true'
+        uses: leanprover/lean-action@v1

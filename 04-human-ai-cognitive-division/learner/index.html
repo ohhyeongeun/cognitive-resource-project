@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 네트워크 요청을 막아 기록이 이 기기 밖으로 나가지 않게 한다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; form-action 'none'">
+<title>먼저 생각하기 — 검증 우선 학습기</title>
+<style>
+  :root { --bg:#fafaf7; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --accent:#2f5d8a; --ok:#2e7d4f; --warn:#9a5b00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --fg:#ececE6; --muted:#a3a39b; --line:#34342f; --accent:#8db4dd; --ok:#7ccf9c; --warn:#e0b060; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  nav button { border:1px solid var(--line); background:transparent; color:var(--fg); padding:6px 10px; border-radius:8px; cursor:pointer; }
+  nav button[aria-current="true"] { border-color: var(--accent); color: var(--accent); font-weight:600; }
+  section.card { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  pre { white-space: pre-wrap; background: rgba(127,127,127,.08); padding: 12px; border-radius: 8px; margin: 8px 0 0; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  textarea, input[type=text] { width:100%; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:8px; padding:10px; font:inherit; }
+  textarea { min-height: 96px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  button.act { background: var(--accent); color: var(--bg); border:0; padding:8px 14px; border-radius:8px; cursor:pointer; font:inherit; }
+  button.act.secondary { background: transparent; color: var(--accent); border:1px solid var(--accent); }
+  button[aria-disabled="true"] { opacity:.5; }
+  .msg { color: var(--muted); font-size: .95rem; margin-top: 8px; min-height: 1.4em; }
+  .msg.ok { color: var(--ok); } .msg.warn { color: var(--warn); }
+  ol.hints { padding-left: 20px; } ol.hints li { margin: 6px 0; }
+  .answer { border-left: 3px solid var(--ok); padding-left: 12px; margin-top: 12px; }
+  dl.kpi { display:grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; }
+  dl.kpi dd { margin:0; text-align:right; font-variant-numeric: tabular-nums; }
+  .small { font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>먼저 생각하기</h1>
+  <p class="sub">내 풀이나 가설을 먼저 적어야 힌트가 열리고, 몇 번 더 시도해야 정답이 열려요. 기록은 이 기기에만 남아요.</p>
+
+  <nav id="tabs" aria-label="문제 목록"></nav>
+
+  <section class="card" id="problem">
+    <h2 id="p-title" style="font-size:1.1rem;margin:0"></h2>
+    <div class="small" id="p-area"></div>
+    <pre id="p-prompt"></pre>
+  </section>
+
+  <section class="card">
+    <label for="attempt"><strong>1. 내 풀이·가설</strong> <span class="small">(15자 이상)</span></label>
+    <textarea id="attempt" placeholder="왜 그렇게 생각하는지까지 적어 보세요."></textarea>
+    <div class="row">
+      <button class="act" id="btn-attempt">시도 제출</button>
+      <button class="act secondary" id="btn-hint">힌트 열기</button>
+      <button class="act secondary" id="btn-answer">정답·해설 보기</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <ol class="hints" id="hints"></ol>
+    <div class="answer" id="answer" hidden></div>
+  </section>
+
+  <section class="card">
+    <label for="concept"><strong>개념 질문</strong> <span class="small">정답 요청과 따로 기록돼요</span></label>
+    <input type="text" id="concept" placeholder="예: 코루틴이 정확히 뭔가요?">
+    <div class="row"><button class="act secondary" id="btn-concept">질문 남기기</button></div>
+    <div class="msg" id="concept-msg" role="status"></div>
+  </section>
+
+  <section class="card">
+    <strong>내 학습 지표</strong>
+    <dl class="kpi" id="kpi"></dl>
+    <div class="row">
+      <button class="act secondary" id="btn-export">기록 내려받기(JSON)</button>
+      <button class="act secondary" id="btn-reset">기록 지우기</button>
+    </div>
+  </section>
+  <p class="small">이 시제품은 AI를 부르지 않아요. 힌트는 문제마다 미리 써 둔 단계예요. 언어 모델에 붙일 때 쓸 지시문은 prompts 폴더에 있어요.</p>
+</main>
+<script src="learner.js"></script>
+<script src="problems.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
