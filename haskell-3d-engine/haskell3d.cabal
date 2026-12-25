@@ -1,6 +1,6 @@
 cabal-version: 3.0
 name: haskell3d
-version: 0.1.0
+version: 0.2.0
 synopsis: Offline Haskell software rasterizer and 3D rendering toolkit
 description: Reusable CPU triangle renderer, OBJ import, and a binary PPM command-line demo.
 license: Apache-2.0
@@ -18,7 +18,7 @@ common settings
 library
   import: settings
   hs-source-dirs: src
-  exposed-modules: Engine.Math, Engine.Render, Engine.Mesh
+  exposed-modules: Engine.Math, Engine.Render, Engine.Mesh, Engine.FirstPerson
 
 executable haskell3d
   import: settings
@@ -32,3 +32,20 @@ test-suite engine-tests
   hs-source-dirs: test
   main-is: Main.hs
   build-depends: haskell3d
+
+
+flag walk
+  description: Build the SDL2 first-person demo (requires SDL2 development files).
+  default: False
+  manual: True
+
+executable haskell3d-walk
+  import: settings
+  hs-source-dirs: walk
+  main-is: Main.hs
+  c-sources: cbits/walk_sdl.c
+  build-depends: haskell3d
+  if flag(walk)
+    pkgconfig-depends: sdl2 >= 2.0.10
+  else
+    buildable: False
