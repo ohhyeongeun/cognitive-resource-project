@@ -150,7 +150,9 @@ $g_H$는 실제 확보·운용할 수 있는 유효 하드웨어 처리율의 �
 
 해석에는 세 가지 주의가 필요하다. 첫째, 64만 9천 개는 한 시설의 피크 환산값이고 목표는 특정 워크로드의 유효 처리율이다. 이 비교는 양쪽의 유효 비율이 같다고 가정한다. 둘째, Epoch AI는 2027년 하반기까지 Colossus 2를 뚜렷이 넘는 시설이 없을 것으로 본다.[^epochrec] 따라서 2027년이라는 값은 알고리즘 배수에 기댄 것이다. 이 배수는 정해진 언어모델링·벤치마크 과업에서 측정됐으므로 다른 워크로드에 그대로 적용된다는 보장이 없다. 셋째, 이 속도가 이어지려면 3장과 4장에서 계산한 규모의 전력과 자본이 필요하다. 슈퍼컴퓨터 연구도 자체 외삽의 가장 큰 장애물로 전력을 꼽는다.[^pilz]
 
-그 외삽은 대략적인 교차검증이 된다. 이 연구는 추세가 이어지면 선도 시스템이 2030년 중반 16비트 정밀도로 2 × 10²² FLOP/s에 이른다고 본다.[^pilz] 본고의 B200 312만 개가 갖는 FP16 명목 피크는 FP8의 절반인 7.02 × 10²¹ FLOP/s이고, 같은 추세라면 2029년 무렵 이를 넘는다. 독립된 자료로 보아도 최근의 성장이 이어지면 하드웨어 기준점은 2020년대 말에, 표 4의 속도로 둔화하면 2030년대에 놓인다. 두 표의 차이 자체가 결과다. 도달 연도는 목표보다 시작점과 성장률 가정에 더 크게 좌우된다.
+알고리즘 배수 3 자체도 불확실하다. 첫 번째 연구에서 연산량이 절반으로 줄어드는 기간의 95% 구간은 약 5–14개월이며, 연 5.3–1.8배에 해당한다.[^ho] 두 번째 연구는 GPQA-Diamond 벤치마크에서 연 3.2배, 90% 구간 1.5–6.8배를 보고하는데, 학습 연산량이 아니라 추론 가격으로 잰 값이다. 이 수치는 가격 선도 공개 가중치 모델만 쓴 결과다. 공개 가중치 모델을 모두 넣으면 추정치는 0.85배(구간 0.43–1.70배)로 떨어져, 개선이 없다는 해석과도 양립한다.[^gundlach] 표 5에 미치는 영향은 제한적이다. 배수를 1.5나 1.8로 낮추면 2.5배 행의 동일 과업 도달 연도는 2027년에서 2028년으로 밀리고, 3.3배 행은 2027년 그대로다. 알고리즘 개선이 전혀 없으면 두 행 모두 하드웨어만의 값인 2028년이 된다. 따라서 표의 2027년은 2027–2028년으로 읽는 편이 낫다.
+
+슈퍼컴퓨터 연구의 외삽은 대략적인 교차검증이 된다. 이 연구는 추세가 이어지면 선도 시스템이 2030년 중반 16비트 정밀도로 2 × 10²² FLOP/s에 이른다고 본다.[^pilz] 본고의 B200 312만 개가 갖는 FP16 명목 피크는 FP8의 절반인 7.02 × 10²¹ FLOP/s이고, 같은 추세라면 2029년 무렵 이를 넘는다. 독립된 자료로 보아도 최근의 성장이 이어지면 하드웨어 기준점은 2020년대 말에, 표 4의 속도로 둔화하면 2030년대에 놓인다. 두 표의 차이 자체가 결과다. 도달 연도는 목표보다 시작점과 성장률 가정에 더 크게 좌우된다.
 
 표 4의 기준 시나리오 산술은 **2033년 동일 과업 환산, 2037년 하드웨어 등가**다. 시작점을 5만으로 낮추면 각각 2034년과 2039년이다. 전력계통, 냉각, 시설 간 통신, 자본 조달이 장기간 제한되면 도달 시점은 늦어지거나 모델 기간 안에 없을 수 있다. 반대로 다른 구조가 같은 품질을 더 낮은 자원으로 달성할 수도 있다. IEA의 2030년 세계 전력 전망은 개별 사업자의 시설 용량을 보장하지 않는다.[^iea] 해마다 계약 용량이 아닌 가동·계측 용량, 같은 과업의 성능당 전력, 외부 검증 결과를 넣어 갱신한다.
 
@@ -190,8 +192,8 @@ $g_H$는 실제 확보·운용할 수 있는 유효 하드웨어 처리율의 �
 [^epochrec]: Epoch AI, [“The Record for Computing Capacity in a Single Data Center Has Doubled Every 7 Months,”](https://epoch.ai/data-insights/largest-data-center-compute) 2026년 6월 11일. 개별 용량과 가동 시점에 불확실성이 있다고 밝힘.
 [^epochadd]: Epoch AI, [“New Global AI Computing Capacity Is Doubling Every 9 Months,”](https://epoch.ai/data-insights/ai-computing-capacity-additions-doubling) 2026년 10월 29일.
 [^pilz]: Konstantin F. Pilz et al., [“Trends in AI Supercomputers,”](https://arxiv.org/abs/2504.16026) arXiv:2504.16026v2 (2025). 자료는 정의에 드는 시스템의 약 10–20%만 포함한 것으로 추정됨.
-[^ho]: Anson Ho et al., [“Algorithmic Progress in Language Models,”](https://arxiv.org/abs/2403.05812) arXiv:2403.05812 (2024), 초록.
-[^gundlach]: Hans Gundlach et al., [“The Price of Progress: Price Performance and the Future of AI,”](https://arxiv.org/abs/2511.23455) arXiv:2511.23455v2 (2025), 초록.
+[^ho]: Anson Ho et al., [“Algorithmic Progress in Language Models,”](https://arxiv.org/abs/2403.05812) arXiv:2403.05812 (2024). 세 가지 텍스트 벤치마크의 퍼플렉서티로 잰 사전학습 단계의 추정치.
+[^gundlach]: Hans Gundlach et al., [“The Price of Progress: Price Performance and the Future of AI,”](https://arxiv.org/abs/2511.23455) arXiv:2511.23455v2 (2025), 2.4절과 표 2. 가격 자료는 2024년 4월–2025년 11월.
 [^metr]: METR, [“Task-Completion Time Horizons of Frontier AI Models,”](https://metr.org/time-horizons/) 측정 정의와 범위, 2026년 12월 24일 열람.
 [^nist]: National Institute of Standards and Technology, [*AI Risk Management Framework: Generative AI Profile*,](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) NIST AI 600-1, 2024, 배포 전 시험과 위험 관리.
 [^safety]: International AI Safety Report, [*International AI Safety Report 2026*,](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) 감독·평가·통제 상실 논의. 본 논문의 정렬 연도나 문턱 수치를 지지하는 출처는 아님.
