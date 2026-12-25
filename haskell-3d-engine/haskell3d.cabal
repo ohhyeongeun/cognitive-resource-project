@@ -1,0 +1,34 @@
+cabal-version: 3.0
+name: haskell3d
+version: 0.1.0
+synopsis: Offline Haskell software rasterizer and 3D rendering toolkit
+description: Reusable CPU triangle renderer, OBJ import, and a binary PPM command-line demo.
+license: Apache-2.0
+license-file: LICENSE
+build-type: Simple
+category: Graphics
+maintainer: https://github.com/ohhyeongeun
+extra-source-files: README.md, examples/pyramid.obj
+
+common settings
+  default-language: Haskell2010
+  ghc-options: -Wall
+  build-depends: base >=4.14 && <5, array >=0.5 && <0.6, bytestring >=0.10 && <0.13, containers >=0.6 && <0.8
+
+library
+  import: settings
+  hs-source-dirs: src
+  exposed-modules: Engine.Math, Engine.Render, Engine.Mesh
+
+executable haskell3d
+  import: settings
+  hs-source-dirs: app
+  main-is: Main.hs
+  build-depends: haskell3d, directory >=1.3 && <1.4, filepath >=1.4 && <1.6
+
+test-suite engine-tests
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  build-depends: haskell3d
