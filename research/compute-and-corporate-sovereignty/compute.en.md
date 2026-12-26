@@ -138,7 +138,7 @@ Let $g_H$ denote the annual growth factor of useful deployed hardware throughput
 
 **Sensitivity to published estimates.** Table 4 sits well below current outside estimates in both its starting point and its growth rates. Epoch AI lists the largest data center, Colossus 2, at 1.475 million H100-equivalents.[^epochdc] The dense peak of an H100 is about 0.44 that of a B200 in both FP8 and FP16, which gives roughly 649,000 B200-equivalents, or 6.5 times our starting point. On growth, Epoch AI reports that the single-site record has risen about 3.3 times per year since August 2024,[^epochrec] and that quarterly additions of global AI computing capacity have grown about 2.5 times per year since 2024.[^epochadd] An independent dataset of leading AI supercomputers likewise finds 2.5 times per year for 2019–2025.[^pilz] For algorithms, one study finds that the compute needed to reach a fixed language-model performance halved about every eight months between 2012 and 2023, or roughly 2.8 times per year;[^ho] another infers about 3 times per year from the falling price of fixed benchmark performance.[^gundlach]
 
-**Table 5. The same target from a 649,000 B200-equivalent start at the end of 2026.** The first three rows reuse the rates in Table 4. The last two extrapolate published trends and are not forecasts.
+**Table 5. The same target from a 649,000 B200-equivalent start at the end of 2026.** The first three rows reuse the rates in Table 4. The next two extrapolate published trends and are not forecasts; the last two are stress tests.
 
 | Scenario | Annual hardware factor | Annual algorithmic factor | Hardware only | Same-task equivalent |
 |:--|--:|--:|--:|--:|

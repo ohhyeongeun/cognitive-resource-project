@@ -4,10 +4,10 @@
 
 Two independent working papers, not peer reviewed. The compute paper audits equipment, power, and costs and presents conditional compute-equivalence scenarios. The sovereignty paper distinguishes ownership, delegated authority, and statehood under a functioning, non-consenting host state.
 
-| 원고 / Paper | 국문 / Korean | 영문 / English |
-|---|---|---|
-| 초지능의 연산 요구량은 추정 가능한가 / Can We Estimate the Compute Requirements of Superintelligence? | [Markdown](compute.ko.md) · [LaTeX](latex/compute.ko.tex) · [PDF](latex/compute.ko.pdf) | [Markdown](compute.en.md) · [LaTeX](latex/compute.en.tex) · [PDF](latex/compute.en.pdf) |
-| 기업의 기술력이 왜 곧 주권이 되지 않는가 / Why Corporate Technological Power Does Not Confer Sovereignty | [Markdown](sovereignty.ko.md) · [LaTeX](latex/sovereignty.ko.tex) · [PDF](latex/sovereignty.ko.pdf) | [Markdown](sovereignty.en.md) · [LaTeX](latex/sovereignty.en.tex) · [PDF](latex/sovereignty.en.pdf) |
+| 원고 / Paper | 국문 / Korean | 영문 / English | 중문 / Chinese |
+|---|---|---|---|
+| 초지능의 연산 요구량은 추정 가능한가 / Can We Estimate the Compute Requirements of Superintelligence? | [Markdown](compute.ko.md) · [LaTeX](latex/compute.ko.tex) · [PDF](latex/compute.ko.pdf) | [Markdown](compute.en.md) · [LaTeX](latex/compute.en.tex) · [PDF](latex/compute.en.pdf) | [Markdown](compute.zh.md) · [LaTeX](latex/compute.zh.tex) · [PDF](latex/compute.zh.pdf) |
+| 기업의 기술력이 왜 곧 주권이 되지 않는가 / Why Corporate Technological Power Does Not Confer Sovereignty | [Markdown](sovereignty.ko.md) · [LaTeX](latex/sovereignty.ko.tex) · [PDF](latex/sovereignty.ko.pdf) | [Markdown](sovereignty.en.md) · [LaTeX](latex/sovereignty.en.tex) · [PDF](latex/sovereignty.en.pdf) | [Markdown](sovereignty.zh.md) · [LaTeX](latex/sovereignty.zh.tex) · [PDF](latex/sovereignty.zh.pdf) |
 
 ## 재현 / Reproduce
 
@@ -24,7 +24,7 @@ lean -DwarningAsError=true Verify.lean
 
 ## LaTeX
 
-Standalone XeLaTeX sources are included. Korean versions need the font **Noto Serif CJK KR** and English versions use TeX defaults. To build all four PDFs from this directory:
+Standalone XeLaTeX sources are included. Korean versions need the font **Noto Serif CJK KR** and English versions use TeX defaults. Chinese versions need **Noto Serif CJK SC** and are translations; the English text prevails. To build all PDFs from this directory:
 
 ```sh
 mkdir -p build
