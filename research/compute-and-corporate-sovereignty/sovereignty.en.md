@@ -4,7 +4,8 @@ subtitle: "Institutional and Material Constraints on Corporate-Led Independence 
 lang: en-US
 author: |
   Hyeon-Geun Oh\
-  Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea\
+  Department of Land Management, College of Humanities and Social Sciences,\
+  Cheongju University, Cheongju, Republic of Korea\
   ORCID: 0009-0007-6327-2520
 date: "December 24, 2026 (Working Paper, Not Peer Reviewed)"
 ---
