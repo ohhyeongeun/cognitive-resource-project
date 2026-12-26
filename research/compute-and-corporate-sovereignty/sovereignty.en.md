@@ -2,6 +2,10 @@
 title: "Why Corporate Technological Power Does Not Confer Sovereignty"
 subtitle: "Institutional and Material Constraints on Corporate-Led Independence Without State Consent"
 lang: en-US
+author: |
+  Hyeon-Geun Oh\
+  Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea\
+  ORCID: 0009-0007-6327-2520
 date: "December 24, 2026 (Working Paper, Not Peer Reviewed)"
 ---
 
@@ -97,7 +101,7 @@ The International Court of Justice’s 2010 advisory opinion examined whether th
 
 The obstacles to corporate-led independence are not simply a shortage of technology. Private ownership does not grant ultimate jurisdiction; technology substitutes for only some operational inputs; and residents and external partners are outside a corporation’s chain of command. The working hypothesis is that, within functioning modern states, concentrated technology and capital are more immediately explanatory of regulatory bargaining, delegated autonomy, and infrastructural dependence than of the emergence of independent states. The Congo case shows that private origin is not by itself a bar to statehood, and that recognition by existing states, not technological capacity, did the decisive work. The public cases examined here do not prove impossibility worldwide. Future work should test the explanatory power of each constraint separately, using operational evidence and deliberate comparison with strong candidates for counterexamples.
 
-**Research ethics.** Private discussion was used solely to formulate the research question. No remarks are quoted, no participants are identified, and no intent is attributed to actual corporations. The author should confirm name, affiliation, and submission venue before these are recorded.
+**Research ethics.** Private discussion was used solely to formulate the research question. No remarks are quoted, no participants are identified, and no intent is attributed to actual corporations.
 
 **AI-assistance disclosure.** In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliography and to draft the paragraph on limitations.
 

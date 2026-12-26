@@ -2,6 +2,10 @@
 title: "Can We Estimate the Compute Requirements of Superintelligence?"
 subtitle: "An Audit of Hardware, Electricity, and Costs, with a Test Design for Capability Thresholds"
 lang: en-US
+author: |
+  Hyeon-Geun Oh\
+  Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea\
+  ORCID: 0009-0007-6327-2520
 date: "December 24, 2026. Working paper, not peer reviewed."
 ---
 
