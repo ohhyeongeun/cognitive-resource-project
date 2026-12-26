@@ -109,6 +109,16 @@ def main():
         anchored.append(pair)
         print(f"published start: {name},{pair[0]},{pair[1]}")
     assert anchored == [(2034,2031),(2031,2030),(2030,2029),(2028,2027),(2028,2027)]
+    # Published intervals for the algorithmic factor: 1.0 (no gain), 1.536 and
+    # 6.754 (Gundlach et al., 90%), 14- and 5-month halving (Ho et al., 95%).
+    factors = (D(1), D("1.536"), D(2)**(D(12)/D(14)), D(2)**(D(12)/D(5)), D("6.754"))
+    bounds = {h: [2026 + crossing(start, GPU, D(h)*a) for a in factors] for h in ("2.50","3.30")}
+    print("Table 5 algorithmic bounds:", bounds)
+    assert bounds == {"2.50": [2028,2028,2028,2027,2027], "3.30": [2028,2027,2027,2027,2027]}
+    # Stress input: all open-weight models, based on inference price, not training efficiency.
+    stress = {h: 2026 + crossing(start, GPU, D(h)*D("0.850")) for h in ("2.50", "3.30")}
+    print("Table 5 all-open-weight price sensitivity:", stress)
+    assert stress == {"2.50": 2029, "3.30": 2028}
     # Cross-check: 2e22 FP16 FLOP/s in mid-2030 at 2.5x per year (Pilz et al.).
     fp16_peak = SERVERS * FP8_DENSE / 2
     assert fp16_peak == D("7.02e21")

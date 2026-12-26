@@ -565,12 +565,13 @@ one study finds that the compute needed to reach a fixed language-model
 performance halved about every eight months between 2012 and 2023, or
 roughly 2.8 times per year;\footnote{Anson Ho et al.,
   \href{https://arxiv.org/abs/2403.05812}{``Algorithmic Progress in
-  Language Models,''} arXiv:2403.05812 (2024), abstract.} another infers
-about 3 times per year from the falling price of fixed benchmark
-performance.\footnote{Hans Gundlach et al.,
-  \href{https://arxiv.org/abs/2511.23455}{``The Price of Progress: Price
-  Performance and the Future of AI,''} arXiv:2511.23455v2 (2025),
-  abstract.}
+  Language Models,''} arXiv:2403.05812 (2024). The estimates cover
+  pre-training progress measured by perplexity on three text benchmarks.}
+another infers about 3 times per year from the falling price of fixed
+benchmark performance.\footnote{Hans Gundlach et al.,
+  \href{https://arxiv.org/abs/2511.23455v2}{``The Price of Progress: Price
+  Performance and the Future of AI,''} arXiv:2511.23455v2 (March 23, 2026),
+  sec.~2.4 and table 2. Prices cover April 2024 to November 2025.}
 
 \textbf{Table 5. The same target from a 649,000 B200-equivalent start at
 the end of 2026.} The first three rows reuse the rates in Table 4. The
@@ -603,6 +604,8 @@ Reference & 1.40 & 1.20 & 2031 & 2030 \\
 Fast & 1.60 & 1.35 & 2030 & 2029 \\
 Published trend, 2.5× & 2.50 & 3.00 & 2028 & 2027 \\
 Published trend, 3.3× & 3.30 & 3.00 & 2028 & 2027 \\
+Stress test, 2.5× & 2.50 & 0.85 & 2028 & 2029 \\
+Stress test, 3.3× & 3.30 & 0.85 & 2028 & 2028 \\
 \end{longtable}
 
 Three cautions apply. First, the 649,000 figure is a peak rating at one
@@ -623,9 +626,26 @@ obstacle to its own extrapolation.\footnote{Konstantin F. Pilz et al.,
   Supercomputers,''} arXiv:2504.16026v2 (2025). The dataset covers an
   estimated 10--20\% of systems within its definition.}
 
-That extrapolation offers a rough cross-check. It puts the leading
-system at 2 × 10²² FLOP/s in 16-bit precision by mid-2030.\footnote{Konstantin
-  F. Pilz et al., \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
+The algorithmic factor of 3 is itself uncertain. The first study's 95\%
+interval for the halving time is about 5 to 14 months, equivalent to 5.3
+to 1.8 times per year.\footnote{Anson Ho et al.,
+  \href{https://arxiv.org/abs/2403.05812}{``Algorithmic Progress in
+  Language Models,''} arXiv:2403.05812 (2024). The estimates cover
+  pre-training progress measured by perplexity on three text benchmarks.}
+The second reports 3.2 times per year on its GPQA-Diamond benchmark with
+a 90\% interval of 1.5 to 6.8, based on inference prices and not
+training compute. That figure uses only price-leading open-weight
+models; when all open-weight models are included, the estimate falls to
+0.85 with an interval of 0.43 to 1.70, which is consistent with no
+gain.\footnote{Hans Gundlach et al.,
+  \href{https://arxiv.org/abs/2511.23455v2}{``The Price of Progress: Price
+  Performance and the Future of AI,''} arXiv:2511.23455v2 (2025),
+  sec.~2.4 and table 2. Prices cover April 2024 to November 2025.} At a factor of 1.5 or 1.8, the same-task crossing in the 2.5× row moves to 2028, while the 3.3× row stays at 2027. With no algorithmic gain, both rows give 2028. As a stress test, applying 0.85 mechanically gives 2029 at 2.5× hardware growth and 2028 at 3.3×. This is a sensitivity input drawn from inference prices, not evidence of algorithmic regression or an estimate of training efficiency. The dates describe selected assumptions, not a forecast interval.
+
+The supercomputer study's extrapolation offers a rough cross-check. It
+puts the leading system at 2 × 10²² FLOP/s in 16-bit precision by
+mid-2030.\footnote{Konstantin F. Pilz et al.,
+  \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
   Supercomputers,''} arXiv:2504.16026v2 (2025). The dataset covers an
   estimated 10--20\% of systems within its definition.} The nominal FP16
 peak of our 3.12 million B200 fleet is half its FP8 peak, or 7.02 × 10²¹

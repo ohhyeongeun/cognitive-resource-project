@@ -520,11 +520,12 @@ H100 환산 147만 5천 개로 집계한다.\footnote{Epoch AI,
 연구는 일정한 언어모델 성능에 필요한 연산량이 2012--2023년에 약
 8개월마다 절반으로 줄었다고 추정했고(연 약 2.8배),\footnote{Anson Ho et
   al., \href{https://arxiv.org/abs/2403.05812}{``Algorithmic Progress in
-  Language Models,''} arXiv:2403.05812 (2024), 초록.} 다른 연구는 같은
-벤치마크 성능의 가격 하락에서 연 약 3배를 도출했다.\footnote{Hans
-  Gundlach et al., \href{https://arxiv.org/abs/2511.23455}{``The Price
-  of Progress: Price Performance and the Future of AI,''}
-  arXiv:2511.23455v2 (2025), 초록.}
+  Language Models,''} arXiv:2403.05812 (2024). 세 가지 텍스트 벤치마크의
+  퍼플렉서티로 잰 사전학습 단계의 추정치.} 다른 연구는 같은 벤치마크
+성능의 가격 하락에서 연 약 3배를 도출했다.\footnote{Hans Gundlach et
+  al., \href{https://arxiv.org/abs/2511.23455v2}{``The Price of Progress:
+  Price Performance and the Future of AI,''} arXiv:2511.23455v2 (March 23, 2026),
+  2.4절과 표 2. 가격 자료는 2024년 4월--2025년 11월.}
 
 \textbf{표 5. 2026년 말 B200 환산 64만 9천 개에서 출발할 때의 도달
 연도.} 목표는 표 4와 같다. 위 세 행은 표 4의 성장률을 그대로 쓴다. 아래
@@ -557,6 +558,8 @@ H100 환산 147만 5천 개로 집계한다.\footnote{Epoch AI,
 빠름 & 1.60 & 1.35 & 2030 & 2029 \\
 공개 추세 2.5배 & 2.50 & 3.00 & 2028 & 2027 \\
 공개 추세 3.3배 & 3.30 & 3.00 & 2028 & 2027 \\
+스트레스 테스트 2.5배 & 2.50 & 0.85 & 2028 & 2029 \\
+스트레스 테스트 3.3배 & 3.30 & 0.85 & 2028 & 2028 \\
 \end{longtable}
 
 해석에는 세 가지 주의가 필요하다. 첫째, 64만 9천 개는 한 시설의 피크
@@ -575,9 +578,24 @@ H100 환산 147만 5천 개로 집계한다.\footnote{Epoch AI,
   Supercomputers,''} arXiv:2504.16026v2 (2025). 자료는 정의에 드는
   시스템의 약 10--20\%만 포함한 것으로 추정됨.}
 
-그 외삽은 대략적인 교차검증이 된다. 이 연구는 추세가 이어지면 선도
-시스템이 2030년 중반 16비트 정밀도로 2 × 10²² FLOP/s에 이른다고
-본다.\footnote{Konstantin F. Pilz et al.,
+알고리즘 배수 3 자체도 불확실하다. 첫 번째 연구에서 연산량이 절반으로
+줄어드는 기간의 95\% 구간은 약 5--14개월이며, 연 5.3--1.8배에
+해당한다.\footnote{Anson Ho et al.,
+  \href{https://arxiv.org/abs/2403.05812}{``Algorithmic Progress in
+  Language Models,''} arXiv:2403.05812 (2024). 세 가지 텍스트 벤치마크의
+  퍼플렉서티로 잰 사전학습 단계의 추정치.} 두 번째 연구는 GPQA-Diamond
+벤치마크에서 연 3.2배, 90\% 구간 1.5--6.8배를 보고하는데, 학습 연산량이
+아니라 추론 가격으로 잰 값이다. 이 수치는 가격 선도 공개 가중치 모델만
+쓴 결과다. 공개 가중치 모델을 모두 넣으면 추정치는 0.85배(구간
+0.43--1.70배)로 떨어져, 개선이 없다는 해석과도 양립한다.\footnote{Hans
+  Gundlach et al., \href{https://arxiv.org/abs/2511.23455v2}{``The Price
+  of Progress: Price Performance and the Future of AI,''}
+  arXiv:2511.23455v2 (2025), 2.4절과 표 2. 가격 자료는 2024년
+  4월--2025년 11월.} 배수를 1.5나 1.8로 낮추면 동일 과업 도달 연도는 하드웨어 성장 2.5배에서 2028년, 3.3배에서 2027년이다. 개선이 없으면 둘 다 2028년이다. 스트레스 테스트로 0.85를 기계적으로 대입하면 각각 2029년과 2028년이다. 추론 가격에서 가져온 민감도 가정이지, 알고리즘이 퇴보했다는 증거나 학습 효율 추정치가 아니다. 이 연도들은 선택한 가정의 산출값이며 예측 구간이 아니다.
+
+슈퍼컴퓨터 연구의 외삽은 대략적인 교차검증이 된다. 이 연구는 추세가
+이어지면 선도 시스템이 2030년 중반 16비트 정밀도로 2 × 10²² FLOP/s에
+이른다고 본다.\footnote{Konstantin F. Pilz et al.,
   \href{https://arxiv.org/abs/2504.16026}{``Trends in AI
   Supercomputers,''} arXiv:2504.16026v2 (2025). 자료는 정의에 드는
   시스템의 약 10--20\%만 포함한 것으로 추정됨.} 본고의 B200 312만 개가
