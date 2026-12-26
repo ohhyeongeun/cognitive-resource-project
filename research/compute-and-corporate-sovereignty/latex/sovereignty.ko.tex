@@ -19,7 +19,7 @@
 \usepackage{lmodern}
 \ifPDFTeX\else
   % xetex/luatex font selection
-  \setmainfont[]{Noto Serif CJK KR}
+  \IfFontExistsTF{Noto Serif CJK KR}{\setmainfont[]{Noto Serif CJK KR}}{\setmainfont[]{Batang}}
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -51,7 +51,7 @@
 \babelprovide[main,import]{american}
 \ifPDFTeX
 \else
-\babelfont{rm}[]{Noto Serif CJK KR}
+\IfFontExistsTF{Noto Serif CJK KR}{\babelfont{rm}[]{Noto Serif CJK KR}}{\babelfont{rm}[]{Batang}}
 \fi
 % get rid of language-specific shorthands (see #6817):
 \let\LanguageShortHands\languageshorthands

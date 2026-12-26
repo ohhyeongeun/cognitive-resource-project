@@ -6,8 +6,8 @@ Two independent working papers, not peer reviewed. The compute paper audits equi
 
 | 원고 / Paper | 국문 / Korean | 영문 / English |
 |---|---|---|
-| 초지능의 연산 요구량은 추정 가능한가 / Can We Estimate the Compute Requirements of Superintelligence? | [Markdown](compute.ko.md) · [LaTeX](latex/compute.ko.tex) | [Markdown](compute.en.md) · [LaTeX](latex/compute.en.tex) |
-| 기업의 기술력이 왜 곧 주권이 되지 않는가 / Why Corporate Technological Power Does Not Confer Sovereignty | [Markdown](sovereignty.ko.md) · [LaTeX](latex/sovereignty.ko.tex) | [Markdown](sovereignty.en.md) · [LaTeX](latex/sovereignty.en.tex) |
+| 초지능의 연산 요구량은 추정 가능한가 / Can We Estimate the Compute Requirements of Superintelligence? | [Markdown](compute.ko.md) · [LaTeX](latex/compute.ko.tex) · [PDF](latex/compute.ko.pdf) | [Markdown](compute.en.md) · [LaTeX](latex/compute.en.tex) · [PDF](latex/compute.en.pdf) |
+| 기업의 기술력이 왜 곧 주권이 되지 않는가 / Why Corporate Technological Power Does Not Confer Sovereignty | [Markdown](sovereignty.ko.md) · [LaTeX](latex/sovereignty.ko.tex) · [PDF](latex/sovereignty.ko.pdf) | [Markdown](sovereignty.en.md) · [LaTeX](latex/sovereignty.en.tex) · [PDF](latex/sovereignty.en.pdf) |
 
 ## 재현 / Reproduce
 
