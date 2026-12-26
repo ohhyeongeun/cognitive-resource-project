@@ -115,6 +115,10 @@ def main():
     bounds = {h: [2026 + crossing(start, GPU, D(h)*a) for a in factors] for h in ("2.50","3.30")}
     print("Table 5 algorithmic bounds:", bounds)
     assert bounds == {"2.50": [2028,2028,2028,2027,2027], "3.30": [2028,2027,2027,2027,2027]}
+    # Stress input: all open-weight models, based on inference price, not training efficiency.
+    stress = {h: 2026 + crossing(start, GPU, D(h)*D("0.850")) for h in ("2.50", "3.30")}
+    print("Table 5 all-open-weight price sensitivity:", stress)
+    assert stress == {"2.50": 2029, "3.30": 2028}
     # Cross-check: 2e22 FP16 FLOP/s in mid-2030 at 2.5x per year (Pilz et al.).
     fp16_peak = SERVERS * FP8_DENSE / 2
     assert fp16_peak == D("7.02e21")
