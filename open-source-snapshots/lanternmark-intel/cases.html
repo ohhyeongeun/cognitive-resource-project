@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>가상 사례 · 등표 분석소 LANTERNMARK (가상 회사)</title>
+  <meta name="description" content="지어낸 분석 사례 모음. 이 사이트는 포트폴리오용 가상 회사 사이트입니다.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div class="fiction-banner" role="note" data-fiction-notice>
+    <strong>가상 회사 사이트</strong> · 포트폴리오용으로 지어낸 회사이며, 등장하는 이름·인물·사례는 모두 허구입니다. 실제 기관·기업과 관계없고, 어떤 입력도 전송하지 않습니다.
+  </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.svg" alt="" width="36" height="36">
+        <span class="brand-name">등표 분석소<small>LANTERNMARK</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
+      <nav class="nav" id="site-nav" aria-label="주 메뉴">
+        <ul>
+        <li><a href="index.html">소개</a></li>
+        <li><a href="services.html">분석 서비스</a></li>
+        <li><a href="cases.html" aria-current="page">가상 사례</a></li>
+        <li><a href="training.html">분석 연습</a></li>
+        <li><a href="about.html">팀과 원칙</a></li>
+        <li><a href="careers.html">채용(데모)</a></li>
+        <li><a href="contact.html">문의(데모)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <p class="eyebrow">Case library · fictional</p>
+        <h1>가상 사례</h1>
+        <p class="lead">분석이 어떻게 흘러가는지 보여 주려고 지어낸 사례입니다. 지명·기업·사건은 모두 허구입니다.</p>
+        <div class="filters" data-filters role="group" aria-label="사례 분류">
+          <button type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" data-filter="geo" aria-pressed="false">지도·위성</button>
+          <button type="button" data-filter="supply" aria-pressed="false">공급망</button>
+          <button type="button" data-filter="verify" aria-pressed="false">허위정보·사칭</button>
+          <button type="button" data-filter="exposure" aria-pressed="false">노출면 진단</button>
+        </div>
+        <p class="muted" data-case-count aria-live="polite">6건의 가상 사례를 보고 있어요.</p>
+      </div>
+    </section>
+    <section style="padding-top:0">
+      <div class="wrap grid grid-2">
+        <article class="card case" data-case="geo">
+          <span class="tag amber">GEO</span>
+          <h3>가상 해안시 매립지 경계 어긋남</h3>
+          <p class="muted">공개 지적도와 최근 위성 사진을 겹쳐 보니 매립지 동쪽 경계가 약 30m 바다 쪽으로 나가 있었다. 측량 시점 차이인지, 실제 추가 매립인지 가려내기 위해 시기별 사진 5장을 비교했다.</p>
+          <div class="case-meta"><span>LM-0311</span><span>판단 · 추가 매립 가능성 높음 · B2</span><span>2026 · 가상</span></div>
+        </article>
+        <article class="card case" data-case="supply">
+          <span class="tag teal">SUPPLY</span>
+          <h3>가상 항만 하역 지연 원인</h3>
+          <p class="muted">선박 대기 시간이 2주 사이 세 배로 늘었다. 기상 자료는 평소와 같았고, 항만 공고에 크레인 정비 일정이 올라와 있었다. 위성 사진에서도 크레인 한 대가 같은 자리에 멈춰 있었다.</p>
+          <div class="case-meta"><span>LM-0417</span><span>판단 · 장비 고장 가능성 높음 · B2</span><span>2026 · 가상</span></div>
+        </article>
+        <article class="card case" data-case="verify">
+          <span class="tag red">VERIFY</span>
+          <h3>가상 '도시 전역 정전' 사진 검증</h3>
+          <p class="muted">널리 퍼진 야경 사진의 그림자 방향과 건물 배치를 지도와 맞춰 보니 3년 전 다른 도시에서 찍힌 사진이었다. 최초 게시 시점도 사건보다 앞섰다.</p>
+          <div class="case-meta"><span>LM-0502</span><span>판단 · 허위 · E5</span><span>2026 · 가상</span></div>
+        </article>
+        <article class="card case" data-case="verify">
+          <span class="tag red">VERIFY</span>
+          <h3>가상 기업 사칭 채용 공고</h3>
+          <p class="muted">가상 기업 '은빛제지' 이름으로 개인정보를 요구하는 채용 공고 3건을 발견했다. 공식 채용 페이지와 도메인, 연락처가 모두 달랐고 의뢰 기관에 신고 문안을 전달했다.</p>
+          <div class="case-meta"><span>LM-0519</span><span>판단 · 사칭 확인 · A1</span><span>2026 · 가상</span></div>
+        </article>
+        <article class="card case" data-case="geo supply">
+          <span class="tag amber">GEO · SUPPLY</span>
+          <h3>가상 하천 범람과 물류 우회</h3>
+          <p class="muted">장마철 하천 수위 공개 자료와 도로 통제 공지를 엮어, 가상 물류 거점으로 가는 우회로 두 곳의 혼잡을 미리 예측했다.</p>
+          <div class="case-meta"><span>LM-0603</span><span>판단 · 우회 계획 반영 · B2</span><span>2026 · 가상</span></div>
+        </article>
+        <article class="card case" data-case="exposure">
+          <span class="tag ">EXPOSURE</span>
+          <h3>가상 연구소 공개 노출면 점검</h3>
+          <p class="muted">의뢰 기관 자신의 홈페이지, 오래된 발표 자료, 지도 리뷰에 시설 내부 사진과 직원 실명이 필요 이상으로 드러나 있었다. 지울 것과 남길 것을 우선순위로 정리했다.</p>
+          <div class="case-meta"><span>LM-0708</span><span>판단 · 정리 권고 12건</span><span>2026 · 가상</span></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <p><strong>등표 분석소 LANTERNMARK</strong>는 실재하지 않는 가상의 민간 공개정보 분석 회사입니다.</p>
+        <p>이 사이트는 웹 포트폴리오 데모이며, 상담·채용·의뢰를 받지 않습니다. 공개정보 분석은 법과 개인정보 보호 원칙 안에서만 해야 합니다.</p>
+      </div>
+      <p class="mono">© <span data-year>2026</span> 포트폴리오 데모 · MIT License</p>
+    </div>
+  </footer>
+  <script src="assets/main.js" defer></script>
+</body>
+</html>

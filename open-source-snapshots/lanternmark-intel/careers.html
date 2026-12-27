@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>채용(데모) · 등표 분석소 LANTERNMARK (가상 회사)</title>
+  <meta name="description" content="가상 회사의 채용 안내 데모. 이 사이트는 포트폴리오용 가상 회사 사이트입니다.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div class="fiction-banner" role="note" data-fiction-notice>
+    <strong>가상 회사 사이트</strong> · 포트폴리오용으로 지어낸 회사이며, 등장하는 이름·인물·사례는 모두 허구입니다. 실제 기관·기업과 관계없고, 어떤 입력도 전송하지 않습니다.
+  </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.svg" alt="" width="36" height="36">
+        <span class="brand-name">등표 분석소<small>LANTERNMARK</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
+      <nav class="nav" id="site-nav" aria-label="주 메뉴">
+        <ul>
+        <li><a href="index.html">소개</a></li>
+        <li><a href="services.html">분석 서비스</a></li>
+        <li><a href="cases.html">가상 사례</a></li>
+        <li><a href="training.html">분석 연습</a></li>
+        <li><a href="about.html">팀과 원칙</a></li>
+        <li><a href="careers.html" aria-current="page">채용(데모)</a></li>
+        <li><a href="contact.html">문의(데모)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <p class="eyebrow">Careers · demo</p>
+        <h1>채용 안내 (데모)</h1>
+        <p class="lead">가상 회사의 채용 페이지 예시입니다. 실제 채용은 없으며, 아래 폼은 아무것도 보내지 않습니다.</p>
+      </div>
+    </section>
+    <section style="padding-top:1rem">
+      <div class="wrap grid grid-3">
+        <article class="card"><span class="tag amber">GEO</span><h3>지리공간 분석가</h3><p class="muted">지도·위성·지적 자료를 다루고 변화를 찾아내는 역할 (가상 직무)</p></article>
+        <article class="card"><span class="tag red">VERIFY</span><h3>검증 분석가</h3><p class="muted">사진과 글의 출처를 확인하는 역할 (가상 직무)</p></article>
+        <article class="card"><span class="tag teal">SUPPLY</span><h3>공급망 분석가</h3><p class="muted">물류·항만 공개 기록으로 위험 신호를 찾는 역할 (가상 직무)</p></article>
+      </div>
+    </section>
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="card">
+          <h2>지원서 (데모)</h2>
+          <p class="notice">이 폼은 화면 데모입니다. 실제 이름이나 연락처를 넣지 마세요. 제출해도 어디에도 전송·저장되지 않습니다.</p>
+          <form class="form" data-demo novalidate style="margin-top:1rem">
+            <label>코드네임 <span class="hint">실명 대신 지어낸 이름</span><input name="codename" autocomplete="off" placeholder="예: 북극성"></label>
+            <label>관심 직무
+              <select name="role"><option>지리공간 분석가</option><option>검증 분석가</option><option>공급망 분석가</option></select>
+            </label>
+            <label>가장 재미있게 본 지도 한 장 <span class="hint">짧게</span><textarea name="note" autocomplete="off"></textarea></label>
+            <button class="btn btn-primary" type="submit">데모 제출</button>
+            <p class="notice" data-demo-output role="status" tabindex="-1" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <p><strong>등표 분석소 LANTERNMARK</strong>는 실재하지 않는 가상의 민간 공개정보 분석 회사입니다.</p>
+        <p>이 사이트는 웹 포트폴리오 데모이며, 상담·채용·의뢰를 받지 않습니다. 공개정보 분석은 법과 개인정보 보호 원칙 안에서만 해야 합니다.</p>
+      </div>
+      <p class="mono">© <span data-year>2026</span> 포트폴리오 데모 · MIT License</p>
+    </div>
+  </footer>
+  <script src="assets/main.js" defer></script>
+</body>
+</html>

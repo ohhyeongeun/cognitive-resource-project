@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f3e6cf">
+<title>포켓 정원 우체국: 틈새의 계절</title>
+<meta name="claude:search" content="세로형 모바일 퍼즐 게임 체험판. 컨베이어 레인 세 줄에서 오는 소포를 작업대 다섯 칸에 올리고, 같은 아이템 두 개를 합쳐 주문을 채운 뒤 흙을 모아 낡은 우체국 정원을 복원합니다. 따뜻한 베이지·초록 색감의 그림으로 된 분류 퍼즐과 병합(머지) 게임, 정원 꾸미기 게임입니다. 광고와 결제는 시뮬레이션입니다.">
+<style>
+:root{--bg:#f6ecd9;--paper:#fffaf0;--ink:#3f3328;--sub:#7a6a58;--line:#e3d3b8;--moss:#6f8f5a;--moss2:#88a970;--rose:#c86b6b;--sky:#cfe3e8;--gold:#d9a441;--belt:#8a7a68;--shadow:0 2px 0 rgba(63,51,40,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#e9dcc3;color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px}
+html.big{font-size:18px}
+#app{max-width:480px;margin:0 auto;height:100dvh;min-height:560px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.btn{background:var(--moss);color:#fff;border-radius:14px;padding:.75em 1.1em;font-weight:700;box-shadow:var(--shadow);min-height:44px}
+.btn.sub{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+.btn.warm{background:var(--gold);color:#3b2a10}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:8px;align-items:center}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;padding-top:max(10px,env(safe-area-inset-top))}
+.pill{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700;font-size:.9em;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.scroll{flex:1;overflow-y:auto;padding:8px 14px 16px;-webkit-overflow-scrolling:touch}
+h1,h2,h3{margin:.2em 0}
+h2{font-size:1.15em}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;box-shadow:var(--shadow)}
+.muted{color:var(--sub);font-size:.88em}
+.note{background:#fff4d6;border:1.5px dashed var(--gold);border-radius:12px;padding:8px 10px;font-size:.85em;color:#6b5320}
+nav.tabs{display:flex;border-top:1.5px solid var(--line);background:var(--paper);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;padding:8px 0 10px;font-size:.82em;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+nav.tabs button.on{color:var(--moss);font-weight:800}
+nav.tabs svg{width:24px;height:24px}
+/* 지도 */
+.path{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 20px}
+.chap{width:100%;text-align:center;font-weight:800;color:var(--moss);margin:14px 0 4px;font-size:.95em}
+.node{width:58px;height:58px;border-radius:50%;background:var(--paper);border:2.5px solid var(--line);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:var(--shadow);font-size:.95em}
+.node.done{background:#eaf2e1;border-color:var(--moss2)}
+.node.cur{background:var(--gold);border-color:#b9862a;width:70px;height:70px;animation:bob 1.6s ease-in-out infinite}
+.node.lock{opacity:.45}
+.node .st{font-size:.62em;letter-spacing:-1px;color:#b9862a}
+.node.chal::after{content:"도전";position:absolute;top:-8px;right:-14px;background:var(--rose);color:#fff;font-size:.6em;border-radius:8px;padding:1px 5px}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.n0{margin-left:-90px}.n1{margin-left:-30px}.n2{margin-left:30px}.n3{margin-left:90px}
+/* 플레이 */
+#play .top{padding-bottom:2px}
+.lvtitle{flex:1;min-width:0}
+.lvtitle b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.movesbox{text-align:center;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:2px 10px;min-width:64px}
+.movesbox b{font-size:1.6em;display:block;line-height:1.1}
+.movesbox.low{border-color:var(--rose);color:var(--rose)}
+.orders{display:flex;gap:8px;padding:4px 12px;flex-wrap:wrap}
+.order{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:4px 8px 4px 4px;display:flex;align-items:center;gap:6px;font-weight:700}
+.order .ic{width:38px;height:38px}
+.order.done{border-color:var(--moss2);background:#eef5e6;opacity:.75}
+.order.flash{animation:flash .5s}
+@keyframes flash{50%{transform:scale(1.12);background:#fff1c4}}
+.order small{display:block;font-weight:500;color:var(--sub);font-size:.72em}
+.who{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:.85em;color:var(--sub)}
+.belt{flex:1;display:flex;gap:8px;padding:6px 12px;min-height:0}
+.lane{flex:1;border-radius:16px;background:repeating-linear-gradient(0deg,#9b8b78 0 14px,#8f7f6c 14px 28px);border:3px solid #6f604f;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:8px 4px;position:relative;overflow:hidden;min-height:150px}
+.lane.sel{outline:4px solid var(--gold);outline-offset:1px}
+.lane.empty{background:#b9ad9c;opacity:.7}
+.lane .it{width:64px;height:64px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.lane .it.back{width:44px;height:44px;opacity:.85}
+.lane .more{color:#fff;font-weight:800;font-size:.85em;background:rgba(0,0,0,.25);border-radius:8px;padding:1px 6px}
+.lane .tag{position:absolute;top:4px;left:6px;color:#fff;font-size:.7em;font-weight:800;opacity:.85}
+.lane .nm{color:#fff;font-size:.72em;font-weight:700;text-shadow:0 1px 0 #0006;margin-top:-2px}
+.benchwrap{padding:6px 12px 4px}
+.bench{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#c9a77a;border:3px solid #8f6b42;border-radius:16px;padding:8px}
+.cell{aspect-ratio:1;border-radius:12px;background:#e8d3b1;border:2px dashed #b08a5c;display:flex;align-items:center;justify-content:center;position:relative}
+.cell .it{width:88%;height:88%}
+.cell.target{border:3px solid var(--gold);background:#fff1c4;animation:pulse 1s infinite}
+.cell.pop .it{animation:pop .35s}
+.cell.item{border-style:solid;background:#f3e4c9}
+.cell .nm{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:.6em;font-weight:700;color:#5b4630}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.tools{display:flex;gap:8px;padding:6px 12px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.tool{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px 4px;font-size:.8em;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+.tool.on{border-color:var(--gold);background:#fff1c4}
+.tool svg{width:22px;height:22px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* 시트·토스트 */
+#veil{position:absolute;inset:0;background:rgba(40,30,20,.45);display:none;z-index:20;align-items:flex-end}
+#veil.on{display:flex}
+#sheet{background:var(--paper);width:100%;border-radius:22px 22px 0 0;padding:18px 16px;padding-bottom:max(18px,env(safe-area-inset-bottom));max-height:88%;overflow-y:auto}
+#sheet .acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#3f3328;color:#fff;padding:8px 14px;border-radius:12px;font-size:.9em;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:.95}
+.bigstars{font-size:2.2em;text-align:center;color:var(--gold);letter-spacing:4px}
+.bigstars .off{color:#d9ccb5}
+.rew{display:flex;gap:10px;justify-content:center;margin:8px 0}
+/* 튜토리얼 손가락 */
+#coach{position:absolute;z-index:15;pointer-events:none;display:none}
+#coach.on{display:block}
+#coach .bub{position:absolute;background:#3f3328;color:#fff;border-radius:12px;padding:7px 10px;font-size:.88em;width:max-content;max-width:230px;font-weight:700}
+#coach .hand{position:absolute;width:40px;height:40px;animation:tap 1s infinite}
+@keyframes tap{50%{transform:translate(4px,6px) scale(.92)}}
+/* 정원 */
+.areas{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.areas button{white-space:nowrap}
+.scene{width:100%;border-radius:18px;border:2px solid var(--line);background:var(--sky);display:block}
+.scene [data-a]{cursor:pointer}
+.spot{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.spot:first-child{border-top:0}
+.spot .info{flex:1}
+.vars{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vars button{border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-size:.82em;background:#fff}
+.vars button.on{border-color:var(--moss);background:#eef5e6;font-weight:800}
+.prog{height:10px;background:#eadbc0;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--moss)}
+.shopitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.shopitem:first-of-type{border-top:0}
+.shopitem .info{flex:1}
+.price{font-weight:800}
+.sw{width:52px;height:30px;border-radius:15px;background:#d9ccb5;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--moss)}
+.sw.on::after{left:25px}
+.set{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.set:first-child{border-top:0}
+.set span{flex:1}
+.mission{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.mission:first-child{border-top:0}
+.mission .info{flex:1}
+#intro{background:linear-gradient(#f3dfbf,#e9d0a8);align-items:center;justify-content:center;text-align:center;padding:24px}
+#intro p{line-height:1.6;max-width:320px}
+.adfake{position:absolute;inset:0;background:#222;color:#fff;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.adfake.on{display:flex}
+.evlog{font-family:ui-monospace,monospace;font-size:.75em;white-space:pre-wrap;background:#f2ead9;border-radius:10px;padding:8px;max-height:220px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 첫 화면 -->
+  <section class="screen" id="intro">
+    <svg viewBox="0 0 200 140" width="220" aria-hidden="true">
+      <rect x="40" y="50" width="120" height="70" rx="6" fill="#c9b49a"/><path d="M30 55 L100 15 L170 55Z" fill="#8a6f55"/>
+      <rect x="88" y="80" width="24" height="40" rx="3" fill="#6b5442"/><rect x="55" y="70" width="22" height="18" rx="3" fill="#e9dcc3"/><rect x="123" y="70" width="22" height="18" rx="3" fill="#e9dcc3"/>
+      <path d="M45 120 q5-12 10 0 M150 120 q5-10 10 0" stroke="#8b8b7a" stroke-width="3" fill="none"/>
+      <circle cx="100" cy="42" r="9" fill="#e9dcc3"/><path d="M95 42 h10 M100 37 v10" stroke="#8a6f55" stroke-width="2"/>
+    </svg>
+    <h1 style="font-size:1.5em">포켓 정원 우체국</h1>
+    <div class="muted">틈새의 계절</div>
+    <p>계절을 잃어버린 작은 마을, 낡은 정원 우체국.<br>오늘부터 당신이 우체국장이에요.<br>떠돌아온 씨앗 소포를 정리해 봐요.</p>
+    <button class="btn" data-a="introStart" id="bIntro" style="min-width:200px">소포 받으러 가기</button>
+  </section>
+
+  <!-- 지도 -->
+  <section class="screen" id="map">
+    <div class="top">
+      <span class="pill" title="흙 주머니: 정원 복원 재료" id="pSoil"></span>
+      <span class="pill" title="우표: 도구와 꾸미기에 쓰는 게임 재화" id="pStamp"></span>
+      <span class="pill" title="모은 별" id="pStar"></span>
+      <span style="flex:1"></span>
+      <button class="pill" data-a="daily" id="bDaily">오늘의 미션</button>
+    </div>
+    <div class="scroll" id="mapScroll">
+      <div class="card" style="text-align:center">
+        <div class="muted" id="mapArea"></div>
+        <h2 id="mapNext"></h2>
+        <button class="btn" data-a="playNext" id="bPlay" style="width:100%;margin-top:6px">의뢰 시작</button>
+        <div class="row" style="margin-top:8px;gap:6px">
+          <button class="btn sub" style="flex:1;padding:.5em" data-a="event" id="bEvent">기간 이벤트</button>
+          <button class="btn sub" style="flex:1;padding:.5em" data-a="pass" id="bPass">시즌 패스</button>
+        </div>
+      </div>
+      <div class="path" id="path"></div>
+    </div>
+  </section>
+
+  <!-- 퍼즐 -->
+  <section class="screen" id="play">
+    <div class="top">
+      <button class="pill" data-a="quit" aria-label="지도로">지도</button>
+      <div class="lvtitle"><span class="muted" id="lvNo"></span><b id="lvName"></b></div>
+      <div class="movesbox" id="movesBox"><span class="muted">이동</span><b id="movesLeft"></b></div>
+    </div>
+    <div class="who" id="who"></div>
+    <div class="orders" id="orders"></div>
+    <div class="belt" id="belt"></div>
+    <div class="benchwrap"><div class="bench" id="bench"></div></div>
+    <div class="tools">
+      <button class="tool" data-a="undo" id="tUndo"></button>
+      <button class="tool" data-a="shovel" id="tShovel"></button>
+      <button class="tool" data-a="clock" id="tClock"></button>
+      <button class="tool" data-a="help" id="tHelp"></button>
+    </div>
+  </section>
+
+  <!-- 정원 -->
+  <section class="screen" id="garden">
+    <div class="top"><h2 style="flex:1">정원 복원</h2><span class="pill" id="gSoil"></span></div>
+    <div class="scroll">
+      <div class="areas" id="areaTabs"></div>
+      <div id="sceneWrap"></div>
+      <div class="card" id="spots"></div>
+      <div class="card" id="decos"></div>
+    </div>
+  </section>
+
+  <!-- 상점 -->
+  <section class="screen" id="shop">
+    <div class="top"><h2 style="flex:1">상점</h2><span class="pill" id="sStamp"></span></div>
+    <div class="scroll" id="shopBody"></div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="screen" id="settings">
+    <div class="top"><h2 style="flex:1">설정</h2></div>
+    <div class="scroll" id="setBody"></div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button data-a="tab" data-t="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>지도</button>
+    <button data-a="tab" data-t="garden"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c-4 0-6-3-6-6 4 0 6 2 6 6zm0 0c4 0 6-3 6-6-4 0-6 2-6 6z" fill="none" stroke="currentColor" stroke-width="2"/></svg>정원</button>
+    <button data-a="tab" data-t="shop"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1 11H5zM8 9a4 4 0 018 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>상점</button>
+    <button data-a="tab" data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="2"/></svg>설정</button>
+  </nav>
+
+  <div id="veil"><div id="sheet"></div></div>
+  <div id="toast"></div>
+  <div id="coach"><div class="bub" id="coachBub"></div><svg class="hand" id="coachHand" viewBox="0 0 40 40"><path d="M14 38c-3-4-8-9-7-12 1-2 4-1 6 1V8a3 3 0 016 0v11l9 2c3 1 4 3 3 6l-2 11z" fill="#fff" stroke="#3f3328" stroke-width="2"/></svg></div>
+  <div class="adfake" id="adfake"><div style="font-size:.85em;opacity:.7">광고 시뮬레이션 · 실제 광고가 아니에요</div><h2 id="adCount">3</h2><div>보상: <b id="adReward"></b></div><button class="btn sub" data-a="adClose" id="bAdClose" style="color:#222" disabled>보상 받기</button></div>
+</div>
+<script>
+/*CORE*/
+</script>
+<script>
+const LEVELS = /*LEVELS*/;
+const BUILD = /*BUILD*/;
+(function () {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KEY = 'garden-post.v1';
+const SIM = BUILD.monetization === 'sim';
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const dayNo = s => { const [y, m, d] = s.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
+
+// ───── 그림: 아이템 아이콘 (사슬마다 다른 바탕 모양 + 단계 점) ─────
+const COL = { F: ['#f6d6d6', '#c86b6b'], T: ['#dcebc9', '#5e8a48'], K: ['#d7e1ea', '#5b7488'], L: ['#f5e3bf', '#b4822f'] };
+function base(c) {
+  const [f, s] = COL[c];
+  if (c === 'F') return `<circle cx="24" cy="22" r="19" fill="${f}" stroke="${s}" stroke-width="2.5"/>`;
+  if (c === 'T') return `<path d="M24 3 C38 10 43 22 40 34 L8 34 C5 22 10 10 24 3Z" fill="${f}" stroke="${s}" stroke-width="2.5"/>`;
+  if (c === 'K') return `<rect x="5" y="4" width="38" height="34" rx="7" fill="${f}" stroke="${s}" stroke-width="2.5"/>`;
+  return `<path d="M24 2 L44 21 L24 40 L4 21Z" fill="${f}" stroke="${s}" stroke-width="2.5"/>`;
+}
+const GLYPH = {
+  F1: '<ellipse cx="24" cy="23" rx="5" ry="7" fill="#8a5a3b"/><path d="M24 17v-3" stroke="#5e8a48" stroke-width="2"/>',
+  F2: '<path d="M24 32V18" stroke="#5e8a48" stroke-width="3"/><path d="M24 22c-6 0-9-4-9-8 6 0 9 3 9 8zm0-2c5 0 8-4 8-7-5 0-8 3-8 7z" fill="#7fae5c"/>',
+  F3: '<path d="M24 33V20" stroke="#5e8a48" stroke-width="3"/><path d="M24 10c5 3 6 9 0 13-6-4-5-10 0-13z" fill="#d97a8a"/><path d="M24 27c-4 0-6-2-7-5 4 0 6 2 7 5z" fill="#7fae5c"/>',
+  F4: '<path d="M24 34V24" stroke="#5e8a48" stroke-width="3"/><g fill="#e88a9a"><circle cx="24" cy="12" r="5"/><circle cx="31" cy="17" r="5"/><circle cx="28" cy="25" r="5"/><circle cx="20" cy="25" r="5"/><circle cx="17" cy="17" r="5"/></g><circle cx="24" cy="19" r="4" fill="#f2c94c"/>',
+  F5: '<path d="M14 22 L34 22 L26 38 L22 38Z" fill="#c9a77a" stroke="#8f6b42" stroke-width="1.5"/><g><circle cx="17" cy="15" r="5" fill="#e88a9a"/><circle cx="24" cy="11" r="5" fill="#f2c94c"/><circle cx="31" cy="15" r="5" fill="#b08ad9"/></g><path d="M21 27h6" stroke="#c86b6b" stroke-width="3"/>',
+  T1: '<path d="M16 17h16c0-5-4-7-8-7s-8 2-8 7z" fill="#8a5a3b"/><path d="M17 17c0 9 4 13 7 13s7-4 7-13z" fill="#c9924f"/>',
+  T2: '<path d="M24 31V16" stroke="#7a5a3a" stroke-width="3"/><path d="M24 19c0-5 4-8 9-8 0 5-4 8-9 8z" fill="#6e9e4c"/>',
+  T3: '<rect x="21" y="20" width="6" height="12" fill="#7a5a3a"/><circle cx="24" cy="16" r="9" fill="#6e9e4c"/>',
+  T4: '<rect x="21" y="21" width="6" height="11" fill="#7a5a3a"/><circle cx="24" cy="15" r="10" fill="#5e8a48"/><g fill="#d9534f"><circle cx="19" cy="13" r="2.5"/><circle cx="28" cy="11" r="2.5"/><circle cx="27" cy="19" r="2.5"/><circle cx="20" cy="20" r="2.5"/></g>',
+  K1: '<rect x="18" y="10" width="12" height="5" rx="2" fill="#7b8794"/><path d="M24 15v16" stroke="#7b8794" stroke-width="4"/><path d="M21 19l6 3M21 24l6 3" stroke="#5b6670" stroke-width="1.5"/>',
+  K2: '<rect x="22" y="22" width="4" height="11" rx="2" fill="#9a6b3f"/><path d="M24 8c6 3 6 11 0 15-6-4-6-12 0-15z" fill="#8a9aa8" stroke="#5b6670" stroke-width="1.5"/>',
+  K3: '<rect x="13" y="16" width="17" height="15" rx="3" fill="#6f95b0"/><path d="M30 20l9-6" stroke="#6f95b0" stroke-width="4"/><path d="M16 16c0-6 11-6 11 0" stroke="#4d6b80" stroke-width="2.5" fill="none"/>',
+  K4: '<path d="M10 15h22l-3 12H13z" fill="#b07a46"/><circle cx="17" cy="30" r="3.5" fill="#4d4d4d"/><circle cx="27" cy="30" r="3.5" fill="#4d4d4d"/><path d="M32 15l6-4" stroke="#7a5a3a" stroke-width="3"/>',
+  L1: '<rect x="12" y="13" width="24" height="16" rx="2" fill="#fff" stroke="#b4822f" stroke-width="1.5"/><rect x="28" y="15" width="6" height="6" fill="#d97a8a"/><path d="M15 21h10M15 25h8" stroke="#b4822f" stroke-width="1.5"/>',
+  L2: '<rect x="11" y="13" width="26" height="17" rx="2" fill="#fff" stroke="#b4822f" stroke-width="1.5"/><path d="M11 14l13 9 13-9" stroke="#b4822f" stroke-width="1.5" fill="none"/>',
+  L3: '<rect x="12" y="12" width="24" height="19" rx="2" fill="#d4a66a" stroke="#8f6b42" stroke-width="1.5"/><path d="M24 12v19M12 21h24" stroke="#f6ecd9" stroke-width="2.5"/>',
+  L4: '<rect x="12" y="17" width="24" height="15" rx="2" fill="#c86b6b"/><rect x="10" y="13" width="28" height="6" rx="2" fill="#d97a7a"/><path d="M24 13v19" stroke="#f2c94c" stroke-width="3"/><path d="M24 13c-5-6-9-2-5 0zm0 0c5-6 9-2 5 0z" fill="#f2c94c"/>',
+};
+function pips(it) { const t = GP.tier(it), s = COL[it[0]][1]; let o = ''; for (let i = 0; i < t; i++) o += `<circle cx="${24 - (t - 1) * 4 + i * 8}" cy="44" r="2.8" fill="${s}"/>`; return o; }
+function icon(it, cls = 'it') {
+  return `<svg class="${cls}" viewBox="0 0 48 48" role="img" aria-label="${GP.CHAINS[it[0]].name} ${GP.tier(it)}단계 ${GP.nameOf(it)}">${base(it[0])}${GLYPH[it] || ''}${pips(it)}</svg>`;
+}
+const WEED = '<svg class="it" viewBox="0 0 48 48" role="img" aria-label="잡초"><rect x="4" y="4" width="40" height="40" rx="8" fill="#a3b18a"/><path d="M10 40c2-10 4-16 8-20M18 40c0-8 2-14 6-22M26 40c1-9 4-14 9-18M34 40c1-6 3-10 6-12" stroke="#4f6b3a" stroke-width="3" fill="none"/></svg>';
+const LOCK = n => `<svg class="it" viewBox="0 0 48 48" role="img" aria-label="잠금, 배달 ${n}번 뒤 열림"><rect x="4" y="4" width="40" height="40" rx="8" fill="#b9a68b"/><rect x="14" y="22" width="20" height="16" rx="3" fill="#6b5442"/><path d="M18 22v-5a6 6 0 0112 0v5" stroke="#6b5442" stroke-width="3.5" fill="none"/><text x="24" y="35" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${n}</text></svg>`;
+const STAR = '★';
+const SVG = {
+  undo: '<svg viewBox="0 0 24 24"><path d="M9 7H4V2M4 7c3-4 8-5 12-2 4 3 4 10 0 13-3 2-7 2-10 0" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+  shovel: '<svg viewBox="0 0 24 24"><path d="M14 10l6-6M16 2l6 6M5 13c-3 3-3 6-2 8 2 1 5 1 8-2l4-4-6-6z" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+  help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 2-2.5 2-2.5 4M12 17v.5" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+};
+
+// ───── 정원 데이터 ─────
+const AREAS = [
+  { id: 'yard', name: '우체국 앞마당', open: 1, spots: [
+    { id: 'pot', name: '첫 화분', cost: 1, at: 1, vars: [['토분', '#c97b4a'], ['하늘 화분', '#7fa6c2'], ['버들 바구니', '#b89a64']], story: '모과 할머니: 어머, 화분에 싹이 났네! 이 마을에 봄이 돌아오려나 봐요.' },
+    { id: 'mailbox', name: '우체통', cost: 4, at: 3, vars: [['빨간 우체통', '#c0504d'], ['초록 우체통', '#5e8a48'], ['노란 우체통', '#d9a441']], story: '토리: 우체통이 반짝여요! 이제 편지를 넣어도 비가 안 새겠죠?' },
+    { id: 'gate', name: '나무 대문', cost: 8, at: 6, vars: [['참나무 대문', '#8a6f55'], ['하얀 대문', '#efe8dc'], ['하늘 대문', '#9cc0d0']], story: '연지: 대문이 고쳐지니 지나가던 사람들도 들러 보네요.' },
+    { id: 'bench', name: '쉼터 벤치', cost: 12, at: 10, vars: [['나무 벤치', '#a8794d'], ['쇠 벤치', '#6b7480'], ['꽃 벤치', '#d98c9a']], story: '모과 할머니: 다리 아플 때 앉을 데가 생겼구먼. 고마워요, 우체국장.' },
+    { id: 'sign', name: '우체국 간판', cost: 16, at: 15, vars: [['나무 간판', '#8a6f55'], ['초록 간판', '#5e8a48'], ['남색 간판', '#3d5a80']], story: '토리: "정원 우체국" 글씨가 다시 보여요! 멀리서도 알아보겠어요.' },
+    { id: 'path', name: '꽃길', cost: 20, at: 22, vars: [['분홍 꽃길', '#e88a9a'], ['노랑 꽃길', '#f2c94c'], ['보라 꽃길', '#b08ad9']], story: '연지: 우체국 앞마당이 완전히 살아났어요. 뒤뜰 정원 문도 열어 볼까요?' },
+  ], done: '앞마당 복원 완료! 뒤뜰의 첫 정원으로 가는 길이 열렸어요.' },
+  { id: 'garden', name: '첫 정원', open: 30, spots: [
+    { id: 'pond', name: '작은 연못', cost: 18, at: 30, vars: [['맑은 연못', '#7fb7c9'], ['연꽃 연못', '#9cc7a4']], story: '토리: 연못에 하늘이 비쳐요. 개구리도 돌아올까요?' },
+    { id: 'arch', name: '장미 아치', cost: 22, at: 36, vars: [['분홍 장미', '#e88a9a'], ['하얀 장미', '#f4efe6'], ['덩굴만', '#6e9e4c']], story: '연지: 아치 아래로 지나가면 꼭 좋은 소식이 올 것 같아요.' },
+    { id: 'tree', name: '그늘 나무', cost: 26, at: 42, vars: [['느티나무', '#5e8a48'], ['단풍나무', '#d07a3a'], ['벚나무', '#eab3c0']], story: '모과 할머니: 이 나무 그늘에서 옛날엔 마을 잔치를 했지.' },
+    { id: 'veg', name: '텃밭', cost: 30, at: 50, vars: [['채소 밭', '#7fae5c'], ['허브 밭', '#9cbf8a']], story: '토리: 텃밭에서 딴 걸로 배달 간식을 만들래요!' },
+    { id: 'bird', name: '새집', cost: 34, at: 62, vars: [['빨간 지붕', '#c0504d'], ['파란 지붕', '#5b7fa6']], story: '연지: 새들이 편지를 물어다 주면 우리 일이 줄겠어요.' },
+    { id: 'fountain', name: '분수', cost: 40, at: 78, vars: [['돌 분수', '#a9a39a'], ['청동 분수', '#7d8f6a']], story: '모과 할머니: 분수가 다시 흐르네. 이제 계절이 제자리를 찾았구먼.' },
+  ], done: '첫 정원 복원 완료! 다음 구역은 업데이트로 열릴 예정이에요.' },
+  { id: 'orchard', name: '과수원', locked: true },
+  { id: 'greenhouse', name: '온실', locked: true },
+];
+const SPOTS = {}; AREAS.forEach(a => (a.spots || []).forEach(s => (SPOTS[s.id] = Object.assign({ area: a.id }, s))));
+const WHO = [['모과 할머니', '#c9924f'], ['토리', '#8a5a3b'], ['연지', '#d97a8a'], ['바람 아저씨', '#5b7488']];
+// 상점 (모의). 실결제·실광고 없음
+const COSMETIC = [
+  { id: 'roofSakura', name: '벚꽃 지붕 테마', kind: 'theme', desc: '우체국 지붕이 벚꽃 색으로 바뀌어요', won: 2200 },
+  { id: 'hatStraw', name: '밀짚모자 의상', kind: 'outfit', desc: '정원 화면에 우체국장이 밀짚모자를 써요', won: 1100 },
+  { id: 'lanterns', name: '정원 등불 세트', kind: 'deco', desc: '앞마당에 작은 등불 3개', won: 3300 },
+  { id: 'vane', name: '풍향계', kind: 'deco', desc: '우체국 지붕 위 닭 풍향계', stamps: 600 },
+  { id: 'wreath', name: '꽃 리스', kind: 'deco', desc: '이벤트 보상 전용 문 장식', event: true },
+  { id: 'scarf', name: '시즌 목도리', kind: 'outfit', desc: '시즌 패스 유료 보상', pass: true },
+  { id: 'roofMint', name: '민트 지붕 테마', kind: 'theme', desc: '시즌 패스 유료 보상', pass: true },
+];
+const COS = Object.fromEntries(COSMETIC.map(c => [c.id, c]));
+const PASS = { won: 4400, days: 28, per: 6, tiers: [
+  { free: ['stamps', 40], prem: ['stamps', 80] }, { free: ['soil', 2], prem: ['cos', 'scarf'] }, { free: ['shovel', 1], prem: ['stamps', 120] },
+  { free: ['stamps', 60], prem: ['clock', 2] }, { free: ['soil', 3], prem: ['cos', 'roofMint'] }, { free: ['clock', 1], prem: ['stamps', 200] },
+  { free: ['stamps', 80], prem: ['soil', 5] }, { free: ['shovel', 1], prem: ['shovel', 3] }] };
+const EVENT = { name: '바람의 소포 주간', days: 7, goal: 60, desc: '이벤트 기간에 아이템을 60번 합치면 꽃 리스를 받아요. 안 해도 불이익은 없어요.' };
+
+// ───── 저장 ─────
+function fresh() {
+  return { v: 1, lvl: 1, best: {}, soil: 0, stamps: 100, tools: { shovel: 2, clock: 1 }, spots: {}, owned: [], equip: { theme: '', outfit: '', deco: [] },
+    set: { sound: true, vib: true, big: false, names: false }, daily: null, attend: '', last: '', fails: {}, stats: { merges: 0, clears: 0 },
+    pass: { prem: false, got: [] }, event: { start: '', merges: 0, got: false }, tut: {}, ev: [], area: 'yard' };
+}
+let S;
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+// 분석 이벤트: 기기 안에만 남기고 어디에도 보내지 않음
+function track(name, p) { S.ev.push([Date.now(), name, p || {}]); if (S.ev.length > 200) S.ev.shift(); save(); }
+
+// ───── 소리·진동 ─────
+let AC = null;
+function tone(f, d = 0.08, type = 'sine', when = 0, vol = 0.12) {
+  if (!S.set.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + when;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const sfx = {
+  place: () => tone(330, 0.06, 'triangle'),
+  merge: t => { tone(392 + t * 60, 0.09, 'triangle'); tone(523 + t * 60, 0.12, 'triangle', 0.07); },
+  deliver: () => { tone(659, 0.1); tone(880, 0.16, 'sine', 0.09); },
+  bad: () => tone(150, 0.12, 'square', 0, 0.06),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, 'sine', i * 0.1)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.2, 'triangle', i * 0.12)),
+};
+function vib(ms) { if (S.set.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+
+// ───── 공통 UI ─────
+let toastT = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
+function sheet(html) { $('#sheet').innerHTML = html; $('#veil').classList.add('on'); }
+function closeSheet() { $('#veil').classList.remove('on'); }
+let CUR = 'map';
+function show(id) {
+  CUR = id;
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $('#tabs').style.display = ['map', 'garden', 'shop', 'settings'].includes(id) ? 'flex' : 'none';
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  coach(null);
+  if (id === 'map') renderMap(); if (id === 'garden') renderGarden(); if (id === 'shop') renderShop(); if (id === 'settings') renderSettings();
+}
+function applySettings() { document.documentElement.classList.toggle('big', !!S.set.big); }
+const won = n => n.toLocaleString('ko-KR') + '원';
+const soilTxt = n => `흙 ${n}`, stampTxt = n => `우표 ${n}`;
+function rewardTxt([k, v]) { return k === 'stamps' ? `우표 ${v}` : k === 'soil' ? `흙 ${v}` : k === 'shovel' ? `삽 ${v}개` : k === 'clock' ? `시계 ${v}개` : COS[v].name; }
+function give([k, v]) { if (k === 'stamps') S.stamps += v; else if (k === 'soil') S.soil += v; else if (k === 'shovel' || k === 'clock') S.tools[k] += v; else if (!S.owned.includes(v)) S.owned.push(v); }
+function totalStars() { return Object.values(S.best).reduce((a, b) => a + b, 0); }
+
+// ───── 일일 활동·복귀 ─────
+function dailyCheck() {
+  const d = today();
+  if (S.last && S.last !== d && dayNo(d) - dayNo(S.last) >= 3) { S.soil += 2; S.tools.shovel += 1; S.pendingMsg = '다시 와 줘서 반가워요! 복귀 선물로 흙 2와 삽 1개를 드렸어요. 놓친 날은 신경 쓰지 않아도 돼요.'; }
+  S.last = d;
+  if (!S.daily || S.daily.date !== d) S.daily = { date: d, clear: 0, merge: 0, restore: 0, got: [] };
+  if (S.attend !== d) { S.attend = d; S.stamps += 20; S.pendingAttend = true; }
+  if (!S.event.start) S.event.start = d;
+  save();
+}
+const MISSIONS = [
+  { id: 'clear', name: '의뢰 3개 완료', goal: 3, rew: ['stamps', 50] },
+  { id: 'merge', name: '아이템 15번 합치기', goal: 15, rew: ['stamps', 30] },
+  { id: 'restore', name: '정원 한 곳 손보기 (복원·꾸미기)', goal: 1, rew: ['soil', 2] },
+];
+function eventLeft() { return EVENT.days - (dayNo(today()) - dayNo(S.event.start)); }
+
+// ───── 지도 ─────
+function renderMap() {
+  $('#pSoil').textContent = '🌱 ' + soilTxt(S.soil);
+  $('#pStamp').textContent = '✉ ' + stampTxt(S.stamps);
+  $('#pStar').textContent = STAR + ' ' + totalStars();
+  const n = Math.min(S.lvl, LEVELS.length), lv = LEVELS[n - 1];
+  $('#mapArea').textContent = n <= 30 ? '1장 · 우체국 앞마당 의뢰' : '2장 · 첫 정원 의뢰';
+  $('#mapNext').textContent = S.lvl > LEVELS.length ? '모든 의뢰를 끝냈어요!' : `의뢰 ${n} · ${lv.title}`;
+  $('#bPlay').textContent = S.lvl > LEVELS.length ? '다시 하고 싶은 의뢰를 고르세요' : `의뢰 ${n} 시작`;
+  $('#bPlay').disabled = S.lvl > LEVELS.length;
+  const dleft = MISSIONS.filter(m => S.daily && !S.daily.got.includes(m.id) && S.daily[m.id] >= m.goal).length;
+  $('#bDaily').textContent = '오늘의 미션' + (dleft ? ` (${dleft})` : '');
+  $('#bEvent').textContent = eventLeft() > 0 ? `${EVENT.name} · ${eventLeft()}일` : '기간 이벤트 끝';
+  let h = '';
+  LEVELS.forEach((l, i) => {
+    if (i === 0) h += '<div class="chap">1장 · 우체국 앞마당</div>';
+    if (i === 30) h += '<div class="chap">2장 · 첫 정원</div>';
+    const b = S.best[l.n], cur = l.n === S.lvl, lock = l.n > S.lvl;
+    const st = b ? '★'.repeat(b) + '☆'.repeat(3 - b) : '';
+    h += `<button class="node n${[0, 1, 2, 3, 2, 1][i % 6]} ${b ? 'done' : ''} ${cur ? 'cur' : ''} ${lock ? 'lock' : ''} ${l.n % 10 === 0 ? 'chal' : ''}" data-a="level" data-n="${l.n}" ${lock ? 'disabled' : ''} aria-label="의뢰 ${l.n}${b ? ', 별 ' + b + '개' : ''}">${l.n}<span class="st">${st}</span></button>`;
+  });
+  $('#path').innerHTML = h;
+  if (S.pendingMsg) { const m = S.pendingMsg; S.pendingMsg = ''; save(); sheet(`<h2>어서 와요</h2><p>${m}</p><div class="acts"><button class="btn" data-a="close">좋아요</button></div>`); }
+  else if (S.pendingAttend && S.lvl > 2) { S.pendingAttend = false; save(); toast('오늘 첫 방문 선물: 우표 20'); }
+}
+
+// ───── 퍼즐 ─────
+const P = { lv: null, st: null, prev: null, undo: 1, sel: null, mode: null, ad: false, bonusMoves: 0, t0: 0 };
+function startLevel(n) {
+  const lv = LEVELS[n - 1]; if (!lv) return;
+  P.lv = lv; P.st = GP.init(lv); P.prev = null; P.undo = 1; P.sel = null; P.mode = null; P.ad = false; P.t0 = Date.now();
+  // 같은 의뢰를 3번 이상 놓치면 이동 +3 완충 (무료)
+  P.bonusMoves = (S.fails[n] || 0) >= 3 ? 3 : 0;
+  if (P.bonusMoves) P.st = GP.addMoves(P.st, P.bonusMoves);
+  show('play'); render(); track('level_started', { level: n, buffer: P.bonusMoves });
+  if (P.bonusMoves) toast('도움: 이번 판은 이동 +3을 드려요');
+  if (lv.tut === 'first' && !S.tut.started) { S.tut.started = 1; track('tutorial_started'); save(); }
+  tutor();
+}
+function render(fx) {
+  const { lv, st } = P;
+  $('#lvNo').textContent = `의뢰 ${lv.n}` + (lv.n % 10 === 0 ? ' · 도전' : '');
+  $('#lvName').textContent = lv.title;
+  const left = st.limit - st.moves;
+  $('#movesLeft').textContent = left;
+  $('#movesBox').classList.toggle('low', left <= 3);
+  const w = WHO[(lv.n - 1) % WHO.length];
+  $('#who').innerHTML = `<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="${w[1]}"/><text x="11" y="15" text-anchor="middle" font-size="11" fill="#fff" font-weight="800">${w[0][0]}</text></svg>${w[0]}의 주문 · 별 3개: ${lv.stars[0]}번 안에`;
+  $('#orders').innerHTML = lv.orders.map(o => {
+    const rem = st.need[o.it], got = o.n - rem;
+    return `<div class="order ${rem === 0 ? 'done' : ''} ${fx && fx.deliv && fx.deliv.includes(o.it) ? 'flash' : ''}" data-o="${o.it}">${icon(o.it, 'ic')}<span>${rem === 0 ? '✓ 완료' : got + ' / ' + o.n}<small>${GP.nameOf(o.it)} (${GP.tier(o.it)}단계)</small></span></div>`;
+  }).join('');
+  $('#belt').innerHTML = st.lanes.map((ln, l) => {
+    const rest = ln.slice(st.pos[l]), show = rest.slice(0, lv.peek || 3), hidden = rest.length - show.length;
+    const empty = !rest.length;
+    const inner = show.map((it, i) => (i === 0 ? icon(it) + (S.set.names ? `<span class="nm">${GP.nameOf(it)}</span>` : '') : icon(it, 'it back'))).join('') + (hidden > 0 ? `<span class="more">+${hidden}</span>` : '');
+    return `<button class="lane ${empty ? 'empty' : ''} ${P.sel === l ? 'sel' : ''}" data-a="lane" data-l="${l}" id="lane${l}" aria-label="레인 ${l + 1}${empty ? ', 비었음' : ', 맨 앞 ' + GP.nameOf(rest[0])}"><span class="tag">${l + 1}</span>${empty ? '<span class="more">비었어요</span>' : inner}</button>`;
+  }).join('');
+  const tg = P.sel != null ? GP.targets(st, P.sel) : [];
+  $('#bench').innerHTML = st.bench.map((c, i) => {
+    let inner = '', cls = '';
+    if (c === '*') inner = WEED; else if (c[0] === '!') inner = LOCK(+c.slice(1) - st.delivered); else if (c !== '.') { inner = icon(c) + (S.set.names ? `<span class="nm">${GP.nameOf(c)}</span>` : ''); cls = 'item'; }
+    if (tg.includes(i) || (P.mode === 'shovel' && cls)) cls += ' target';
+    if (fx && fx.pop && fx.pop.includes(i)) cls += ' pop';
+    return `<button class="cell ${cls}" data-a="slot" data-s="${i}" id="cell${i}" aria-label="작업대 ${i + 1}번 칸">${inner}</button>`;
+  }).join('');
+  $('#tUndo').innerHTML = SVG.undo + `되돌리기 ${P.undo}`; $('#tUndo').disabled = !P.undo || !P.prev;
+  $('#tShovel').innerHTML = SVG.shovel + `삽 ${S.tools.shovel}`; $('#tShovel').classList.toggle('on', P.mode === 'shovel');
+  $('#tClock').innerHTML = SVG.clock + `시계 ${S.tools.clock}`;
+  $('#tHelp').innerHTML = SVG.help + '규칙';
+}
+function onLane(l) {
+  const st = P.st; if (st.status !== 'play') return;
+  if (P.mode === 'shovel') { P.mode = null; }
+  const tg = GP.targets(st, l);
+  if (!tg.length) {
+    $('#lane' + l).classList.add('shake'); sfx.bad();
+    toast(!GP.front(st, l) ? '이 레인은 비었어요' : '놓을 빈칸이 없어요. 같은 소포가 있는 레인을 골라 보세요');
+    return;
+  }
+  if (P.sel === l) { P.sel = null; render(); return; }
+  if (tg.length === 1) return act(l, tg[0]);
+  P.sel = l; render(); tutor();
+}
+function onSlot(s) {
+  const st = P.st; if (st.status !== 'play') return;
+  if (P.mode === 'shovel') {
+    if (!GP.isItem(st.bench[s])) return toast('치울 아이템을 고르세요');
+    P.prev = P.st; P.st = GP.useShovel(st, s); S.tools.shovel--; P.mode = null; save(); track('tool_used', { tool: 'shovel' }); sfx.place(); render(); return;
+  }
+  if (P.sel == null) { if (st.weeds) toast('먼저 위쪽 레인의 소포를 누르세요'); return; }
+  const tg = GP.targets(st, P.sel);
+  if (!tg.includes(s)) { $('#cell' + s).classList.add('shake'); sfx.bad(); return; }
+  act(P.sel, s);
+}
+function act(l, s) {
+  const before = P.st;
+  const it = GP.front(before, l);
+  P.prev = before; P.st = GP.step(before, l, s); P.sel = null;
+  const st = P.st, fx = { pop: [], deliv: [] };
+  let mergeN = 0;
+  for (const e of st.log) {
+    if (e.t === 'merge' || e.t === 'bonus') { mergeN++; fx.pop.push(e.s); track('merge_created', { level: P.lv.n, item: e.it }); }
+    if (e.t === 'deliver') fx.deliv.push(e.it);
+    if (e.t === 'take' && e.s !== 'd') fx.pop.push(e.s);
+  }
+  track('move_made', { level: P.lv.n, lane: l, slot: s, item: it });
+  if (mergeN) { S.stats.merges += mergeN; S.daily.merge += mergeN; if (eventLeft() > 0) S.event.merges += mergeN; sfx.merge(mergeN); vib(20); }
+  else sfx.place();
+  if (fx.deliv.length) { setTimeout(sfx.deliver, 120); vib([15, 40, 15]); }
+  if (st.log.some(e => e.t === 'weed')) toast('잡초를 걷어 냈어요');
+  if (st.log.some(e => e.t === 'unlock')) toast('잠긴 칸이 열렸어요');
+  if (st.log.some(e => e.t === 'bonus')) { S.soil += 1; toast('최고 단계 두 개가 합쳐져 흙 1을 얻었어요'); }
+  save(); render(fx); tutor();
+  if (st.status === 'win') setTimeout(win, 450);
+  else if (st.status === 'lose') setTimeout(lose, 450);
+}
+function win() {
+  const { lv, st } = P, n = lv.n, stars = GP.stars(lv, st.moves), prev = S.best[n] || 0;
+  let soil = 0, stamps = 0;
+  if (!prev) { soil = stars; stamps = 10 + 5 * stars; } else if (stars > prev) { soil = stars - prev; stamps = 5; } else stamps = 2;
+  S.best[n] = Math.max(prev, stars); S.soil += soil; S.stamps += stamps; S.stats.clears++; S.daily.clear++;
+  if (n === S.lvl) S.lvl++;
+  delete S.fails[n];
+  sfx.win(); vib([20, 60, 20]);
+  track('level_completed', { level: n, moves: st.moves, stars, secs: Math.round((Date.now() - P.t0) / 1000) });
+  if (lv.tut === 'first' && !S.tut.done) { S.tut.done = 1; track('tutorial_completed'); }
+  save();
+  const sh = [1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}">${STAR}</span>`).join('');
+  let next = '';
+  if (n === 1) next = `<button class="btn" data-a="tutGarden">정원 살리러 가기</button>`;
+  else if (n === 2 && !S.tut.deco) next = `<button class="btn" data-a="tutDeco">화분 꾸미기 고르기</button>`;
+  else next = (LEVELS[n] ? `<button class="btn" data-a="level" data-n="${n + 1}">다음 의뢰</button>` : '') + `<button class="btn sub" data-a="tab" data-t="garden">정원 보기</button>`;
+  const ready = AREAS.flatMap(a => a.spots || []).filter(s => !S.spots[s.id] && S.lvl > s.at && S.soil >= s.cost);
+  sheet(`<h2 style="text-align:center">배달 완료!</h2><div class="bigstars" aria-label="별 ${stars}개">${sh}</div>
+    <div class="muted" style="text-align:center">${st.moves}번 만에 끝냈어요 · 별 3개 기준 ${lv.stars[0]}번</div>
+    <div class="rew">${soil ? `<span class="pill">🌱 흙 +${soil}</span>` : ''}<span class="pill">✉ 우표 +${stamps}</span></div>
+    ${ready.length && n > 2 ? `<div class="note">흙이 모여 <b>${ready[0].name}</b>을(를) 복원할 수 있어요.</div>` : ''}
+    <div class="acts">${next}<button class="btn sub" data-a="tab" data-t="map">지도</button></div>`);
+}
+function lose() {
+  const { lv, st } = P; sfx.lose();
+  S.fails[lv.n] = (S.fails[lv.n] || 0) + 1; save();
+  track('level_failed', { level: lv.n, reason: st.reason, moves: st.moves });
+  const why = st.reason === 'moves' ? '이동을 모두 썼어요' : st.reason === 'empty' ? '레인의 소포가 모두 떨어졌어요' : '작업대가 가득 차서 놓을 곳이 없어요';
+  let acts = '';
+  if (st.reason === 'moves') {
+    if (S.tools.clock > 0) acts += `<button class="btn warm" data-a="loseClock">시계 쓰기: 이동 +3 (남은 시계 ${S.tools.clock})</button>`;
+    if (SIM && !P.ad) acts += `<button class="btn sub" data-a="ad" data-r="moves">광고 보고 이동 +5 (선택, 시뮬레이션)</button>`;
+  }
+  if (st.reason === 'full') {
+    if (S.tools.shovel > 0) acts += `<button class="btn warm" data-a="loseShovel">삽으로 한 칸 비우기 (남은 삽 ${S.tools.shovel})</button>`;
+    if (SIM && !P.ad) acts += `<button class="btn sub" data-a="ad" data-r="shovel">광고 보고 한 칸 비우기 (선택, 시뮬레이션)</button>`;
+  }
+  const f = S.fails[lv.n];
+  sheet(`<h2>아쉬워요</h2><p>${why}.</p>${f >= 3 ? '<div class="note">이 의뢰가 어렵다면 다음 판엔 이동 +3을 무료로 드려요.</div>' : f === 2 ? '<p class="muted">한 번 더 놓치면 다음 판에 이동 +3을 무료로 드려요.</p>' : ''}
+    <div class="acts">${acts}<button class="btn" data-a="level" data-n="${lv.n}">다시 하기</button><button class="btn sub" data-a="tab" data-t="map">지도</button></div>
+    ${acts ? '<p class="muted">광고와 도구는 고르지 않아도 돼요. 다시 하기는 언제나 무료예요.</p>' : ''}`);
+}
+function resume() { closeSheet(); render(); }
+// 광고 시뮬레이션 (실제 광고 아님)
+let adT = 0, adReward = null;
+function showAd(kind) {
+  adReward = kind; track('reward_ad_offered', { kind });
+  $('#adReward').textContent = kind === 'moves' ? '이동 +5' : kind === 'shovel' ? '작업대 한 칸 비우기' : '삽 1개';
+  const box = $('#adfake'); box.classList.add('on'); let c = window.__TEST ? 0 : 3; $('#adCount').textContent = c; $('#bAdClose').disabled = c > 0;
+  clearInterval(adT); adT = setInterval(() => { c--; $('#adCount').textContent = Math.max(c, 0); if (c <= 0) { $('#bAdClose').disabled = false; clearInterval(adT); } }, 1000);
+}
+function adDone() {
+  $('#adfake').classList.remove('on'); track('reward_ad_completed', { kind: adReward });
+  if (adReward === 'moves') { P.ad = true; P.st = GP.addMoves(P.st, 5); resume(); toast('이동 +5'); }
+  else if (adReward === 'shovel') { P.ad = true; S.tools.shovel++; save(); closeSheet(); P.st = Object.assign(GP.clone(P.st), { status: 'play' }); P.mode = 'shovel'; render(); toast('치울 아이템을 누르세요'); }
+  else if (adReward === 'daily') { S.tools.shovel++; S.daily.ad = true; save(); renderDaily(); toast('삽 1개를 받았어요'); }
+}
+function rules() {
+  sheet(`<h2>규칙</h2>
+  <p>① 위쪽 <b>레인</b>의 맨 아래 소포를 누르면 작업대에 올라가요.</p>
+  <p>② <b>같은 아이템 두 개</b>가 작업대에 있으면 저절로 합쳐져 한 단계 올라가요. 점 개수가 단계예요.</p>
+  <p>③ 주문에 맞는 아이템은 바로 <b>배달</b>돼요. 주문을 모두 채우면 성공!</p>
+  <p>④ 이동 수를 다 쓰거나 작업대가 가득 차 놓을 곳이 없으면 실패예요.</p>
+  <p>🔒 <b>잠금 칸</b>: 표시된 횟수만큼 배달하면 열려요.<br>🌿 <b>잡초 칸</b>: 바로 옆 칸에서 합치기가 일어나면 걷혀요. 잡초가 있는 판에서는 레인을 누른 뒤 놓을 칸을 직접 골라요.</p>
+  <p>모양으로도 구분해요: <b>꽃</b> 동그라미 · <b>나무</b> 잎사귀 · <b>도구</b> 네모 · <b>편지</b> 마름모.</p>
+  <div class="acts"><button class="btn" data-a="close">계속하기</button></div>`);
+}
+
+// ───── 튜토리얼 손가락 ─────
+function coach(el, text, place = 'above') {
+  const c = $('#coach');
+  if (!el) { c.classList.remove('on'); return; }
+  const app = $('#app').getBoundingClientRect(), r = el.getBoundingClientRect();
+  const x = r.left - app.left + r.width / 2, y = r.top - app.top + r.height / 2;
+  c.classList.add('on'); c.style.left = '0'; c.style.top = '0';
+  const hand = $('#coachHand'), bub = $('#coachBub');
+  hand.style.left = (x - 10) + 'px'; hand.style.top = (y - 4) + 'px';
+  bub.textContent = text;
+  bub.style.left = Math.max(8, Math.min(x - 110, app.width - 238)) + 'px';
+  bub.style.top = (place === 'above' ? y - 70 : y + 44) + 'px';
+}
+function tutor() {
+  if (CUR !== 'play' || !P.lv) return coach(null);
+  const { lv, st } = P; if (st.status !== 'play') return coach(null);
+  const t = lv.tut;
+  const step = t === 'first' ? solveHint() : null;
+  if (t === 'first') {
+    if (!step) return coach(null);
+    const txt = st.moves === 0 ? '소포를 눌러 작업대에 올려요' : '같은 씨앗을 하나 더! 두 개면 합쳐져요';
+    if (!S.tut.s1) { S.tut.s1 = 1; track('tutorial_step_completed', { step: 'intro' }); save(); }
+    return coach($('#lane' + step[0]), txt, 'below');
+  }
+  if (t === 'lock' && st.moves === 0) return coach($('#cell4'), '잠긴 칸은 배달 1번 하면 열려요', 'above');
+  if (t === 'two' && st.moves === 0) return coach($('#orders'), '주문이 두 개! 둘 다 채우면 끝나요', 'below');
+  if (t === 'junk' && st.moves === 0) return coach($('#bench'), '안 쓰는 소포도 짝을 맞추면 한 칸으로 줄어요', 'above');
+  if (t === 'weed') {
+    if (P.sel == null && st.moves === 0) return coach($('#bench'), '잡초 옆에서 합치면 잡초가 걷혀요. 레인을 누른 뒤 칸을 골라요', 'above');
+    if (P.sel != null) return coach($('#bench'), '반짝이는 칸 중 하나를 눌러요', 'above');
+  }
+  if (t === 'peek' && st.moves === 0) return coach($('#belt'), '이제 레인은 앞의 3개만 보여요. 숫자는 뒤에 남은 소포', 'below');
+  if (t === 'letter' && st.moves === 0) return coach($('#orders'), '새 아이템: 편지 (마름모 모양)', 'below');
+  coach(null);
+}
+function solveHint() { // 현재 상태에서 최단 풀이 첫 수 (튜토리얼·도움말용)
+  const lv = P.lv, st = P.st;
+  const fake = { lanes: st.lanes.map((ln, i) => ln.slice(st.pos[i])), bench: st.bench, orders: Object.entries(st.need).filter(([, c]) => c > 0).map(([it, n]) => ({ it, n })), moves: 99 };
+  const s = GP.solve(fake, { cap: 40000 });
+  return s.ok && s.path.length ? s.path[0] : null;
+}
+
+// ───── 정원 ─────
+function sceneSVG(area) {
+  const v = id => S.spots[id], col = id => { const s = SPOTS[id]; return s.vars[(v(id) || 1) - 1][1]; };
+  const roof = S.equip.theme === 'roofSakura' ? '#e8a9b8' : S.equip.theme === 'roofMint' ? '#8fc9b5' : '#8a6f55';
+  let g = `<svg class="scene" viewBox="0 0 360 250" role="img" aria-label="${area.name} 그림"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3e8"/><stop offset="1" stop-color="#f3e6cf"/></linearGradient></defs><rect width="360" height="250" fill="url(#sk)"/><rect y="150" width="360" height="100" fill="${area.id === 'yard' && v('path') ? '#a9c48a' : '#c8b48f'}"/>`;
+  if (area.id === 'yard') {
+    g += `<g><rect x="110" y="70" width="140" height="85" fill="#d8c3a3"/><path d="M100 75 L180 25 L260 75Z" fill="${roof}"/><rect x="167" y="108" width="26" height="47" rx="3" fill="#6b5442"/><rect x="125" y="95" width="26" height="22" rx="3" fill="#efe6d4"/><rect x="209" y="95" width="26" height="22" rx="3" fill="#efe6d4"/></g>`;
+    if (S.owned.includes('vane') && S.equip.deco.includes('vane')) g += '<path d="M180 25v-16M172 12h16M176 8l6 2-6 2z" stroke="#5b4630" stroke-width="2" fill="#d9a441"/>';
+    if (S.owned.includes('wreath') && S.equip.deco.includes('wreath')) g += '<circle cx="180" cy="118" r="8" fill="none" stroke="#d97a8a" stroke-width="4" stroke-dasharray="3 2"/>';
+    g += spot('sign', `<rect x="140" y="76" width="80" height="16" rx="3" fill="${col('sign')}"/><text x="180" y="88" text-anchor="middle" font-size="10" fill="#fff" font-weight="800">정원 우체국</text>`, '<rect x="140" y="76" width="80" height="16" rx="3" fill="#9d9282" transform="rotate(-6 180 84)"/>');
+    g += spot('path', `<path d="M168 155 L150 250 L210 250 L192 155Z" fill="#e8d8b8"/>${[160, 200, 152, 206, 166, 196].map((x, i) => `<circle cx="${x}" cy="${170 + i * 13}" r="4" fill="${col('path')}"/>`).join('')}`, '<path d="M168 155 L150 250 L210 250 L192 155Z" fill="#b5a081"/>');
+    g += spot('pot', `<path d="M60 200 h30 l-4 28 h-22z" fill="${col('pot')}"/><path d="M75 200v-18" stroke="#5e8a48" stroke-width="3"/><circle cx="75" cy="178" r="7" fill="#e88a9a"/><circle cx="66" cy="188" r="5" fill="#f2c94c"/><circle cx="84" cy="188" r="5" fill="#e88a9a"/>`, '<path d="M60 205 h30 l-4 25 h-22z" fill="#9d9282"/><path d="M68 205l6 10 4-10" stroke="#6b6359" fill="none"/>');
+    g += spot('mailbox', `<rect x="268" y="140" width="5" height="45" fill="#6b5442"/><rect x="255" y="118" width="31" height="26" rx="10" fill="${col('mailbox')}"/><rect x="262" y="127" width="17" height="4" fill="#3f3328"/>`, '<g transform="rotate(12 270 160)"><rect x="268" y="140" width="5" height="45" fill="#7a6e60"/><rect x="255" y="118" width="31" height="26" rx="10" fill="#9d9282"/></g>');
+    g += spot('gate', `<g fill="${col('gate')}" stroke="#5b4630" stroke-width="1">${[110, 120, 130, 140, 214, 224, 234, 244].map(x => `<path d="M${x} 228 v-28 l4 -6 l4 6 v28z"/>`).join('')}<rect x="106" y="206" width="48" height="5"/><rect x="210" y="206" width="48" height="5"/></g>`, '<g fill="#9d9282">' + [112, 128, 142, 222, 240].map((x, i) => `<rect x="${x}" y="${208 + i % 2 * 6}" width="7" height="${20 - i % 2 * 6}" transform="rotate(${i % 2 ? 14 : -10} ${x} 228)"/>`).join('') + '</g>');
+    g += spot('bench', `<g fill="${col('bench')}"><rect x="20" y="160" width="60" height="8" rx="2"/><rect x="20" y="148" width="60" height="6" rx="2"/><rect x="24" y="168" width="5" height="14"/><rect x="71" y="168" width="5" height="14"/></g>`, '<g fill="#9d9282"><rect x="20" y="166" width="60" height="7" transform="rotate(10 50 170)"/><rect x="24" y="172" width="5" height="10"/></g>');
+    if (S.owned.includes('lanterns') && S.equip.deco.includes('lanterns')) g += [100, 240, 335].map(x => `<g><rect x="${x}" y="150" width="3" height="30" fill="#5b4630"/><circle cx="${x + 1.5}" cy="148" r="7" fill="#ffd77a" opacity=".9"/></g>`).join('');
+    const hat = S.equip.outfit === 'hatStraw' ? '<ellipse cx="300" cy="197" rx="14" ry="4" fill="#e3c06b"/><rect x="292" y="189" width="16" height="9" rx="4" fill="#e3c06b"/>' : S.equip.outfit === 'scarf' ? '<rect x="292" y="212" width="16" height="5" fill="#c86b6b"/>' : '';
+    g += `<g aria-label="우체국장"><circle cx="300" cy="204" r="10" fill="#f1d3b3"/><rect x="290" y="214" width="20" height="24" rx="6" fill="#5b7488"/>${hat}</g>`;
+  } else {
+    g += '<rect y="150" width="360" height="100" fill="#b9c99a"/>';
+    g += spot('pond', `<ellipse cx="90" cy="205" rx="60" ry="22" fill="${col('pond')}"/><ellipse cx="80" cy="200" rx="10" ry="4" fill="#fff" opacity=".5"/>`, '<ellipse cx="90" cy="205" rx="60" ry="22" fill="#8f8a7a"/>');
+    g += spot('arch', `<path d="M150 180 v-60 a30 30 0 0160 0 v60" stroke="#6e9e4c" stroke-width="7" fill="none"/>${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${150 + (i < 3 ? 0 : 60)}" cy="${170 - (i % 3) * 22}" r="5" fill="${col('arch')}"/>`).join('')}<circle cx="180" cy="92" r="6" fill="${col('arch')}"/>`, '<path d="M150 180 v-60 a30 30 0 0160 0 v60" stroke="#8a7f70" stroke-width="5" stroke-dasharray="10 6" fill="none"/>');
+    g += spot('tree', `<rect x="280" y="110" width="14" height="60" fill="#7a5a3a"/><circle cx="287" cy="95" r="38" fill="${col('tree')}"/>`, '<rect x="282" y="120" width="10" height="50" fill="#7a6e60"/><path d="M287 120 l-15 -20 M287 125 l18 -22" stroke="#7a6e60" stroke-width="4"/>');
+    g += spot('veg', `<rect x="210" y="200" width="70" height="35" rx="4" fill="#8a6f55"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${218 + i * 14} 215 q4-10 8 0" fill="${col('veg')}" stroke="#4f6b3a"/>`).join('')}`, '<rect x="210" y="200" width="70" height="35" rx="4" fill="#9d8b74"/>');
+    g += spot('bird', `<rect x="25" y="110" width="4" height="50" fill="#6b5442"/><rect x="15" y="96" width="24" height="20" fill="#e3cfa8"/><path d="M11 98 L27 84 L43 98Z" fill="${col('bird')}"/><circle cx="27" cy="106" r="4" fill="#3f3328"/>`, '<rect x="25" y="120" width="4" height="40" fill="#7a6e60"/>');
+    g += spot('fountain', `<ellipse cx="320" cy="225" rx="30" ry="10" fill="${col('fountain')}"/><rect x="315" y="195" width="10" height="30" fill="${col('fountain')}"/><path d="M320 195 q-12 -20 -20 5 M320 195 q12 -20 20 5" stroke="#7fb7c9" stroke-width="3" fill="none"/>`, '<ellipse cx="320" cy="225" rx="30" ry="10" fill="#8f8a7a"/>');
+  }
+  return g + '</svg>';
+  function spot(id, good, worn) { return `<g data-a="spot" data-id="${id}" aria-label="${SPOTS[id].name}">${v(id) ? good : worn}</g>`; }
+}
+function renderGarden() {
+  const area = AREAS.find(a => a.id === S.area) || AREAS[0];
+  $('#gSoil').textContent = '🌱 ' + soilTxt(S.soil);
+  $('#areaTabs').innerHTML = AREAS.map(a => {
+    const open = !a.locked && S.lvl > a.open - (a.open === 1 ? 1 : 0);
+    return `<button class="pill ${a.id === area.id ? 'on' : ''}" style="${a.id === area.id ? 'border-color:var(--moss);color:var(--moss)' : ''}" data-a="area" data-id="${a.id}" ${open ? '' : 'disabled'}>${a.name}${a.locked ? ' · 준비 중' : open ? '' : ` · 의뢰 ${a.open} 뒤`}</button>`;
+  }).join('');
+  $('#sceneWrap').innerHTML = sceneSVG(area);
+  const done = area.spots.filter(s => S.spots[s.id]).length;
+  $('#spots').innerHTML = `<h3>${area.name} <span class="muted">${done} / ${area.spots.length}</span></h3><div class="prog"><i style="width:${done / area.spots.length * 100}%"></i></div>` +
+    area.spots.map(s => {
+      const got = S.spots[s.id], open = S.lvl > s.at;
+      let right = '';
+      if (got) right = '<span class="pill">복원됨</span>';
+      else if (!open) right = `<span class="muted">의뢰 ${s.at} 뒤 열림</span>`;
+      else right = `<button class="btn ${S.soil >= s.cost ? '' : 'sub'}" data-a="restore" data-id="${s.id}" ${S.soil >= s.cost ? '' : 'disabled'}>복원 🌱${s.cost}</button>`;
+      const vars = got ? `<div class="vars">${s.vars.map((vv, i) => `<button class="${got === i + 1 ? 'on' : ''}" data-a="var" data-id="${s.id}" data-v="${i + 1}"><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${vv[1]}"/></svg> ${vv[0]}</button>`).join('')}</div>` : '';
+      return `<div class="spot" id="spot-${s.id}"><div class="info"><b>${s.name}</b>${vars}</div>${right}</div>`;
+    }).join('');
+  const own = COSMETIC.filter(c => S.owned.includes(c.id));
+  $('#decos').innerHTML = `<h3>꾸미기 보관함</h3>` + (own.length ? own.map(c => {
+    const on = c.kind === 'deco' ? S.equip.deco.includes(c.id) : S.equip[c.kind] === c.id;
+    return `<div class="set"><span>${c.name}<br><span class="muted">${c.desc}</span></span><button class="sw ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${c.name} 적용" data-a="equip" data-id="${c.id}"></button></div>`;
+  }).join('') : '<p class="muted">아직 없어요. 이벤트, 시즌 패스, 상점에서 얻을 수 있어요. 꾸미기는 퍼즐 성능에 영향이 없어요.</p>');
+}
+function restore(id) {
+  const s = SPOTS[id]; if (S.spots[id] || S.soil < s.cost || S.lvl <= s.at) return;
+  S.soil -= s.cost; S.spots[id] = 1; S.daily.restore++; save();
+  track('restoration_choice', { spot: id, cost: s.cost }); vib(30); sfx.win();
+  const area = AREAS.find(a => a.id === s.area), complete = area.spots.every(x => S.spots[x.id]);
+  if (complete) track('area_unlocked', { area: area.id === 'yard' ? 'garden' : 'next' });
+  renderGarden();
+  if (id === 'pot' && !S.tut.pot) { S.tut.pot = 1; track('tutorial_step_completed', { step: 'first_restore' }); save();
+    return sheet(`<h2>첫 화분이 살아났어요</h2><p>${s.story}</p><p class="muted">퍼즐에서 얻은 흙으로 정원을 하나씩 되살려요.</p><div class="acts"><button class="btn" data-a="level" data-n="2">두 번째 의뢰 받기</button></div>`); }
+  sheet(`<h2>${s.name} 복원!</h2><p>${s.story}</p>${complete ? `<div class="note">${area.done}</div>` : ''}<p class="muted">아래 목록에서 모양을 바꿔 꾸밀 수 있어요.</p><div class="acts"><button class="btn" data-a="close">좋아요</button></div>`);
+}
+
+// ───── 상점 (모의) ─────
+function renderShop() {
+  $('#sStamp').textContent = '✉ ' + stampTxt(S.stamps);
+  const real = c => c.won && !c.pass && !c.event;
+  $('#shopBody').innerHTML = `
+  <div class="note">이 체험판의 결제와 광고는 모두 <b>시뮬레이션</b>이에요. 실제 돈이 나가지 않고, 광고도 나오지 않아요. 무작위 상자나 확률형 상품은 없어요.</div>
+  <div class="card"><h3>도구 (우표로)</h3>
+    <div class="shopitem">${SVG.shovel.replace('<svg', '<svg width="28" height="28"')}<div class="info"><b>삽 1개</b><div class="muted">작업대 아이템 하나를 치워요 · 갖고 있는 수 ${S.tools.shovel}</div></div><button class="btn sub" data-a="buyTool" data-id="shovel" ${S.stamps >= 100 ? '' : 'disabled'}>✉ 100</button></div>
+    <div class="shopitem">${SVG.clock.replace('<svg', '<svg width="28" height="28"')}<div class="info"><b>시계 1개</b><div class="muted">이동 +3 · 갖고 있는 수 ${S.tools.clock}</div></div><button class="btn sub" data-a="buyTool" data-id="clock" ${S.stamps >= 120 ? '' : 'disabled'}>✉ 120</button></div>
+    ${SIM ? `<div class="shopitem"><div class="info"><b>하루 1번 보너스 도구</b><div class="muted">광고를 보면 삽 1개 (선택, 시뮬레이션)</div></div><button class="btn sub" data-a="dailyAd" ${S.daily.ad ? 'disabled' : ''}>${S.daily.ad ? '오늘 받음' : '광고 보기'}</button></div>` : ''}
+  </div>
+  <div class="card"><h3>꾸미기</h3><p class="muted">외형만 바뀌고 퍼즐에는 영향이 없어요.</p>
+    ${COSMETIC.filter(c => !c.pass && !c.event).map(c => `<div class="shopitem"><div class="info"><b>${c.name}</b><div class="muted">${c.desc}</div></div>${S.owned.includes(c.id) ? '<span class="pill">보유</span>' : c.stamps ? `<button class="btn sub" data-a="buyCos" data-id="${c.id}" ${S.stamps >= c.stamps ? '' : 'disabled'}>✉ ${c.stamps}</button>` : SIM ? `<button class="btn sub" data-a="buyCos" data-id="${c.id}"><span class="price">${won(c.won)}</span></button>` : '<span class="muted">준비 중</span>'}</div>`).join('')}
+  </div>
+  <div class="card"><h3>시즌 패스</h3><p class="muted">별을 모아 단계를 올려요. 무료 보상은 누구나, 유료 보상은 외형과 소모 도구예요.</p>
+    <button class="btn sub" style="width:100%" data-a="pass">시즌 패스 보기</button></div>
+  <div class="card"><h3>광고 제거</h3><p class="muted">이 게임은 강제로 나오는 광고가 없어요. 광고 제거 상품은 정식 출시 뒤 반응을 보고 결정해요. 지금은 팔지 않아요.</p></div>`;
+}
+function buyConfirm(what, price, contents, action) {
+  track('purchase_started', { item: what });
+  sheet(`<h2>구매 확인 (시뮬레이션)</h2><div class="card"><b>${what}</b><p>${contents}</p><p class="price">가격: ${price}</p><p class="muted">실제 앱에서는 Google Play 결제로 진행되고, 환불은 Google Play 정책과 고객 문의로 처리해요. 이 체험판은 돈이 나가지 않아요.</p></div>
+    <div class="acts"><button class="btn" data-a="${action}">구매 (시뮬레이션)</button><button class="btn sub" data-a="close">취소</button></div>`);
+}
+let pendingBuy = null;
+
+// ───── 미션·이벤트·패스 시트 ─────
+function renderDaily() {
+  sheet(`<h2>오늘의 미션</h2><p class="muted">매일 바뀌어요. 못 해도 불이익은 없어요. 오늘 첫 방문 선물(우표 20)은 이미 드렸어요.</p><div class="card">` +
+    MISSIONS.map(m => {
+      const v = Math.min(S.daily[m.id], m.goal), got = S.daily.got.includes(m.id);
+      return `<div class="mission"><div class="info"><b>${m.name}</b><div class="prog" style="margin-top:4px"><i style="width:${v / m.goal * 100}%"></i></div><span class="muted">${v} / ${m.goal} · 보상 ${rewardTxt(m.rew)}</span></div><button class="btn ${v >= m.goal && !got ? '' : 'sub'}" data-a="claimM" data-id="${m.id}" ${v >= m.goal && !got ? '' : 'disabled'}>${got ? '받음' : '받기'}</button></div>`;
+    }).join('') + `</div>${SIM ? `<button class="btn sub" style="width:100%" data-a="dailyAd" ${S.daily.ad ? 'disabled' : ''}>하루 1번 보너스: 광고 보고 삽 1개 (선택, 시뮬레이션)</button>` : ''}<div class="acts"><button class="btn" data-a="close">닫기</button></div>`);
+}
+function renderEvent() {
+  const left = eventLeft(), v = Math.min(S.event.merges, EVENT.goal);
+  sheet(`<h2>${EVENT.name}</h2><p>${EVENT.desc}</p><div class="prog"><i style="width:${v / EVENT.goal * 100}%"></i></div><p class="muted">${v} / ${EVENT.goal} · ${left > 0 ? left + '일 남음' : '끝났어요'}</p>
+    <div class="acts"><button class="btn" data-a="claimEvent" ${v >= EVENT.goal && !S.event.got ? '' : 'disabled'}>${S.event.got ? '꽃 리스 받음' : '꽃 리스 받기'}</button><button class="btn sub" data-a="close">닫기</button></div>`);
+}
+function renderPass() {
+  const xp = totalStars(), lvl = Math.min(PASS.tiers.length, Math.floor(xp / PASS.per));
+  sheet(`<h2>시즌 패스</h2><p class="muted">기간 ${PASS.days}일 · 별 ${PASS.per}개마다 한 단계 · 지금 별 ${xp}개, ${lvl}단계</p>
+    ${!S.pass.prem ? (SIM ? `<div class="note">유료 보상 열기: <b>${won(PASS.won)}</b> (시뮬레이션). 열면 아래 '유료' 줄 보상을 받을 수 있어요. 무료 줄은 그대로예요.</div><button class="btn warm" style="width:100%;margin:8px 0" data-a="buyPass">유료 보상 열기 ${won(PASS.won)} (시뮬레이션)</button>` : '<div class="note">유료 보상은 준비 중이에요.</div>') : '<div class="note">유료 보상이 열려 있어요.</div>'}
+    <div class="card">${PASS.tiers.map((t, i) => {
+      const open = i < lvl, f = 'f' + i, p = 'p' + i;
+      return `<div class="mission"><b style="width:34px">${i + 1}단계</b><div class="info"><span>무료: ${rewardTxt(t.free)}</span><br><span class="muted">유료: ${rewardTxt(t.prem)}</span></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><button class="btn sub" style="padding:.3em .6em;min-height:34px" data-a="claimPass" data-k="${f}" ${open && !S.pass.got.includes(f) ? '' : 'disabled'}>${S.pass.got.includes(f) ? '받음' : '무료'}</button>
+        <button class="btn sub" style="padding:.3em .6em;min-height:34px" data-a="claimPass" data-k="${p}" ${open && S.pass.prem && !S.pass.got.includes(p) ? '' : 'disabled'}>${S.pass.got.includes(p) ? '받음' : '유료'}</button></div></div>`;
+    }).join('')}</div><div class="acts"><button class="btn" data-a="close">닫기</button></div>`);
+}
+
+// ───── 설정 ─────
+function renderSettings() {
+  const sw = (k, label, sub) => `<div class="set"><span>${label}${sub ? `<br><span class="muted">${sub}</span>` : ''}</span><button class="sw ${S.set[k] ? 'on' : ''}" role="switch" aria-checked="${!!S.set[k]}" aria-label="${label}" data-a="set" data-k="${k}"></button></div>`;
+  $('#setBody').innerHTML = `<div class="card">${sw('sound', '소리')}${sw('vib', '진동')}${sw('big', '큰 글자')}${sw('names', '아이템 이름 늘 보이기', '모양·점 개수와 함께 이름으로도 구분')}</div>
+  <div class="card"><div class="set"><span>언어</span><span class="muted">한국어 (English 준비 중)</span></div>
+    <div class="set"><span>규칙 다시 보기</span><button class="btn sub" data-a="help">보기</button></div>
+    <div class="set"><span>처음 튜토리얼 다시 하기</span><button class="btn sub" data-a="level" data-n="1">의뢰 1</button></div></div>
+  <div class="card"><h3>개인정보</h3><p class="muted">이 체험판은 이름·연락처·위치를 모으지 않아요. 진행 상황은 이 기기 안에만 저장되고, 아래 분석 이벤트도 기기 밖으로 보내지 않아요. 계정이 필요 없어요.</p>
+    <button class="btn sub" data-a="evlog">기기 안 분석 이벤트 보기 (${S.ev.length}개)</button><div id="evlog"></div></div>
+  <div class="card"><div class="set"><span>진행 초기화<br><span class="muted">모든 진행과 재화가 지워져요</span></span><button class="btn sub" data-a="resetAsk">초기화</button></div></div>
+  <p class="muted" style="text-align:center">포켓 정원 우체국 체험판 ${BUILD.version} · 레벨 ${LEVELS.length}개 · 결제·광고 ${SIM ? '시뮬레이션' : '꺼짐'}</p>`;
+}
+
+// ───── 클릭 처리 ─────
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a, d = b.dataset;
+  switch (a) {
+    case 'introStart': S.tut.intro = 1; save(); startLevel(1); break;
+    case 'tab': closeSheet(); show(d.t); break;
+    case 'close': closeSheet(); if (CUR === 'map') renderMap(); if (CUR === 'garden') renderGarden(); if (CUR === 'shop') renderShop(); if (CUR === 'play') { render(); tutor(); } break;
+    case 'playNext': startLevel(Math.min(S.lvl, LEVELS.length)); break;
+    case 'level': closeSheet(); startLevel(+d.n); break;
+    case 'quit': show('map'); break;
+    case 'lane': onLane(+d.l); break;
+    case 'slot': onSlot(+d.s); break;
+    case 'undo': if (P.undo && P.prev && P.st.status === 'play') { P.st = P.prev; P.prev = null; P.undo--; P.sel = null; track('tool_used', { tool: 'undo' }); render(); tutor(); } break;
+    case 'shovel': if (S.tools.shovel <= 0) { toast('삽이 없어요. 상점에서 우표로 살 수 있어요'); break; } if (!P.st.bench.some(GP.isItem)) { toast('치울 아이템이 없어요'); break; } P.mode = P.mode === 'shovel' ? null : 'shovel'; P.sel = null; render(); if (P.mode) toast('치울 아이템을 누르세요'); break;
+    case 'clock': if (S.tools.clock <= 0) { toast('시계가 없어요. 상점에서 우표로 살 수 있어요'); break; } S.tools.clock--; P.st = GP.addMoves(P.st, 3); save(); track('tool_used', { tool: 'clock' }); toast('이동 +3'); render(); break;
+    case 'help': rules(); break;
+    case 'loseClock': S.tools.clock--; P.st = GP.addMoves(P.st, 3); save(); track('tool_used', { tool: 'clock' }); resume(); break;
+    case 'loseShovel': closeSheet(); P.st = Object.assign(GP.clone(P.st), { status: 'play' }); P.mode = 'shovel'; render(); toast('치울 아이템을 누르세요'); break;
+    case 'ad': showAd(d.r); break;
+    case 'dailyAd': showAd('daily'); break;
+    case 'adClose': adDone(); break;
+    case 'tutGarden': closeSheet(); S.area = 'yard'; show('garden'); setTimeout(() => coach($('#spot-pot .btn'), '흙 1로 첫 화분을 살려요', 'above'), 30); break;
+    case 'tutDeco': S.tut.deco = 1; save(); sheet(`<h2>화분 꾸미기</h2><p>복원한 곳은 모양을 고를 수 있어요. 언제든 바꿀 수 있고 무료예요.</p><div class="vars">${SPOTS.pot.vars.map((v, i) => `<button data-a="var" data-id="pot" data-v="${i + 1}" class="${S.spots.pot === i + 1 ? 'on' : ''}"><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${v[1]}"/></svg> ${v[0]}</button>`).join('')}</div><div class="acts"><button class="btn" data-a="level" data-n="3">세 번째 의뢰</button><button class="btn sub" data-a="tab" data-t="garden">정원 보기</button></div>`); break;
+    case 'area': S.area = d.id; save(); renderGarden(); break;
+    case 'restore': restore(d.id); break;
+    case 'spot': { const s = SPOTS[d.id]; if (!S.spots[d.id]) toast(S.lvl > s.at ? `${s.name}: 흙 ${s.cost}으로 복원` : `${s.name}: 의뢰 ${s.at} 뒤에 열려요`); else toast(s.name); break; }
+    case 'var': if (!S.spots[d.id]) break; S.spots[d.id] = +d.v; S.daily.restore = Math.max(S.daily.restore, 1); save(); track('decoration_equipped', { spot: d.id, variant: +d.v });
+      if ($('#veil').classList.contains('on') && CUR !== 'garden') { $$('#sheet .vars button').forEach(x => x.classList.toggle('on', x === b)); toast(SPOTS.pot.vars[+d.v - 1][0] + '(으)로 바꿨어요'); } else renderGarden(); break;
+    case 'equip': { const c = COS[d.id]; if (c.kind === 'deco') { const i = S.equip.deco.indexOf(c.id); if (i >= 0) S.equip.deco.splice(i, 1); else S.equip.deco.push(c.id); } else S.equip[c.kind] = S.equip[c.kind] === c.id ? '' : c.id; save(); track('decoration_equipped', { item: c.id }); renderGarden(); break; }
+    case 'buyTool': { const cost = d.id === 'shovel' ? 100 : 120; if (S.stamps < cost) break; S.stamps -= cost; S.tools[d.id]++; save(); toast(d.id === 'shovel' ? '삽 1개를 샀어요' : '시계 1개를 샀어요'); renderShop(); break; }
+    case 'buyCos': { const c = COS[d.id]; if (S.owned.includes(c.id)) break;
+      if (c.stamps) { if (S.stamps < c.stamps) break; S.stamps -= c.stamps; S.owned.push(c.id); save(); toast(c.name + ' 보관함에 넣었어요'); renderShop(); break; }
+      pendingBuy = c.id; buyConfirm(c.name, won(c.won), c.desc + '. 외형만 바뀌어요.', 'buyOk'); break; }
+    case 'buyOk': { const c = COS[pendingBuy]; if (c && !S.owned.includes(c.id)) { S.owned.push(c.id); track('purchase_completed', { item: c.id, won: c.won, simulated: true }); save(); } closeSheet(); toast('구매 완료 (시뮬레이션). 정원의 꾸미기 보관함에서 적용하세요'); renderShop(); break; }
+    case 'buyPass': buyConfirm('시즌 패스 유료 보상', won(PASS.won), `기간 ${PASS.days}일. 유료 줄 보상 8가지(외형 2종, 우표, 흙, 도구). 무료 줄은 그대로 받을 수 있어요.`, 'passOk'); break;
+    case 'passOk': S.pass.prem = true; track('purchase_completed', { item: 'season_pass', won: PASS.won, simulated: true }); save(); renderPass(); break;
+    case 'claimPass': { const k = d.k, t = PASS.tiers[+k.slice(1)]; if (S.pass.got.includes(k)) break; S.pass.got.push(k); give(k[0] === 'f' ? t.free : t.prem); save(); renderPass(); toast(rewardTxt(k[0] === 'f' ? t.free : t.prem) + ' 받음'); break; }
+    case 'daily': renderDaily(); break;
+    case 'claimM': { const m = MISSIONS.find(x => x.id === d.id); if (S.daily.got.includes(m.id) || S.daily[m.id] < m.goal) break; S.daily.got.push(m.id); give(m.rew); save(); renderDaily(); toast(rewardTxt(m.rew) + ' 받음'); break; }
+    case 'event': renderEvent(); break;
+    case 'claimEvent': if (S.event.merges >= EVENT.goal && !S.event.got) { S.event.got = true; give(['cos', 'wreath']); save(); renderEvent(); toast('꽃 리스를 받았어요'); } break;
+    case 'pass': renderPass(); break;
+    case 'set': S.set[d.k] = !S.set[d.k]; save(); applySettings(); renderSettings(); break;
+    case 'evlog': $('#evlog').innerHTML = `<div class="evlog">${S.ev.slice(-60).reverse().map(([t, n, p]) => new Date(t).toLocaleTimeString('ko-KR') + ' ' + n + ' ' + JSON.stringify(p)).join('\n')}</div>`; break;
+    case 'resetAsk': sheet('<h2>진행을 초기화할까요?</h2><p>별, 흙, 우표, 정원, 꾸미기가 모두 지워져요. 되돌릴 수 없어요.</p><div class="acts"><button class="btn" style="background:var(--rose)" data-a="resetOk">모두 지우기</button><button class="btn sub" data-a="close">취소</button></div>'); break;
+    case 'resetOk': S = fresh(); save(); closeSheet(); dailyCheck(); applySettings(); show('intro'); break;
+  }
+});
+$('#veil').addEventListener('click', e => { if (e.target.id === 'veil' && CUR !== 'play') closeSheet(); });
+window.addEventListener('error', e => track('app_crash', { msg: String(e.message).slice(0, 80) }));
+window.addEventListener('resize', () => tutor());
+
+// ───── 시작 ─────
+const tl = performance.now();
+dailyCheck(); applySettings();
+track('load_time_bucket', { ms: Math.round((performance.now() - tl) / 100) * 100 });
+if (!S.tut.intro) show('intro'); else show('map');
+window.__gp = { get S() { return S; }, P, GP, LEVELS, startLevel, show, AREAS };
+})();
+</script>
+</body>
+</html>

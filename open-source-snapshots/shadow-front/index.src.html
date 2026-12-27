@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>그림자 전선</title>
+<meta name="claude:search" content="그림자 전선은 가상의 반도에서 청람 공화국을 지휘해 흑요 연방과 싸우는 턴제 지도 전략 게임이다. 안개 낀 지도에서 요원을 침투시켜 정찰, 감청, 기밀 탈취, 파괴 공작을 하고, 위장 부대와 허위 교신으로 적을 속이며, 방첩으로 이중간첩을 가려낸다. 진녹색 작전 지도 위에 청색과 적색 영토가 칠해진 화면이며, 정보전과 첩보전을 다룬 리스크류 워게임이다.">
+<style>
+:root{color-scheme:dark;--bg:#16231d;--bg2:#1f3027;--paper:#efeadf;--paper2:#e2dccd;--ink:#1b1e1c;--mute:#5d625c;--blue:#2f7fb8;--blue2:#9cc8e8;--red:#a8323e;--red2:#e79aa1;--neu:#b9a670;--sea:#0f2c33;--line:#c9c2ae}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.5 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px;background:var(--paper2);color:var(--ink)}
+button:focus-visible,[data-act]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--blue);color:#fff}
+small{font-size:13px;opacity:.75}
+h1,h2{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0;line-height:1.05}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 16px;background:var(--bg2);border-bottom:1px solid #2c4237}
+header h1{font-size:26px;margin-right:auto}
+.stat{display:flex;flex-direction:column;line-height:1.1}.stat span{font-size:13px;opacity:.7}.stat b{font-size:19px}
+#hDocAll{font-size:13px;color:var(--red2)}#hLeak.hot{color:var(--red2)}
+header .btns{display:flex;gap:6px}header .btns button{background:transparent;color:var(--paper);border:1px solid #4a6155}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:0;max-width:1500px;margin:0 auto}
+.mapbox{padding:12px;position:sticky;top:0;align-self:start}
+#map{width:100%;height:auto;display:block;border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#map.pulse{animation:pl .6s ease}@keyframes pl{from{filter:brightness(1.5)}to{filter:none}}
+.sea{fill:var(--sea)}.waves path{fill:none;stroke:#1d4650;stroke-width:1.5}
+.landbase{fill:#3c4a3a}
+.rg{stroke:none;cursor:pointer;transition:fill .2s}
+.rg.o0{fill:#3a86bd}.rg.o1{fill:#9b3440}.rg.o-1{fill:#b19f6c}
+.rg.near{filter:brightness(1.18)}.rg:hover{filter:brightness(1.12)}
+.rg.fog{fill:#5a2a30}
+.hb{fill:transparent}.hl{stroke:#000;stroke-opacity:.25;stroke-width:4}.nohit{pointer-events:none}
+.bd{stroke:#efeadf;stroke-opacity:.45;stroke-width:1.5}
+.front{stroke:#f6f1e4;stroke-width:4;stroke-dasharray:10 6}
+.coast{fill:none;stroke:#d9d2bd;stroke-width:3}
+.isle{fill:#4a5a45;stroke:#d9d2bd;stroke-width:2}
+.selo{fill:none;stroke:#fff;stroke-width:7;pointer-events:none}
+.cap{stroke:#1b1e1c;stroke-width:1.5}.cap.o0{fill:#dbeefa}.cap.o1{fill:#ffd3d6}.cap.o-1{fill:#f3ead2}
+.hub line,.hub path{stroke:#f6f1e4;stroke-width:2.5;fill:none}
+.nm{font:700 19px 'IBM Plex Sans KR',sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#14211b;stroke-width:4px;pointer-events:none}
+.vl{font-size:11px;fill:#f6f1e4;text-anchor:middle;letter-spacing:2px;pointer-events:none}
+.tb{pointer-events:none}.tb rect{fill:#f6f1e4;stroke:#14211b;stroke-width:2}.tb text{font:700 17px 'IBM Plex Sans KR',sans-serif;text-anchor:middle;fill:#14211b}
+.tb.o1 rect{fill:#2a1416;stroke:#e79aa1}.tb.o1 text{fill:#ffd9dc}
+.tb.o1.rng rect{stroke-dasharray:5 3}.tb.o1.unk rect{fill:#3d2226;stroke:#7d5257}
+.tb.old{opacity:.6}.tb.cf rect{stroke:#ffcf33;stroke-width:3}
+.tb.o0 rect{fill:#e8f3fb;stroke:#1d5d8a}
+.rc rect{fill:var(--blue);stroke:#fff;stroke-width:1.5}.rc text{fill:#fff;font:700 13px sans-serif;text-anchor:middle}
+.tag{font:700 13px 'IBM Plex Sans KR',sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:3px;pointer-events:none}.tag.t1{fill:#ffb3b9}
+.ar{pointer-events:none}.ar line{stroke-width:5}.ar rect{stroke-width:2}.ar text{font:700 13px sans-serif;text-anchor:middle}
+.a0 line{stroke:#bfe2ff;marker-end:url(#ah0)}.a0 rect{fill:#1d5d8a;stroke:#bfe2ff}.a0 text{fill:#fff}
+.a1 line{stroke:#ff8a93;stroke-dasharray:9 6;marker-end:url(#ah1)}.a1 rect{fill:#3a0d12;stroke:#ff8a93}.a1 text{fill:#ffd9dc;font-size:11px}
+.a2 line{stroke:#d9d2bd;stroke-dasharray:3 6;marker-end:url(#ah2)}.a2 rect{fill:#333;stroke:#d9d2bd}.a2 text{fill:#fff}
+.mk0{fill:#bfe2ff}.mk1{fill:#ff8a93}.mk2{fill:#d9d2bd}
+.ag{cursor:pointer}.ag circle{fill:#14211b;stroke:#f6f1e4;stroke-width:2.5}.ag text{fill:#f6f1e4;font:700 12px sans-serif;text-anchor:middle;pointer-events:none}
+.ag.on circle{fill:#f6f1e4;stroke:#14211b}.ag.on text{fill:#14211b}
+.agmv{stroke:#f6f1e4;stroke-width:2;stroke-dasharray:2 5;pointer-events:none}
+aside{background:var(--paper);color:var(--ink);display:flex;flex-direction:column;min-height:calc(100vh - 62px);border-left:1px solid #2c4237}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 10px 0;background:var(--paper2);position:sticky;top:0;z-index:2}
+.tabs button{border-radius:10px 10px 0 0;background:transparent;font-weight:600;padding:0 4px}
+.tabs button.on{background:var(--paper);color:var(--ink);box-shadow:inset 0 3px 0 var(--blue)}
+#pane{padding:14px 16px 20px;flex:1}
+#pane h2{font-size:30px}#pane h3{font-size:15px;margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.rh{border-left:8px solid var(--neu);padding-left:10px}.rh.o0{border-color:var(--blue)}.rh.o1{border-color:var(--red)}.rh span{font-size:14px;color:var(--mute)}
+.big{display:flex;align-items:baseline;gap:10px;margin:12px 0}.big b{font:400 46px/1 'Black Han Sans',sans-serif}.big span{color:var(--mute);font-size:14px}
+.big.cf b{color:#a06a00}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stp{display:inline-flex;align-items:center;gap:4px}.stp button{width:44px;padding:0;font-size:20px;font-weight:700}.stp b{min-width:30px;text-align:center;font-size:18px}
+.mvrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--neu)}.dot.o0{background:var(--blue)}.dot.o1{background:var(--red)}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}.op span{font-size:14px;color:#3c403b}.op.col{grid-template-columns:minmax(0,1fr)}
+.op button small{margin-left:4px}
+.note{font-size:14px;color:var(--mute);margin:8px 0}
+.warn{font-size:14px;background:#fff1c2;border-left:4px solid #c99700;padding:8px 10px;border-radius:6px}
+.src,.log,.olist{list-style:none;margin:0;padding:0}.src li,.log li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+[data-act=sel]{cursor:pointer}
+.log li.kb{border-left:4px solid var(--blue);padding-left:8px}.log li.kwarn{border-left:4px solid var(--red);padding-left:8px}.log li.kag,.log li.kop{border-left:4px solid #555;padding-left:8px}
+.olist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.chip{margin:0 6px 6px 0}
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;background:#1b2a23;color:var(--paper);border-radius:12px;padding:10px}
+.docs b{display:block;font:400 30px/1 'Black Han Sans',sans-serif}.docs span{font-size:13px;opacity:.8}
+.agc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;cursor:pointer;background:#f7f3ea}.agc.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);cursor:default}
+.agh{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:8px;align-items:center}.agh i{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#14211b;color:#f6f1e4;display:grid;place-items:center;font-style:normal;font-weight:700}
+.agh span{font-size:13px;color:var(--mute)}
+.bar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--paper2);border-top:1px solid var(--line)}
+#spend{margin-right:auto;font-size:14px;color:var(--mute)}
+#go{background:var(--red);color:#fff;font-weight:700;padding:0 22px}
+.modal{position:fixed;inset:0;background:rgba(10,18,14,.82);display:none;place-items:center;padding:16px;z-index:10;overflow:auto}
+.modal.on{display:grid}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;max-width:720px;width:100%;padding:24px;max-height:calc(100vh - 32px);overflow:auto}
+#title{background:radial-gradient(ellipse at 30% 40%,#2a4a3a 0,#101b16 70%)}
+#title .card{background:transparent;color:var(--paper);text-align:left;max-width:760px}
+#title h1{font-size:clamp(48px,10vw,84px);color:#fff}
+#title .lead{font-size:18px;max-width:60ch;opacity:.92}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.sides div{border-radius:12px;padding:12px 14px}.sides .b{background:var(--blue)}.sides .r{background:var(--red)}.sides b{font-size:18px;display:block}
+.diff{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.diff button{background:#2c4237;color:var(--paper)}.diff button.on{background:var(--paper);color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}#startBtn{background:var(--red);color:#fff;font-weight:700;font-size:18px;padding:0 28px}.ghost{background:transparent;border:1px solid #8aa596;color:var(--paper)}
+#help h2,#end h2{font-size:34px;margin-bottom:8px}#help h3{margin:16px 0 4px;font-size:17px}#help p,#help li{font-size:15px}
+#end table{width:100%;border-collapse:collapse;margin:12px 0}#end th{text-align:left;font-weight:600;color:var(--mute);padding:6px 0;border-bottom:1px solid var(--line)}#end td{text-align:right;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}#toast.on{opacity:1}
+@media(max-width:899px){main{grid-template-columns:minmax(0,1fr)}.mapbox{position:static;padding:8px}aside{min-height:0;border-left:0}header h1{font-size:22px;width:100%}.stat b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header>
+  <h1>그림자 전선</h1>
+  <div class="stat"><span>턴</span><b id="hTurn">1 / 20</b></div>
+  <div class="stat"><span>예산</span><b><span id="hBud">0</span> <small id="hInc"></small></b></div>
+  <div class="stat"><span>검증된 기밀</span><b id="hDoc">0</b><span id="hDocAll"></span></div>
+  <div class="stat"><span>새어 나간 기밀</span><b id="hLeak">0</b></div>
+  <div class="stat"><span>점수</span><b id="hVp">0</b></div>
+  <div class="btns"><button data-help>규칙</button><button id="newBtn">새 게임</button></div>
+</header>
+<main>
+  <section class="mapbox"><svg id="map" viewBox="0 0 1000 700" role="img" aria-label="세력 지도"></svg></section>
+  <aside id="side">
+    <div class="tabs"><button data-tab="region">지역</button><button data-tab="agents">요원</button><button data-tab="orders" id="tabOrd">명령서</button><button data-tab="brief" id="tabBrief">브리핑</button></div>
+    <div id="pane"></div>
+    <div class="bar"><span id="spend"></span><button id="reset">명령 지우기</button><button id="go">작전 개시</button></div>
+  </aside>
+</main>
+<div id="title" class="modal on"><div class="card">
+  <h1>그림자 전선</h1>
+  <p class="lead">바란 반도는 두 나라로 갈라져 있다. 병력은 엇비슷하다. 이 전쟁은 누가 먼저 상대를 꿰뚫어 보느냐로 끝난다. 요원을 적지에 심고, 무전을 엿듣고, 가짜 정보로 상대를 흔들어라. 그리고 내 요원이 아직 내 편인지 늘 의심하라.</p>
+  <div class="sides"><div class="b"><b>청람 공화국</b>당신의 나라. 서쪽 7개 지역, 수도 청람성.</div><div class="r"><b>흑요 연방</b>컴퓨터가 지휘한다. 동쪽 7개 지역, 수도 흑요성.</div></div>
+  <div>난이도</div>
+  <div class="diff"><button data-diff="easy">쉬움</button><button data-diff="normal" class="on">보통</button><button data-diff="hard">어려움</button></div>
+  <div class="cta"><button id="startBtn">작전 시작</button><button class="ghost" data-help>규칙 읽기</button></div>
+</div></div>
+<div id="help" class="modal"><div class="card">
+  <h2>작전 교범</h2>
+  <h3>이기는 길은 셋</h3><ul><li><b>무력:</b> 흑요성을 점령한다.</li><li><b>정보:</b> 검증된 진본 기밀 문서 12건을 모은다.</li><li><b>점수:</b> 20턴이 끝났을 때 땅의 가치(●)와 진본 기밀 수를 더해 더 높은 쪽이 이긴다.</li></ul>
+  <h3>한 턴의 흐름</h3><p>적과 우리는 동시에 명령을 내리고, 작전 개시를 누르면 한꺼번에 처리된다. 순서는 요원 이동 → 공작·방첩 → 적 요원 적발 → 파괴 공작·기밀 탈취 → 병력 이동과 전투 → 징집. 남은 예산은 이월되고, 매 턴 차지한 땅의 가치만큼 예산이 들어온다.</p>
+  <h3>안개와 정보</h3><p>적 병력은 보이지 않는다. 국경에 맞닿은 적 지역은 넓은 범위(예: 3~9)로만 관측된다. 요원을 넣으면 정확해진다. 숫자 배지가 점선이면 추정, 흐리면 묵은 정보, 노란 테두리면 출처끼리 말이 다르다는 뜻이다.</p>
+  <h3>요원의 임무</h3><ul><li><b>정찰:</b> 그 지역 병력을 정확히, 이웃 지역도 대략 본다.</li><li><b>감청:</b> 그 지역과 이웃에서 나오는 적 명령을 이번 턴에 미리 듣는다(붉은 점선 화살표). 그쪽에서 오는 공격엔 방어가 크게 오른다.</li><li><b>기밀 탈취:</b> 매 턴 문서 1건, 적 수도에서는 2건.</li><li><b>파괴 공작:</b> 그 지역 병력 2를 없애고 수입을 끊는다. 가장 위험하다.</li></ul>
+  <h3>속임수</h3><ul><li><b>위장 부대:</b> 우리 지역이 실제보다 강해 보인다.</li><li><b>허위 교신:</b> 적이 감청하고 있으면 가짜 공격 명령을 듣게 한다. 적도 똑같이 한다. 감청 보고의 숫자가 출발지 병력과 맞는지 따져 보라.</li></ul>
+  <h3>방첩과 이중간첩</h3><p>적 땅에 오래 머물수록, 위험한 임무일수록 요원이 잡힌다. 방첩 2등급 이상인 곳에서 잡힌 요원은 이중간첩이 될 수 있다. 이중간첩은 아무 일 없다는 듯 거짓 병력 보고와 위조 문서를 보낸다. 요원 검증으로 가려낼 수 있고, 위조 문서는 그때 폐기된다. 기밀 승리는 검증된 문서만 센다.</p>
+  <h3>전투</h3><p>방어하는 쪽은 1.3배(수도 1.5배)로 싸우고, 운이 ±20% 섞인다. 이기면 남은 병력으로 땅을 차지한다. 중앙의 화담은 감청 기지라서 쥔 쪽이 이웃 적 지역의 명령을 듣는다.</p>
+  <div class="cta" style="margin-top:16px"><button id="helpClose">닫기</button></div>
+</div></div>
+<div id="end" class="modal"><div class="card"><h2 id="endH">결과</h2><p id="endWhy"></p><table id="endStats"></table><div class="cta"><button id="again" style="background:var(--red);color:#fff">다시 하기</button><button id="endMap">지도 보기</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+/*CORE*/
+/*AI*/
+/*APP*/
+</script>
+</body></html>

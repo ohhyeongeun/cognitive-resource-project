@@ -1,0 +1,55 @@
+{
+  "_note": "인류의 우주 진출 기록. 날짜·거리는 NASA 등 공개 자료 기준. kind: fact(확인된 사실), est(추정), plan(계획: 바뀔 수 있음).",
+  "probes": [
+    {"id": "voyager1", "name": "보이저 1호", "launch": "1977-09-05", "lon": 256.0, "lat": 35.0, "refDate": "2026-11-18", "refAu": 172.6, "auPerYear": 3.57,
+     "note": "2026년 11월 18일 지구에서 1광일(약 173.14 AU) 거리에 도달했다(NASA 발표). 2012년 8월 성간 공간에 들어섰다.", "source": "NASA, EarthSky 2026-11"},
+    {"id": "voyager2", "name": "보이저 2호", "launch": "1977-08-20", "lon": 289.6, "lat": -37.7, "refDate": "2026-11-18", "refAu": 151.3, "auPerYear": 3.25,
+     "note": "보이저 1호보다 약 32억 km 가까이 있다(2026년 11월 보도 기준). 2018년 11월 성간 공간에 들어섰다.", "source": "NASA, EarthSky 2026-11"},
+    {"id": "pioneer10", "name": "파이오니어 10호", "launch": "1972-03-03", "lon": 78.0, "lat": 3.0, "refDate": "2019-01-01", "refAu": 122.6, "auPerYear": 2.57,
+     "note": "2003년 1월 마지막 신호 이후 교신이 끊겼다. 위치는 속도로 외삽한 추정이다.", "source": "NASA 공개 궤적(추정)"},
+    {"id": "pioneer11", "name": "파이오니어 11호", "launch": "1973-04-06", "lon": 282.8, "lat": 14.9, "refDate": "2019-01-01", "refAu": 104.0, "auPerYear": 2.34,
+     "note": "1995년 교신이 끊겼다. 위치는 속도로 외삽한 추정이다.", "source": "NASA 공개 궤적(추정)"},
+    {"id": "newhorizons", "name": "뉴호라이즌스", "launch": "2006-01-19", "lon": 295.6, "lat": 0.5, "refDate": "2021-04-17", "refAu": 50.0, "auPerYear": 2.91,
+     "note": "2015년 7월 명왕성, 2019년 1월 아로코스를 지나 카이퍼대를 날고 있다. 2021년 4월 50 AU 통과 기준 외삽.", "source": "NASA/JHUAPL(추정 외삽)"}
+  ],
+  "crewedRecords": [
+    {"year": 1961, "date": "1961-04-12", "km": 327, "name": "보스토크 1호 (유리 가가린)", "approx": true},
+    {"year": 1965, "date": "1965-03-18", "km": 475, "name": "보스호트 2호", "approx": true},
+    {"year": 1966, "date": "1966-09-14", "km": 1370, "name": "제미니 11호", "approx": true},
+    {"year": 1968, "date": "1968-12-24", "km": 377000, "name": "아폴로 8호 (첫 달 궤도)", "approx": true},
+    {"year": 1970, "date": "1970-04-15", "km": 400171, "name": "아폴로 13호", "approx": false},
+    {"year": 2026, "date": "2026-04-06", "km": 406771, "name": "아르테미스 2호 (최대 252,756마일)", "approx": false}
+  ],
+  "milestones": [
+    {"date": "1957-10-04", "title": "스푸트니크 1호", "text": "인류 첫 인공위성이 궤도에 올랐다.", "stage": "leo", "kind": "fact"},
+    {"date": "1961-04-12", "title": "유리 가가린", "text": "사람이 처음으로 지구 궤도를 한 바퀴 돌았다.", "stage": "leo", "kind": "fact"},
+    {"date": "1969-07-20", "title": "아폴로 11호 달 착륙", "text": "닐 암스트롱과 버즈 올드린이 달 표면을 걸었다. 1972년까지 모두 12명이 달을 걸었다.", "stage": "moon", "kind": "fact"},
+    {"date": "1970-04-15", "title": "아폴로 13호", "text": "사고로 달 뒤편을 돌아 귀환하며 지구에서 400,171 km까지 갔다. 56년 동안 유인 최장거리 기록이었다.", "stage": "moon", "kind": "fact"},
+    {"date": "1971-04-19", "title": "살류트 1호", "text": "첫 우주정거장이 궤도에 올랐다.", "stage": "leo", "kind": "fact"},
+    {"date": "1972-12-14", "title": "아폴로 17호", "text": "사람이 달 표면을 떠난 마지막 날. 이후 아직 아무도 달에 내리지 않았다.", "stage": "moon", "kind": "fact"},
+    {"date": "1976-07-20", "title": "바이킹 1호", "text": "화성 표면에 처음으로 착륙해 사진을 보냈다.", "stage": "mars", "kind": "fact"},
+    {"date": "1977-09-05", "title": "보이저 1호 발사", "text": "목성·토성을 지나 지금은 가장 멀리 간 인공물이다.", "stage": "outer", "kind": "fact"},
+    {"date": "1990-04-24", "title": "허블 우주망원경", "text": "지구 저궤도에서 우주를 보는 눈이 생겼다.", "stage": "leo", "kind": "fact"},
+    {"date": "1998-11-20", "title": "국제우주정거장 첫 모듈", "text": "자랴 모듈 발사로 ISS 조립이 시작됐다.", "stage": "leo", "kind": "fact"},
+    {"date": "2000-11-02", "title": "ISS 상주 시작", "text": "이날부터 지금까지 사람이 늘 우주에 머물고 있다.", "stage": "leo", "kind": "fact"},
+    {"date": "2012-08-25", "title": "보이저 1호 성간 공간 진입", "text": "약 121 AU에서 태양권계면을 넘었다.", "stage": "interstellar", "kind": "fact"},
+    {"date": "2015-07-14", "title": "뉴호라이즌스 명왕성 근접", "text": "명왕성을 처음으로 가까이에서 찍었다.", "stage": "outer", "kind": "fact"},
+    {"date": "2019-01-03", "title": "창어 4호", "text": "달 뒷면에 처음으로 착륙했다.", "stage": "moon", "kind": "fact"},
+    {"date": "2021-12-25", "title": "제임스 웹 우주망원경 발사", "text": "지구에서 약 150만 km 떨어진 L2 근처에서 관측한다.", "stage": "moon", "kind": "fact"},
+    {"date": "2022-06-21", "title": "누리호 2차 발사 성공", "text": "한국이 독자 발사체로 위성을 궤도에 올렸다.", "stage": "leo", "kind": "fact"},
+    {"date": "2022-08-05", "title": "다누리 발사", "text": "한국의 첫 달 궤도선. 2022년 12월 달 궤도에 들어섰다.", "stage": "moon", "kind": "fact"},
+    {"date": "2026-04-06", "title": "아르테미스 2호 최장거리 기록", "text": "4명의 승무원이 달 뒤편을 돌며 아폴로 13호 기록을 넘었다. 최대 약 406,771 km.", "stage": "moon", "kind": "fact"},
+    {"date": "2026-11-18", "title": "보이저 1호 1광일", "text": "지구에서 빛으로 하루 걸리는 거리(약 259억 km)에 도달했다.", "stage": "interstellar", "kind": "fact"},
+    {"date": "2027-06-30", "title": "아르테미스 3호 (계획)", "text": "NASA는 2026년 3월, 3호를 2027년 지구 궤도 도킹 시험으로 바꾸고 유인 달착륙은 2028년을 목표로 한다고 발표했다. 일정은 바뀔 수 있다.", "stage": "moon", "kind": "plan"},
+    {"date": "2030-01-01", "title": "중국 유인 달착륙 (목표)", "text": "중국은 2030년 이전 유인 달착륙을 목표로 밝혔다. 일정은 바뀔 수 있다.", "stage": "moon", "kind": "plan"}
+  ],
+  "landmarks": [
+    {"id": "leo", "name": "국제우주정거장 고도", "km": 420, "stage": "leo", "kind": "fact", "text": "ISS는 약 400~420 km 높이에서 90여 분에 지구를 한 바퀴 돈다."},
+    {"id": "geo", "name": "정지궤도", "km": 35786, "stage": "leo", "kind": "fact", "text": "적도 위 35,786 km. 방송·기상 위성이 지구와 같은 속도로 돈다."},
+    {"id": "jwst", "name": "제임스 웹 망원경 (L2 근처)", "km": 1500000, "stage": "moon", "kind": "fact", "text": "태양-지구 L2 점 근처, 지구에서 약 150만 km."},
+    {"id": "heliopause", "name": "태양권계면 (보이저 1호 통과 지점)", "au": 121.6, "stage": "interstellar", "kind": "fact", "text": "태양풍이 성간 물질에 막히는 경계. 보이저 1호가 2012년 약 121.6 AU에서 넘었다. 방향에 따라 거리가 다르다."},
+    {"id": "lightday", "name": "1광일", "au": 173.14, "stage": "interstellar", "kind": "fact", "text": "빛이 하루 동안 가는 거리, 약 259억 km."},
+    {"id": "oort", "name": "오르트 구름 안쪽 경계", "au": 2000, "stage": "interstellar", "kind": "est", "text": "혜성의 고향으로 추정되는 영역. 실제로 관측된 적은 없고 2,000 AU 안팎으로 추정한다."},
+    {"id": "proxima", "name": "프록시마 센타우리", "au": 268142, "stage": "interstellar", "kind": "fact", "text": "태양 다음으로 가까운 별, 4.24광년. 보이저 1호 속도로 약 7만 5천 년 걸린다."}
+  ]
+}

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101a3a">
+<title>별빛 소포국</title>
+<meta name="claude:search" content="별빛 소포국은 밤마다 마을 우체국의 소포를 같은 색 배달 트럭에 실어 보내는 세로형 정렬 퍼즐 게임입니다. 더미 맨 위 소포를 눌러 트럭에 싣고, 맞는 트럭이 없으면 선반에 잠시 올려 두되 선반이 가득 차지 않게 순서를 짜야 합니다. 남색 밤하늘과 등불 빛깔의 소포, 배달할수록 불이 켜지는 마을이 있는 모바일 캐주얼 퍼즐로, 버스 잼이나 정렬 퍼즐 계열과 비슷합니다.">
+<style>
+:root{color-scheme:dark;--sky:#101a3a;--sky2:#1d2c63;--ink:#f4f1e8;--dim:#aab3d6;--lamp:#ffcf6b;--paper:#e8d2a6;--paper2:#c9a96f;--danger:#ff6b6b;--card:#1a2654;--line:#2f3f7d;
+--c0:#ffb84d;--c1:#ff6f61;--c2:#43d1a8;--c3:#5aa9ff;--c4:#a98bff;--c5:#ff8cc6;--c6:#b9e05a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 70% at 50% 0%,var(--sky2),var(--sky) 70%);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen{flex:1;display:none;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:56px}
+.bar h2{flex:1;margin:0;font-size:18px;font-weight:700;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#0c1430cc;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;font-size:15px}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#0c1430aa;border:1px solid var(--line)}
+.ico svg{width:22px;height:22px}
+.dust{width:16px;height:16px}
+/* 홈 */
+.town{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.town svg{width:100%;height:100%;display:block}
+.title{position:absolute;top:4%;left:0;right:0;text-align:center;pointer-events:none}
+.title h1{margin:0;font-size:clamp(34px,10vw,46px);line-height:1.05;letter-spacing:-.5px;color:var(--lamp);text-shadow:0 2px 0 #7a4b12,0 0 24px #ffcf6b55}
+.title p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.homebtns{padding:12px 16px 18px;display:grid;gap:10px}
+.big{background:linear-gradient(#ffd77f,#f3a93c);color:#3b2105;border-radius:20px;padding:16px;font-size:20px;font-weight:800;box-shadow:0 5px 0 #a8681a,0 10px 24px #0008;display:flex;flex-direction:column;align-items:center}
+.big small{font-size:13px;font-weight:600;opacity:.8}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #a8681a}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sub{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;position:relative}
+.sub svg{width:24px;height:24px}
+.dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+/* 게임 */
+.trucks{display:flex;gap:8px;padding:2px 12px 0;justify-content:center}
+.truck{flex:1;max-width:150px;position:relative;height:84px}
+.truck svg{width:100%;height:100%;overflow:visible}
+.truck.arrive{animation:arrive .32s ease-out}
+.truck.leave{animation:leave .25s ease-in forwards}
+@keyframes arrive{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes leave{to{transform:translateX(140%);opacity:0}}
+.queue{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--dim);padding:4px 0 2px;min-height:26px}
+.qchip{width:22px;height:16px;border-radius:5px;display:grid;place-items:center}
+.qchip svg{width:11px;height:11px}
+.shelfwrap{padding:4px 12px}
+.shelf{display:grid;gap:5px;background:#0b1230;border:1px solid var(--line);border-radius:14px;padding:6px;position:relative}
+.slot{aspect-ratio:1;border-radius:9px;background:#18224d;border:1px dashed #33447f;display:grid;place-items:center}
+.slot.warn{border:1.5px solid var(--danger);background:#3a1630}
+.shelf.danger{box-shadow:0 0 0 2px var(--danger),0 0 18px #ff6b6b66;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--danger),0 0 4px #ff6b6b33}}
+.slabel{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);padding:0 4px 3px}
+.board{flex:1;min-height:0;display:grid;align-content:center;gap:10px 8px;padding:8px 12px;overflow:hidden}
+.pile{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:3px;position:relative;padding-bottom:10px;border-radius:12px}
+.pile::after{content:"";position:absolute;bottom:2px;left:8%;right:8%;height:6px;border-radius:4px;background:#0a1028;box-shadow:0 1px 0 #2a3a76}
+.pile:disabled{opacity:1}
+.box{width:min(100%,calc(var(--bh,46px)*1.2));height:var(--bh,46px);border-radius:9px;flex:none;position:relative;display:grid;place-items:center;transition:transform .12s}
+.box svg{width:60%;height:60%}
+.box.top{box-shadow:0 0 0 2px #fff8,0 6px 14px #0009}
+.pile:active .box.top{transform:translateY(2px) scale(.97)}
+.box.hid{background:repeating-linear-gradient(45deg,#8a6a3a 0 6px,#7a5c30 6px 12px)!important}
+.box.hid::after{content:"?";font-weight:900;color:#f3e0b9;font-size:18px}
+.box.more{height:14px;font-size:11px;color:var(--dim);background:none}
+.hint .box.top{animation:hint 1s infinite}
+@keyframes hint{50%{box-shadow:0 0 0 4px var(--lamp),0 0 24px var(--lamp)}}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 14px 12px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;position:relative}
+.tool svg{width:22px;height:22px}
+.tool .n{position:absolute;top:-7px;right:-4px;background:var(--lamp);color:#3b2105;border-radius:99px;min-width:22px;height:22px;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.tool .n.buy{background:#3fd08f}
+.tool:disabled{opacity:.45}
+.fly{position:fixed;z-index:50;pointer-events:none;transition:transform .2s cubic-bezier(.3,.7,.3,1);border-radius:9px;display:grid;place-items:center}
+.fly svg{width:60%;height:60%}
+.pop{animation:pop .3s}
+@keyframes pop{40%{transform:scale(1.35)}}
+.toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#0c1430ee;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:700;z-index:70;pointer-events:none;opacity:0;transition:opacity .2s;max-width:86vw;text-align:center}
+.toast.on{opacity:1}
+/* 대화상자 */
+.modal{position:fixed;inset:0;background:#050918cc;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.on{display:flex}
+.sheet{background:linear-gradient(#22306a,#18234f);border:1px solid #3a4c92;border-radius:24px;padding:22px 18px 18px;width:min(380px,100%);max-height:88vh;overflow:auto;text-align:center;box-shadow:0 20px 60px #000a}
+.sheet h3{margin:0 0 6px;font-size:24px;color:var(--lamp)}
+.sheet p{margin:6px 0;color:var(--dim)}
+.sheet .big{margin-top:14px;width:100%}
+.ghost{margin-top:10px;width:100%;padding:13px;border-radius:16px;border:1px solid var(--line);background:#0e1636;font-weight:700}
+.reward{font-size:30px;font-weight:800;color:var(--lamp);display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0}
+.reward svg{width:28px;height:28px}
+.list{text-align:left;display:grid;gap:10px;margin-top:12px}
+.item{display:flex;gap:12px;align-items:center;background:#0f1838;border:1px solid var(--line);border-radius:14px;padding:12px}
+.item div{flex:1}
+.item b{display:block}
+.item small{color:var(--dim)}
+.item button{background:var(--lamp);color:#3b2105;border-radius:12px;padding:10px 12px;font-weight:800;min-width:84px;min-height:44px}
+.item button:disabled{background:#3a4673;color:#aab3d6}
+.badge{display:inline-block;font-size:11px;font-weight:800;color:#3b2105;background:#7fe0c0;border-radius:6px;padding:2px 6px;margin-bottom:6px}
+.sw{width:52px;height:30px;border-radius:99px;background:#3a4673;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:#3fd08f}
+.sw[aria-checked=true]::after{left:25px}
+.card{background:#f4ead4;color:#3a2a14;border-radius:14px;padding:14px;text-align:left;margin-top:12px;position:relative;font-size:15px;line-height:1.6}
+.card.lock{background:#2a3566;color:var(--dim);text-align:center}
+.card h4{margin:0 0 4px;font-size:16px}
+.stamp{position:absolute;top:10px;right:10px;width:44px;height:44px}
+.policy{text-align:left;font-size:14px;color:#d7dcf0}
+.policy h4{margin:14px 0 4px;color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.cal div{aspect-ratio:1;border-radius:10px;background:#0f1838;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}
+.cal .done{background:var(--lamp);color:#3b2105}
+.adsim{font-size:44px;font-weight:800;color:var(--lamp)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:700px){.truck{height:66px}.tool{min-height:50px}.bar{min-height:50px;padding:6px 14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 홈 -->
+  <section class="screen on" id="home">
+    <div class="bar">
+      <span class="pill" id="hCoins"></span>
+      <span style="flex:1"></span>
+      <button class="ico" id="bSettings" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+    </div>
+    <div class="town">
+      <div class="title"><h1>별빛 소포국</h1><p id="hProgress"></p></div>
+      <svg id="townSvg" viewBox="0 0 360 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    </div>
+    <div class="homebtns">
+      <button class="big" id="bPlay"></button>
+      <div class="row3">
+        <button class="sub" id="bDaily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>오늘의 배달<span class="dot hidden" id="dailyDot"></span></button>
+        <button class="sub" id="bCards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>엽서함</button>
+        <button class="sub" id="bShop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>상점</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 게임 -->
+  <section class="screen" id="game">
+    <div class="bar">
+      <button class="ico" id="bBack" aria-label="마을로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="gTitle"></h2>
+      <button class="ico" id="bRetry" aria-label="처음부터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <div class="trucks" id="trucks"></div>
+    <div class="queue" id="queue"></div>
+    <div class="shelfwrap"><div class="slabel"><span>임시 선반</span><span id="shelfCount"></span></div><div class="shelf" id="shelf"></div></div>
+    <div class="board" id="board"></div>
+    <div class="tools">
+      <button class="tool" id="tUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>되돌리기<span class="n"></span></button>
+      <button class="tool" id="tSlot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M12 9v6M9 12h6"/></svg>선반 한 칸<span class="n"></span></button>
+      <button class="tool" id="tMagnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3v9a6 6 0 0 0 12 0V3"/><path d="M6 7h4M14 7h4"/></svg>자석<span class="n"></span></button>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>/*CORE*/</script>
+<script>
+{
+const LEVELS = /*LEVELS*/;
+const BUILD = /*BUILD*/;
+const P = window.Parcel;
+const COL = ['#ffb84d', '#ff6f61', '#43d1a8', '#5aa9ff', '#a98bff', '#ff8cc6', '#b9e05a'];
+const DARK = ['#9a5a10', '#9c2d24', '#13775c', '#1f5aa8', '#5a3fb8', '#a83a78', '#5f7f16'];
+const DIST = ['별언덕', '등대마을', '솔숲길', '강가 골목', '보라 계단', '꽃시장', '달샘마을'];
+const SYM = [
+  '<path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.2L12 17.6 5.6 21.4l1.7-7.2L2 9.6 9 9z"/>',
+  '<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
+  '<circle cx="12" cy="12" r="8"/>',
+  '<path d="M12 2l9 10-9 10-9-10z"/>',
+  '<path d="M12 3l10 17H2z"/>',
+  '<circle cx="12" cy="7" r="4"/><circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><circle cx="12" cy="12" r="2.5"/>',
+  '<path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z"/>'
+];
+const sym = (c, fill) => `<svg viewBox="0 0 24 24" fill="${fill || '#fff'}" aria-hidden="true">${SYM[c]}</svg>`;
+const DUST = '<svg class="dust" viewBox="0 0 24 24" fill="#ffcf6b"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>';
+const $ = id => document.getElementById(id);
+const TEST = !!window.__TEST;
+
+// ---- 저장 ----
+const KEY = 'byeolbit-parcel.v1';
+const DEF = { lvl: 1, coins: 200, inv: { undo: 2, slot: 2, magnet: 2 }, sound: true, haptic: true, noAds: false, daily: {}, streak: 0, lastDaily: '', cards: [], stats: { wins: 0, fails: 0 } };
+let save;
+try { save = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { save = Object.assign({}, DEF); }
+save.inv = Object.assign({}, DEF.inv, save.inv);
+function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+// ---- 날짜 (기기 시간 기준) ----
+function today(off) { const d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dayIndex() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+
+// ---- 소리와 진동 ----
+let ac;
+function tone(f, d, type, vol, delay) {
+  if (!save.sound || TEST) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+const sfx = {
+  tap: () => tone(520, .06, 'triangle', .06),
+  load: n => tone([660, 784, 988][n % 3], .12, 'sine', .09),
+  shelf: () => tone(300, .1, 'square', .03),
+  depart: () => { tone(523, .15, 'sine', .07); tone(784, .2, 'sine', .07, .08); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .08, i * .1)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, .3, 'sine', .07, i * .14)),
+  bad: () => tone(160, .12, 'sawtooth', .04)
+};
+function buzz(ms) { if (save.haptic && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1600); }
+
+// ---- 마을 그림 ----
+function townSVG() {
+  const lit = save.lvl - 1, r = P.rng(4242);
+  let s = '<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22336e"/><stop offset="1" stop-color="#121c44"/></linearGradient><radialGradient id="mg"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#fff6d600"/></radialGradient></defs>';
+  for (let i = 0; i < 46; i++) { const x = r() * 360, y = r() * 200, z = r(); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(z * 1.3 + .3).toFixed(2)}" fill="#fff" opacity="${(.3 + z * .6).toFixed(2)}"/>`; }
+  const moon = save.cards.length >= 5;
+  s += `<circle cx="292" cy="70" r="46" fill="url(#mg)" opacity="${moon ? 1 : .5}"/><circle cx="292" cy="70" r="20" fill="#fff3c4"/><circle cx="300" cy="64" r="18" fill="#1d2c63" opacity="${moon ? 0 : .85}"/>`;
+  s += '<path d="M0 250 Q60 200 130 235 T260 220 T360 230 V420 H0z" fill="#17245a"/>';
+  s += '<path d="M0 300 Q90 255 180 290 T360 280 V420 H0z" fill="url(#hg)"/>';
+  // 장별 랜드마크 (그 장을 마치면 불이 켜진다)
+  const on = n => save.lvl > n * 10;
+  const w = (n, x, y, ww, hh) => `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="1.5" fill="${on(n) ? '#ffcf6b' : '#0b1230'}"/>`;
+  s += `<g><rect x="164" y="200" width="32" height="90" fill="#2b3b7a"/><path d="M160 202 L180 178 L200 202z" fill="#33468e"/><circle cx="180" cy="222" r="10" fill="${on(1) ? '#fff3c4' : '#0b1230'}" stroke="#4a5fae" stroke-width="2"/>${w(1, 173, 248, 14, 20)}</g>`;
+  s += `<g><rect x="22" y="196" width="18" height="70" fill="#e9e3d0"/><rect x="22" y="214" width="18" height="10" fill="#d1495b"/><rect x="22" y="238" width="18" height="10" fill="#d1495b"/><rect x="19" y="188" width="24" height="10" fill="#33468e"/>${on(2) ? '<path d="M31 192 L-20 170 L-20 214z" fill="#ffcf6b" opacity=".35"/>' : ''}${w(2, 26, 190, 10, 6)}</g>`;
+  s += `<path d="M60 318 Q110 290 160 318" stroke="${on(3) ? '#ffcf6b' : '#3a4c92'}" stroke-width="4" fill="none"/>${[70, 85, 100, 115, 130, 145].map(x => `<circle cx="${x}" cy="${318 - Math.sin((x - 60) / 100 * Math.PI) * 26}" r="2.6" fill="${on(3) ? '#ffcf6b' : '#26336a'}"/>`).join('')}`;
+  s += `<g><rect x="262" y="238" width="44" height="40" fill="#2b3b7a"/><path d="M258 240 A26 26 0 0 1 310 240z" fill="#3a4c92"/><path d="M286 222 L304 208" stroke="#7d8fd6" stroke-width="5"/>${w(4, 276, 254, 16, 12)}</g>`;
+  if (on(5)) s += '<path d="M200 40 l4 12 12 1-9 8 3 12-10-7-10 7 3-12-9-8 12-1z" fill="#ffcf6b"/>';
+  // 집 50채, 깬 스테이지만큼 창에 불이 켜진다
+  for (let i = 0; i < 50; i++) {
+    const row = Math.floor(i / 10), col = i % 10;
+    const x = 8 + col * 34.5 + (row % 2) * 12 + r() * 6, y = 300 + row * 24 + r() * 6, hw = 22 + r() * 8, hh = 20 + r() * 10;
+    s += `<g><rect x="${x.toFixed(1)}" y="${(y - hh).toFixed(1)}" width="${hw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${['#24346f', '#2a3b7c', '#1f2d63'][i % 3]}"/><path d="M${(x - 2).toFixed(1)} ${(y - hh).toFixed(1)} L${(x + hw / 2).toFixed(1)} ${(y - hh - 10).toFixed(1)} L${(x + hw + 2).toFixed(1)} ${(y - hh).toFixed(1)}z" fill="#33468e"/><rect x="${(x + hw / 2 - 4).toFixed(1)}" y="${(y - hh + 6).toFixed(1)}" width="8" height="8" rx="1" fill="${i < lit ? '#ffcf6b' : '#0b1230'}"/></g>`;
+  }
+  return s;
+}
+
+// ---- 화면 전환 ----
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function renderHome() {
+  $('hCoins').innerHTML = DUST + save.coins.toLocaleString('ko-KR');
+  const done = save.lvl > LEVELS.main.length;
+  $('bPlay').innerHTML = done ? '모든 배달 완료<small>오늘의 배달은 매일 바뀌어요</small>' : `${save.lvl}번째 밤 배달<small>${DIST[(save.lvl - 1) % 7]} · ${Math.ceil(save.lvl / 10)}장</small>`;
+  $('hProgress').textContent = `불 켜진 집 ${Math.min(50, save.lvl - 1)} / 50`;
+  $('townSvg').innerHTML = townSVG();
+  $('dailyDot').classList.toggle('hidden', !!save.daily[today()]);
+  $('bShop').classList.toggle('hidden', BUILD.monetization === 'off');
+  document.querySelector('.row3').style.gridTemplateColumns = BUILD.monetization === 'off' ? 'repeat(2,minmax(0,1fr))' : '';
+}
+
+// ---- 게임 진행 ----
+let G = null; // {L, st, mode:'main'|'daily', n}
+let busy = false;
+function startLevel(mode, n) {
+  const L = mode === 'daily' ? LEVELS.daily[n] : LEVELS.main[n - 1];
+  const lvl = { ...L, hidden: L.hidden.map(h => h.map(Boolean)) };
+  G = { L: lvl, st: P.start(lvl), mode, n, cont: 0 };
+  $('gTitle').textContent = mode === 'daily' ? '오늘의 배달' : `${n}번째 밤${L.hard ? ' · 어려운 배달' : ''}`;
+  show('game');
+  render(true);
+  if (mode === 'main' && n <= 3 && !TEST) setTimeout(() => tutorial(n), 250);
+}
+function truckSVG(t, k) {
+  if (!t) return `<svg viewBox="0 0 150 84"><text x="75" y="48" text-anchor="middle" fill="#55639a" font-size="13">오늘 배차 끝</text></svg>`;
+  const c = COL[t.c], d = DARK[t.c];
+  const slots = [0, 1, 2].map(i => `<rect class="${i < t.n ? 'filled' : ''}" data-s="${i}" x="${14 + i * 30}" y="22" width="26" height="26" rx="6" fill="${i < t.n ? c : '#0e1636'}" stroke="${i < t.n ? '#fff8' : d}" stroke-width="2"/>${i < t.n ? `<g transform="translate(${18 + i * 30} 26) scale(.75)" fill="#fff">${SYM[t.c]}</g>` : ''}`).join('');
+  return `<svg viewBox="0 0 150 84" role="img" aria-label="${DIST[t.c]} 트럭, ${t.n}/3"><rect x="6" y="12" width="102" height="46" rx="9" fill="${d}"/><rect x="6" y="12" width="102" height="10" rx="5" fill="${c}"/>${slots}<path d="M108 26 h22 l14 16 v16 h-36z" fill="${c}"/><rect x="116" y="30" width="16" height="12" rx="2" fill="#bfe3ff"/><circle cx="32" cy="62" r="9" fill="#0b1230" stroke="#556" stroke-width="3"/><circle cx="122" cy="62" r="9" fill="#0b1230" stroke="#556" stroke-width="3"/><g transform="translate(120 46) scale(.4)" fill="#fff">${SYM[t.c]}</g><text x="57" y="78" text-anchor="middle" fill="#c9d1f2" font-size="11">${DIST[t.c]}</text></svg>`;
+}
+function boxHTML(c, hid, top, extra) {
+  return `<div class="box${top ? ' top' : ''}${hid ? ' hid' : ''}" style="${extra || ''}background:${hid ? '' : `linear-gradient(${COL[c]},${DARK[c]})`}">${hid ? '' : sym(c)}</div>`;
+}
+let prevTruckIds = [];
+function render(fresh) {
+  const st = G.st;
+  // 트럭
+  $('trucks').innerHTML = st.active.map((t, k) => `<div class="truck${t && (fresh || !prevTruckIds.includes(t.id)) ? ' arrive' : ''}" data-k="${k}">${truckSVG(t, k)}</div>`).join('');
+  prevTruckIds = st.active.map(t => t && t.id);
+  const q = st.trucks.slice(st.next, st.next + 4);
+  $('queue').innerHTML = q.length ? '다음 트럭 ' + q.map(c => `<span class="qchip" style="background:${COL[c]}">${sym(c, '#0008')}</span>`).join('') + (st.trucks.length - st.next > 4 ? ` +${st.trucks.length - st.next - 4}` : '') : '남은 트럭 없음';
+  // 선반
+  const sh = $('shelf');
+  sh.style.gridTemplateColumns = `repeat(${st.shelfCap},minmax(0,1fr))`;
+  sh.innerHTML = Array.from({ length: st.shelfCap }, (_, i) => {
+    const c = st.shelf[i];
+    return `<div class="slot${i === st.shelfCap - 1 && c === undefined && st.shelf.length === st.shelfCap - 1 ? ' warn' : ''}" data-i="${i}">${c !== undefined ? boxHTML(c, false, false, 'width:100%;height:100%;') : ''}</div>`;
+  }).join('');
+  sh.classList.toggle('danger', st.shelf.length >= st.shelfCap - 1 && st.status === 'play');
+  $('shelfCount').textContent = `${st.shelf.length} / ${st.shelfCap}` + (st.shelf.length === st.shelfCap - 1 ? ' · 한 칸 남음' : '');
+  // 더미
+  const np = st.piles.length, cols = np <= 4 ? np : Math.ceil(np / 2);
+  const b = $('board');
+  b.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  const maxShow = np > 4 ? 5 : 6, rows = np > 4 ? 2 : 1;
+  // 판 높이에 맞춰 상자 크기를 정한다 (작은 화면에서도 넘치지 않게)
+  const H = b.clientHeight - 16 - (rows - 1) * 10, Wc = (b.clientWidth - 24 - (cols - 1) * 8) / cols;
+  if (H > 0) b.style.setProperty('--bh', Math.max(22, Math.min(52, (H / rows - 14 - 14) / maxShow - 3, Wc / 1.2)) + 'px');
+  b.innerHTML = st.piles.map((p, i) => {
+    const start = Math.max(0, p.length - maxShow);
+    let h = '';
+    for (let j = start; j < p.length; j++) h += boxHTML(p[j], st.hidden[i][j], j === p.length - 1);
+    if (start > 0) h = `<div class="box more">+${start}</div>` + h;
+    return `<button class="pile" data-p="${i}" ${p.length ? '' : 'disabled'} aria-label="${p.length ? (st.hidden[i][p.length - 1] ? '숨은 소포' : DIST[p[p.length - 1]] + ' 소포') + ', ' + p.length + '개' : '빈 자리'}">${h}</button>`;
+  }).join('');
+  // 도구
+  [['tUndo', 'undo'], ['tSlot', 'slot'], ['tMagnet', 'magnet']].forEach(([id, k]) => {
+    const n = save.inv[k], el = $(id).querySelector('.n');
+    el.textContent = n > 0 ? n : '+'; el.classList.toggle('buy', n <= 0);
+  });
+  $('tUndo').disabled = !st.hist.length || st.status !== 'play';
+  if (hintPile !== null) { const e = b.querySelector(`[data-p="${hintPile}"]`); if (e) e.classList.add('hint'); }
+}
+
+function rectOf(el) { return el ? el.getBoundingClientRect() : null; }
+function fly(fromRect, toEl, c, ms) {
+  return new Promise(res => {
+    if (TEST || !fromRect || !toEl) return res();
+    const to = toEl.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = 'fly';
+    f.style.cssText = `left:${fromRect.left}px;top:${fromRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px;background:linear-gradient(${COL[c]},${DARK[c]})`;
+    f.innerHTML = sym(c);
+    document.body.appendChild(f);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      f.style.transform = `translate(${to.left - fromRect.left}px,${to.top - fromRect.top}px) scale(${to.width / fromRect.width})`;
+    }));
+    setTimeout(() => { f.remove(); res(); }, ms || 200);
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, TEST ? 0 : ms));
+
+async function onPile(i) {
+  if (busy || !G || G.st.status !== 'play') return;
+  if (!P.canTap(G.st, i)) { sfx.bad(); return; }
+  busy = true;
+  hintPile = null;
+  const src = rectOf($('board').querySelector(`[data-p="${i}"] .box.top`));
+  const before = G.st.active.map(t => t && t.id);
+  const ev = P.tap(G.st, i);
+  sfx.tap(); buzz(8);
+  const first = ev[1];
+  // 1) 소포가 날아가는 모습
+  let dest = null;
+  if (first.t === 'load') { const tr = $('trucks').children[first.slot]; dest = tr && tr.querySelectorAll('rect[data-s]')[before[first.slot] === G.st.active[first.slot]?.id ? G.st.active[first.slot].n - 1 : 2]; }
+  else dest = $('shelf').children[Math.min(first.i, G.st.shelfCap - 1)];
+  await fly(src, dest, first.c, 190);
+  if (first.t === 'load') sfx.load(first.slot); else sfx.shelf();
+  // 2) 떠나는 트럭
+  const departs = ev.filter(e => e.t === 'depart');
+  if (departs.length) {
+    departs.forEach(e => { const tr = $('trucks').children[e.slot]; if (tr) { tr.querySelectorAll('rect[data-s]').forEach(r => r.setAttribute('fill', COL[e.c])); tr.classList.add('leave'); } });
+    sfx.depart(); buzz(20);
+    await wait(240);
+  }
+  render();
+  if (ev.some(e => e.t === 'pull')) $('trucks').querySelectorAll('rect.filled').forEach(r => r.parentNode.parentNode.classList.add('pop'));
+  busy = false;
+  after();
+}
+function after() {
+  const st = G.st;
+  if (st.status === 'win') return setTimeout(win, TEST ? 0 : 350);
+  if (st.status === 'lose') return setTimeout(lose, TEST ? 0 : 300);
+  if (G.mode === 'main' && G.n <= 2) showHint();
+}
+
+// ---- 튜토리얼과 힌트 ----
+let hintPile = null;
+function showHint() {
+  const s = P.solve(G.st, 20000);
+  hintPile = s.ok && s.path.length ? s.path[0] : null;
+  render();
+}
+const TUT = {
+  1: ['소포를 트럭에 실어 보내요', '더미 맨 위 소포를 누르면 같은 색 트럭에 실려요. 트럭이 세 개를 다 채우면 출발해요. 빛나는 더미부터 눌러 보세요.'],
+  2: ['맞는 트럭이 없을 때', '같은 색 트럭이 없으면 소포는 임시 선반에 올라가요. 그 색 트럭이 오면 선반에서 저절로 실려요.'],
+  3: ['선반을 가득 채우면 안 돼요', '선반이 꽉 차면 배달이 멈춰요. 위쪽의 다음 트럭 순서를 보고, 곧 올 색부터 꺼내세요. 막히면 아래 도구를 써도 돼요.']
+};
+function tutorial(n) {
+  if (save['tut' + n]) { if (n <= 2) showHint(); return; }
+  modal(`<h3>${TUT[n][0]}</h3><p>${TUT[n][1]}</p><button class="big" data-a="close">알겠어요</button>`, () => { save['tut' + n] = 1; store(); if (n <= 2) showHint(); });
+}
+
+// ---- 결과 ----
+function win() {
+  const st = G.st, perfect = st.used === 0 && G.cont === 0;
+  let gain, title, extra = '';
+  if (G.mode === 'daily') {
+    const d = today(), first = !save.daily[d];
+    gain = first ? 50 : 0;
+    if (first) {
+      save.streak = save.lastDaily === today(-1) ? save.streak + 1 : 1;
+      save.lastDaily = d; save.daily[d] = 1;
+      if (save.streak % 7 === 0) { gain += 150; extra = `<p>7일 연속 배달 보너스 +150</p>`; }
+    }
+    title = '오늘의 배달 완료';
+    extra += `<p>연속 배달 ${save.streak}일째</p>` + streakCal();
+  } else {
+    gain = 20 + (perfect ? 10 : 0) + (G.L.hard ? 30 : 0);
+    title = perfect ? '완벽한 배달' : '배달 완료';
+    if (G.n === save.lvl) save.lvl++;
+    if (G.n % 10 === 0 && !save.cards.includes(G.n / 10)) { save.cards.push(G.n / 10); extra = `<p>${G.n / 10}장 엽서가 도착했어요. 엽서함에서 볼 수 있어요.</p>`; }
+    if (perfect) extra = '<p>도구 없이 해냈어요 +10</p>' + extra;
+  }
+  save.coins += gain; save.stats.wins++; store();
+  sfx.win(); buzz([20, 40, 20]);
+  const next = G.mode === 'main' && G.n < LEVELS.main.length;
+  modal(`<h3>${title}</h3><p>${st.moves}번 만에 모두 실었어요</p><div class="reward">${DUST}+${gain}</div>${extra}
+    ${next ? `<button class="big" data-a="next">${G.n + 1}번째 밤으로</button>` : ''}<button class="ghost" data-a="home">마을로 돌아가기</button>`);
+  maybeInterstitial();
+}
+let winsSinceAd = 0;
+function maybeInterstitial() {
+  // 시뮬레이션: 8장 이후 3번 이길 때마다 전면 광고가 들어갈 자리를 알린다
+  if (BUILD.monetization !== 'sim' || save.noAds || G.mode !== 'main' || G.n < 8) return;
+  if (++winsSinceAd % 3 === 0) setTimeout(() => toast('여기에 전면 광고가 들어갈 자리예요 (시뮬레이션)'), 600);
+}
+function lose() {
+  save.stats.fails++; store();
+  sfx.lose(); buzz(60);
+  const price = 150;
+  modal(`<h3>선반이 가득 찼어요</h3><p>트럭에 맞지 않는 소포가 선반을 다 채웠어요.</p>
+    <button class="big" data-a="cont" ${save.coins < price ? 'disabled' : ''}>선반 두 칸 늘리고 이어하기<small>${DUST} ${price}</small></button>
+    ${BUILD.monetization === 'sim' ? '<button class="ghost" data-a="contad">광고 보고 이어하기 (시뮬레이션)</button>' : ''}
+    <button class="ghost" data-a="retry">처음부터 다시</button><button class="ghost" data-a="home">마을로</button>`);
+}
+function streakCal() {
+  let h = '<div class="cal">';
+  for (let i = 6; i >= 0; i--) { const d = today(-i); h += `<div class="${save.daily[d] ? 'done' : ''}">${d.slice(8)}</div>`; }
+  return h + '</div>';
+}
+function cont(viaAd) {
+  const go = () => { P.addSlot(G.st, 2); G.cont++; closeModal(); render(); };
+  if (viaAd) return adSim(go);
+  save.coins -= 150; store(); go();
+}
+
+// ---- 도구 ----
+const PRICE = { undo: 90, slot: 120, magnet: 180 };
+const TNAME = { undo: '되돌리기', slot: '선반 한 칸', magnet: '자석' };
+function useTool(k) {
+  if (busy || !G || G.st.status !== 'play') return;
+  if (save.inv[k] <= 0) return buyTool(k);
+  let ok = false;
+  if (k === 'undo') ok = P.undo(G.st);
+  if (k === 'slot') { if (G.st.shelfCap >= 9) return toast('선반은 아홉 칸까지 늘릴 수 있어요'); ok = P.addSlot(G.st, 1); }
+  if (k === 'magnet') { const ev = P.magnet(G.st); ok = !!(ev && ev.length); if (ok) sfx.depart(); }
+  if (!ok) return toast(k === 'undo' ? '되돌릴 수가 없어요' : '지금은 쓸 수 없어요');
+  save.inv[k]--; store(); buzz(15);
+  render(); after();
+}
+function buyTool(k) {
+  modal(`<h3>${TNAME[k]}</h3><p>${{ undo: '방금 한 수를 무릅니다.', slot: '이번 배달에서 선반을 한 칸 늘려요.', magnet: '맨 앞 트럭과 같은 색 소포를 어디서든 끌어와 채워요.' }[k]}</p>
+    <button class="big" data-a="buytool" data-k="${k}" ${save.coins < PRICE[k] ? 'disabled' : ''}>3개 사기<small>${DUST} ${PRICE[k]}</small></button>
+    ${BUILD.monetization === 'sim' ? `<button class="ghost" data-a="adtool" data-k="${k}">광고 보고 1개 받기 (시뮬레이션)</button>` : ''}<button class="ghost" data-a="close">닫기</button>`);
+}
+
+// ---- 상점 (시뮬레이션) ----
+const SHOP = [
+  { id: 'noads', name: '광고 없는 우체국', desc: '전면 광고가 사라져요. 보상형 광고는 원할 때만.', price: '₩3,900' },
+  { id: 'dust1', name: '별가루 한 주머니', desc: '별가루 1,200', price: '₩1,200' },
+  { id: 'kit', name: '야간 배달 꾸러미', desc: '별가루 2,500, 도구 각 5개', price: '₩5,900' }
+];
+function shop() {
+  modal(`<span class="badge">시뮬레이션 · 실제 결제 없음</span><h3>상점</h3><p>출시 때 넣을 상품 구성을 미리 보여 주는 화면이에요. 눌러도 돈은 나가지 않아요.</p>
+  <div class="list">${SHOP.map(s => `<div class="item"><div><b>${s.name}</b><small>${s.desc}</small></div><button data-a="buy" data-k="${s.id}" ${s.id === 'noads' && save.noAds ? 'disabled' : ''}>${s.id === 'noads' && save.noAds ? '보유 중' : s.price}</button></div>`).join('')}
+  <div class="item"><div><b>무료 별가루</b><small>광고 하나 보고 별가루 60</small></div><button data-a="adcoin">광고 보기</button></div></div>
+  <button class="ghost" data-a="close">닫기</button>`);
+}
+function buy(id) {
+  if (id === 'noads') save.noAds = true;
+  if (id === 'dust1') save.coins += 1200;
+  if (id === 'kit') { save.coins += 2500; ['undo', 'slot', 'magnet'].forEach(k => save.inv[k] += 5); }
+  store(); renderHome(); toast('시뮬레이션 구매 완료'); shop();
+}
+function adSim(done) {
+  let n = TEST ? 0 : 3;
+  modal(`<span class="badge">시뮬레이션</span><h3>보상형 광고 자리</h3><p>실제 앱에서는 여기서 광고가 나와요. 지금은 실제 광고가 없어요.</p><div class="adsim" id="adN">${n}</div>`);
+  const tick = () => { if (n <= 0) { closeModal(); done(); return; } $('adN').textContent = n; n--; setTimeout(tick, 1000); };
+  tick();
+}
+
+// ---- 엽서함 ----
+const CARDS = [
+  ['1장 · 별언덕 우체국', '시계탑에 불이 들어왔어요. 언덕 위 우체국장 할머니가 말해요. "밤 배달은 서두르면 꼭 하나를 빠뜨리지. 순서만 보면 돼."'],
+  ['2장 · 등대마을', '등대지기가 보낸 답장이에요. "올해 처음으로 바다 건너 편지가 제때 왔어요. 등대 불을 하나 더 켜 둘게요."'],
+  ['3장 · 강가 다리', '다리 위 가로등이 하나씩 켜졌어요. 포장이 낡아 무늬가 안 보이던 소포들도 결국 다 제 집을 찾았어요.'],
+  ['4장 · 천문대 언덕', '천문대 망원경이 다시 돌아가요. 연구원이 보낸 쪽지에는 "부품 세 상자, 정확히 받았습니다"라고만 적혀 있어요.'],
+  ['5장 · 달샘마을', '마을의 마지막 창에 불이 켜졌어요. 밤하늘에 큰 별 하나가 떠올라요. 내일 밤에도 소포는 와요.']
+];
+function cards() {
+  modal(`<h3>엽서함</h3><p>장을 마칠 때마다 마을에서 엽서가 와요.</p>${CARDS.map((c, i) => save.cards.includes(i + 1)
+    ? `<div class="card"><svg class="stamp" viewBox="0 0 24 24" fill="${COL[i]}">${SYM[i]}</svg><h4>${c[0]}</h4>${c[1]}</div>`
+    : `<div class="card lock">${i + 1}장을 마치면 도착해요</div>`).join('')}<button class="ghost" data-a="close">닫기</button>`);
+}
+
+// ---- 설정과 개인정보 ----
+function settings() {
+  const sw = (k, label) => `<div class="item"><div><b>${label}</b></div><button class="sw" role="switch" aria-checked="${!!save[k]}" aria-label="${label}" data-a="toggle" data-k="${k}" style="min-width:0;padding:0"></button></div>`;
+  modal(`<h3>설정</h3><div class="list">${sw('sound', '효과음')}${sw('haptic', '진동')}
+    <div class="item"><div><b>개인정보 처리방침</b><small>이 게임은 정보를 모으지 않아요</small></div><button data-a="policy">보기</button></div>
+    <div class="item"><div><b>진행 처음부터</b><small>기기에 저장된 기록을 지워요</small></div><button data-a="reset" style="background:#ff8f8f">지우기</button></div></div>
+    <p style="font-size:13px;margin-top:14px">별빛 소포국 ${BUILD.version}${BUILD.monetization === 'sim' ? ' · 체험판: 광고와 결제는 시뮬레이션' : ''}</p><button class="ghost" data-a="close">닫기</button>`);
+}
+function policy() {
+  modal(`<h3>개인정보 처리방침</h3><div class="policy">
+    <p>별빛 소포국(이하 "게임")은 이용자의 개인정보를 수집하거나 외부로 보내지 않습니다.</p>
+    <h4>기기에 저장하는 정보</h4><p>진행 단계, 별가루, 도구 개수, 설정, 오늘의 배달 기록만 이 기기 안에 저장합니다. 이 정보는 기기 밖으로 나가지 않으며 앱을 지우거나 설정에서 "진행 처음부터"를 누르면 지워집니다.</p>
+    <h4>권한</h4><p>위치, 연락처, 카메라, 마이크 같은 권한을 쓰지 않으며, 게임은 네트워크로 아무것도 보내지 않습니다. 진동은 설정에서 끌 수 있습니다.</p>
+    <h4>광고와 결제</h4><p>현재 버전에는 실제 광고나 결제가 없습니다. 앞으로 넣게 되면 이 방침을 먼저 고치고 알려 드립니다.</p>
+    <h4>아동</h4><p>게임은 누구나 즐길 수 있도록 만들었고 아동의 정보도 수집하지 않습니다.</p>
+    <h4>문의</h4><p>스토어 등록 정보에 적힌 개발자 이메일로 연락해 주세요.</p></div><button class="ghost" data-a="settings">뒤로</button>`);
+}
+
+// ---- 대화상자 ----
+let onClose = null;
+function modal(html, cb) { $('sheet').innerHTML = html; $('modal').classList.add('on'); onClose = cb || null; const f = $('sheet').querySelector('button'); if (f && !TEST) f.focus({ preventScroll: true }); }
+function closeModal() { $('modal').classList.remove('on'); const cb = onClose; onClose = null; if (cb) cb(); }
+$('sheet').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a, k = b.dataset.k;
+  if (a === 'close') closeModal();
+  else if (a === 'next') { closeModal(); startLevel('main', G.n + 1); }
+  else if (a === 'home') { closeModal(); goHome(); }
+  else if (a === 'retry') { closeModal(); startLevel(G.mode, G.n); }
+  else if (a === 'cont') cont(false);
+  else if (a === 'contad') cont(true);
+  else if (a === 'buytool') { save.coins -= PRICE[k]; save.inv[k] += 3; store(); closeModal(); render(); toast(`${TNAME[k]} 3개를 샀어요`); }
+  else if (a === 'adtool') adSim(() => { save.inv[k]++; store(); render(); toast(`${TNAME[k]} 1개를 받았어요`); });
+  else if (a === 'buy') buy(k);
+  else if (a === 'adcoin') adSim(() => { save.coins += 60; store(); renderHome(); toast('별가루 60을 받았어요'); });
+  else if (a === 'toggle') { save[k] = !save[k]; store(); b.setAttribute('aria-checked', save[k]); }
+  else if (a === 'policy') policy();
+  else if (a === 'settings') settings();
+  else if (a === 'reset') modal('<h3>정말 지울까요?</h3><p>진행, 별가루, 엽서가 모두 사라지고 되돌릴 수 없어요.</p><button class="big" data-a="reset2" style="background:linear-gradient(#ff9a9a,#e05555);box-shadow:0 5px 0 #8a2a2a">모두 지우기</button><button class="ghost" data-a="settings">그만두기</button>');
+  else if (a === 'reset2') { save = JSON.parse(JSON.stringify(DEF)); store(); closeModal(); goHome(); toast('처음부터 시작해요'); }
+});
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal' && G?.st?.status === 'play') closeModal(); });
+
+function goHome() { G = null; hintPile = null; show('home'); renderHome(); }
+
+// ---- 입력 ----
+$('board').addEventListener('click', e => { const p = e.target.closest('.pile'); if (p) onPile(+p.dataset.p); });
+$('bPlay').addEventListener('click', () => { if (save.lvl > LEVELS.main.length) return toast('오늘의 배달에 도전해 보세요'); startLevel('main', save.lvl); });
+$('bDaily').addEventListener('click', () => {
+  if (save.daily[today()]) return modal(`<h3>오늘 배달은 끝났어요</h3><p>내일 새 배달이 와요. 연속 ${save.streak}일째예요.</p>${streakCal()}<button class="ghost" data-a="close">닫기</button>`);
+  startLevel('daily', dayIndex() % LEVELS.daily.length);
+});
+$('bCards').addEventListener('click', cards);
+$('bShop').addEventListener('click', shop);
+$('bSettings').addEventListener('click', settings);
+$('bBack').addEventListener('click', goHome);
+$('bRetry').addEventListener('click', () => G && startLevel(G.mode, G.n));
+$('tUndo').addEventListener('click', () => useTool('undo'));
+$('tSlot').addEventListener('click', () => useTool('slot'));
+$('tMagnet').addEventListener('click', () => useTool('magnet'));
+
+// 안드로이드 뒤로 버튼 (Capacitor App 플러그인이 있을 때만)
+const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+if (CapApp) CapApp.addListener('backButton', () => {
+  if ($('modal').classList.contains('on')) { if (G?.st?.status === 'play' || !G) closeModal(); else goHome(); }
+  else if (G) goHome();
+  else CapApp.exitApp();
+});
+
+window.addEventListener('resize', () => { if (G && !busy) render(); });
+renderHome();
+window.__game = { get G() { return G; }, get save() { return save; }, startLevel, onPile, useTool, goHome, LEVELS, closeModal };
+}
+</script>
+</body>
+</html>

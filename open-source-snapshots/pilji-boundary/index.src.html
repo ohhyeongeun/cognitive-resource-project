@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>필지: 경계를 긋다</title>
+<meta name="claude:search" content="땅 주인들이 원하는 면적대로 격자 지도를 남김없이 나누는 지적 측량 퍼즐 게임. 100개 스테이지와 20개 장: 도로·하천·정형지, 환지·체비지·보류지, 지목·분할·합병·지적재조사. 실제 지적 제도를 담은 지적 노트, 모의 상점(무료 화폐 말뚝, 유료 화폐 인지, 보상형 광고, 광고 제거, 월정액, 테마 바꾸기 권한, 하트)을 포함한 출시 기획용 시제품.">
+
+
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eedf,#101813);--bg2:light-dark(#dbe3cc,#17221b);--card:light-dark(#fbfcf7,#1c2820);
+--ink:light-dark(#18241c,#e6eee4);--mute:light-dark(#566357,#9fb0a2);--line:light-dark(#c6d0b8,#2c3a30);
+--acc:#ff6b1a;--acc-ink:#fff;--ok:light-dark(#1f8a4c,#5fd08e);--bad:light-dark(#d23b2e,#ff7a6b);--star:#ffb400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scr{display:none;min-height:100%}.scr.on{display:block}
+h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+/* title */
+#title .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;min-height:100vh;padding:24px clamp(16px,4vw,56px);max-width:1240px;margin:0 auto}
+#title h1{font-size:clamp(48px,9vw,104px);letter-spacing:-.01em}
+#title h1 span{color:var(--acc)}
+#title .sub{font-size:clamp(17px,2vw,20px);color:var(--mute);margin:18px 0 28px;max-width:34em}
+#title .acts{display:flex;flex-wrap:wrap;gap:12px}
+#title .acts .btn{font-size:18px;padding:14px 26px}
+#heroMap{width:100%;aspect-ratio:1;max-width:620px;justify-self:center;transform:rotate(-3deg);filter:drop-shadow(0 24px 40px rgba(0,0,0,.25));border-radius:6px}
+.legend-mini{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;color:var(--mute);font-size:14px}
+@media(max-width:820px){#title .hero{grid-template-columns:1fr;min-height:0;padding-top:28px}#heroMap{max-width:440px;order:-1}}
+/* select */
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2px solid var(--line);background:var(--bg2);position:sticky;top:0;z-index:5}
+.top .t{font-family:"Black Han Sans",sans-serif;font-size:22px;flex:1}
+.top .stars{font-weight:900}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:8px}
+.ch{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.ch h2{font-size:26px}.ch p{margin:6px 0 14px;color:var(--mute);font-size:15px}
+.ch .rule{display:inline-block;font-size:13px;font-weight:700;background:var(--bg2);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.sts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.st{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:20px;line-height:1.1;min-height:52px}
+.st small{font-size:11px;color:var(--star);letter-spacing:1px;min-height:13px}
+.st:hover:not([disabled]){border-color:var(--acc)}
+.st[disabled]{opacity:.35;cursor:default}
+.st.cur{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.free{margin-top:16px;background:var(--ink);color:var(--bg);border-radius:16px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.free h2{font-size:26px;flex:1 1 220px}.free p{margin:4px 0 0;opacity:.8;font-size:15px;font-family:"Noto Sans KR",sans-serif}
+.free .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.free .btn:hover{border-color:var(--bg)}
+.free .lock{opacity:.8;font-size:14px}
+/* play */
+#play .top .t small{font-family:"Noto Sans KR";font-size:14px;color:var(--mute);margin-left:8px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;max-width:1240px;margin:0 auto;padding:16px;align-items:start}
+.boardBox{display:flex;justify-content:center}
+#board{touch-action:none;width:100%;max-width:min(680px,calc(100vh - 110px));aspect-ratio:1;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);cursor:crosshair;background:#dfe8c9}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.cost b{display:block;font-size:34px;font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.1}
+.cost span{font-size:13px;color:var(--mute)}
+.cost .tgt{font-size:13px;grid-column:1/-1;color:var(--mute)}
+.rules{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:700;background:var(--bg2);border-radius:999px;padding:3px 10px}
+.owners{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:10px}
+.own{display:flex;align-items:center;gap:6px;border:2px solid transparent;border-radius:10px;padding:5px 6px;font-weight:700;font-size:15px;min-height:44px;text-align:left}
+.own .sw{width:22px;height:22px;border-radius:6px;flex:none;border:2px solid #2b2118;display:grid;place-items:center;font-size:11px;color:#2b2118}
+.own.act{border-color:var(--acc)}
+.own.ok{color:var(--ok)}.own.bad{color:var(--bad)}
+.own .n{font-variant-numeric:tabular-nums}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools .btn{padding:8px 4px;font-size:14px;flex-direction:column;gap:2px}
+.tools .btn i{font-style:normal;font-size:18px;line-height:1}
+.msg{font-size:14px;color:var(--mute);min-height:1.5em}
+.msg.bad{color:var(--bad);font-weight:700}
+@media(max-width:900px){.game{grid-template-columns:1fr;padding:10px}#board{max-width:min(620px,100%)}.side{order:2}}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,16,12,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.sheet{background:var(--card);color:var(--ink);border-radius:20px;max-width:480px;width:100%;padding:24px;box-shadow:0 30px 60px rgba(0,0,0,.35);max-height:90vh;overflow:auto}
+.sheet h2{font-size:32px;margin-bottom:8px}
+.sheet p{margin:8px 0}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sheet .acts .btn{flex:1 1 120px}
+.bigstars{font-size:48px;letter-spacing:6px;color:var(--line);text-align:center;line-height:1.2}
+.bigstars .on{color:var(--star)}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin:12px 0}
+.res b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:28px}
+.res span{font-size:13px;color:var(--mute)}
+.rc{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;margin:14px 0}
+.rc canvas{width:64px;height:64px;border-radius:8px}
+.badge{display:inline-block;background:var(--acc);color:#fff;font-weight:900;font-size:13px;padding:2px 10px;border-radius:999px}
+ol.how{padding-left:1.3em;margin:8px 0}ol.how li{margin:4px 0}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;font-variant-numeric:tabular-nums}
+.tb th,.tb td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+.tb th{font-size:12px;color:var(--mute);font-weight:700}
+.tb td:first-child{text-align:left;font-weight:700}
+.tb .sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid #2b2118;vertical-align:-2px;margin-right:6px}
+.note{font-size:13px;color:var(--mute)}
+.wal{display:flex;gap:6px;align-items:center;font-weight:900;font-size:14px;flex-wrap:wrap}
+.wal .c{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.mock{background:#fff3c4;color:#5a4300;border:2px dashed #c9a227;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin:8px 0}
+.shop h3{font-size:16px;margin:16px 0 6px;font-family:"Noto Sans KR";font-weight:900}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+.item b{font-size:15px}.item span{font-size:13px;color:var(--mute);grid-column:1}.item .btn{grid-row:1/3;grid-column:2;min-height:40px;padding:6px 12px;font-size:14px}
+.notes .nt{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.notes .nt h4{margin:0 0 4px;font-size:15px}.notes .nt p{margin:0;font-size:14px}.notes .nt small{color:var(--mute);font-size:12px}
+.notes .nt.lock{opacity:.5}
+.fact{background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}.fact b{display:block;margin-bottom:2px}
+.adbox{aspect-ratio:16/9;border-radius:12px;background:repeating-linear-gradient(45deg,var(--bg2),var(--bg2) 12px,var(--card) 12px,var(--card) 24px);display:grid;place-items:center;text-align:center;font-weight:900;border:2px dashed var(--line);padding:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:40;display:none;max-width:90vw}
+#toast.on{display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#eBoard{touch-action:none;width:100%;max-width:min(640px,calc(100vh - 110px));aspect-ratio:1;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);cursor:crosshair;background:#dfe8c9}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg .btn{min-height:40px;padding:6px 12px;font-size:14px}.seg b{min-width:34px;text-align:center;font-size:20px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;margin:8px 0}
+.field input,.seg select,textarea.code{font:inherit;font-size:15px;font-weight:500;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:40px}
+textarea.code{width:100%;min-height:76px;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;resize:vertical}
+.probs{margin:8px 0;padding-left:20px;font-size:14px}.probs .ok{color:#1f8a4c}.probs .bad{color:#d23b2e}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.tabs .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.gi{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}.gi b{font-size:15px;display:block}.gi span{font-size:13px;color:var(--mute)}
+.gb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gb .btn{min-height:38px;padding:4px 12px;font-size:14px}
+.imp{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.btn.wide{width:100%;margin:4px 0;justify-content:flex-start}
+#boxSheet h3{font-size:16px;margin:16px 0 6px;font-weight:900}
+.free.work{background:var(--card);color:var(--ink);border:2px solid var(--line)}.free.work .btn{background:var(--card);color:var(--ink);border-color:var(--line)}.free.work .btn:hover{border-color:var(--ink)}
+@media(max-width:900px){#eBoard{max-width:min(620px,100%)}}
+/* p6:theme 화면 테마 (무료: auto·light·dark·hc / 권한: blue·old·night·sakura·hanji) */
+:root[data-ui=hc]{color-scheme:light;--bg:#fff;--bg2:#efefef;--card:#fff;--ink:#000;--mute:#262626;--line:#000;--acc:#b93a00;--acc-ink:#fff;--ok:#0a6b2e;--bad:#b00020;--star:#a86f00}
+:root[data-ui=blue]{color-scheme:dark;--bg:#0d2442;--bg2:#12305a;--card:#163a66;--ink:#e8f1ff;--mute:#a9c1e2;--line:#2c5288;--acc:#ffd23f;--acc-ink:#1a1400;--ok:#6be3a4;--bad:#ff8a80;--star:#ffd23f}
+:root[data-ui=old]{color-scheme:light;--bg:#efe3c6;--bg2:#e4d3ad;--card:#fbf4e2;--ink:#3b2a17;--mute:#6e5a40;--line:#cdb88f;--acc:#a8432a;--acc-ink:#fff;--ok:#3f7a3a;--bad:#b0302a;--star:#c98a12}
+:root[data-ui=night]{color-scheme:dark;--bg:#0b1210;--bg2:#111c18;--card:#15231e;--ink:#e3f5ec;--mute:#8fb3a3;--line:#24392f;--acc:#19d3a2;--acc-ink:#04140e;--ok:#5fe0a0;--bad:#ff7a6b;--star:#ffcf4a}
+:root[data-ui=sakura]{color-scheme:light;--bg:#fbeef2;--bg2:#f6dde5;--card:#fffafb;--ink:#3a1f2b;--mute:#7a5a66;--line:#ecc5d2;--acc:#d63f74;--acc-ink:#fff;--ok:#2f8a55;--bad:#c62f3f;--star:#e09a10}
+:root[data-ui=hanji]{color-scheme:light;--bg:#f3eee2;--bg2:#e8e0cd;--card:#fbf8f0;--ink:#151515;--mute:#55524a;--line:#cfc6b0;--acc:#b8322a;--acc-ink:#fff;--ok:#2e6b3f;--bad:#b8322a;--star:#b8322a}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;margin:8px 0}
+.tc{border:2px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.tc.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.tc .sw4{display:grid;grid-template-columns:repeat(4,1fr);height:34px;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,.18)}
+.tc b{font-size:14px}.tc small{font-size:12px;color:var(--mute);line-height:1.4}
+.tc .btn{min-height:40px;padding:4px 8px;font-size:13px;margin-top:auto}
+.hearts{font-size:30px;letter-spacing:4px;color:var(--bad);margin:4px 0;line-height:1.2}
+.pv{background:var(--acc);color:var(--acc-ink);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px;margin:8px 0}
+/* p6 모바일 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.btn,.st,.own{touch-action:manipulation}
+.field input,.seg select,textarea.code{font-size:16px}
+@supports(height:100svh){#board{max-width:min(680px,calc(100svh - 110px))}#eBoard{max-width:min(640px,calc(100svh - 110px))}.sheet{max-height:90svh}}
+@media(hover:none){.btn:hover{border-color:var(--line)}.btn.pri:hover{border-color:var(--acc);filter:none}.btn.on:hover{border-color:var(--ink)}.st:hover:not([disabled]){border-color:var(--line)}.st.cur:hover:not([disabled]){border-color:var(--acc)}}
+@media(max-width:900px){@supports(height:100svh){#board{max-width:min(620px,100%,calc(100svh - 120px))}#eBoard{max-width:min(620px,100%,calc(100svh - 120px))}}}
+@media(max-width:600px){
+ .top{flex-wrap:wrap;gap:6px 8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+ .top .t{font-size:19px;flex:1 1 0;line-height:1.2}
+ .top .btn{min-height:40px;padding:6px 10px;font-size:14px;border-radius:10px}
+ #select .top{position:relative}
+ #select .top .wal{order:3;flex:1 1 100%}
+ #select .top .btn:not(#bHome){order:4;flex:1 1 0;padding:6px 4px}
+ #play .top .t small{display:block;margin:2px 0 0;font-size:12px}
+ .wrap{padding:10px}
+ .chs{gap:10px}.ch{padding:14px}.ch h2{font-size:22px}
+ .sts{gap:6px}.st{font-size:17px;border-radius:10px;min-height:44px}
+ .free{padding:14px;border-radius:14px}.free h2{font-size:22px;flex-basis:100%}.free .btn{flex:1 1 auto}
+ .game{padding:8px;gap:10px}
+ .side{gap:10px}.side .tools{order:-1}
+ .panel{padding:10px;border-radius:14px}
+ .cost b{font-size:26px}
+ .tools{gap:6px}.tools .btn{min-height:54px;font-size:13px;padding:6px 2px}
+ .owners{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+ .modal{align-items:flex-end;padding:0}
+ .sheet{border-radius:20px 20px 0 0;max-width:none;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+ .sheet h2{font-size:26px}
+ .item{padding:8px 10px}
+ .res b{font-size:24px}.bigstars{font-size:40px}
+ #title .hero{padding:20px 16px calc(24px + env(safe-area-inset-bottom));gap:18px}
+ #title .acts .btn{flex:1 1 100%}
+ #heroMap{max-width:min(78vw,360px)}
+ #toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){.top .btn{font-size:13px}.thg{grid-template-columns:1fr 1fr}}
+@media(max-height:500px) and (orientation:landscape){.game{grid-template-columns:minmax(0,1fr) minmax(0,300px)}.side .tools{order:0}#board,#eBoard{max-width:calc(100vh - 70px)}.top{position:relative}}
+</style>
+</head>
+<body>
+<section id="title" class="scr on">
+  <div class="hero">
+    <div>
+      <h1>필지<span>:</span><br>경계를 긋다</h1>
+      <p class="sub">신도시 예정지의 측량사가 되어, 땅 주인들이 원하는 면적대로 땅을 남김없이 나누세요. 길에 닿지 않는 땅은 안 되고, 경계선은 짧을수록 좋습니다.</p>
+      <div class="acts">
+        <button class="btn pri" id="bStart">측량 시작</button>
+        <button class="btn" id="bHow">규칙 보기</button>
+      </div>
+      <div class="legend-mini"><span>100개 스테이지 · 20개 장</span><span>마우스와 터치 지원</span><span id="tStars"></span></div>
+    </div>
+    <canvas id="heroMap" width="620" height="620" aria-label="완성된 지적도 예시"></canvas>
+  </div>
+</section>
+
+<section id="select" class="scr">
+  <div class="top"><button class="btn" id="bHome" aria-label="처음 화면">←</button><div class="t">측량 대장</div><div class="stars" id="sStars"></div><div class="wal" id="wal"></div><button class="btn" id="bNotes">지적 노트</button><button class="btn pri" id="bShop">상점</button><button class="btn" id="bTheme">테마</button><button class="btn" id="bMute" aria-label="소리 켜고 끄기">소리 켬</button></div>
+  <div class="wrap">
+    <div class="chs" id="chs"></div>
+    <div class="free" id="freeBox"></div>
+    <div class="free work" id="workBox"></div>
+  </div>
+</section>
+
+<section id="play" class="scr">
+  <div class="top"><button class="btn" id="bBack" aria-label="스테이지 목록">←</button><div class="t" id="pTitle"></div><button class="btn" id="bSkip" title="인지로 이 판 건너뛰기">건너뛰기</button><button class="btn" id="bRule">규칙</button></div>
+  <div class="game">
+    <div class="boardBox"><canvas id="board" aria-label="측량 지도"></canvas></div>
+    <div class="side">
+      <div class="panel cost">
+        <div><b id="cNow">0</b><span id="lNow">지금 측량비</span></div>
+        <div><b id="cRef">0</b><span id="lRef">기준 측량비</span></div>
+        <div class="tgt" id="cTgt"></div>
+      </div>
+      <div class="panel">
+        <div class="rules" id="pRules"></div>
+        <div class="owners" id="owners"></div>
+        <p class="msg" id="msg"></p>
+      </div>
+      <div class="tools">
+        <button class="btn" id="tErase" title="지우개 (E)"><i>⌫</i>지우개</button>
+        <button class="btn" id="tUndo" title="되돌리기 (Z)"><i>↶</i>되돌리기</button>
+        <button class="btn" id="tHint" title="힌트 (H)"><i>?</i><span id="hintN">힌트 3</span></button>
+        <button class="btn" id="tReset" title="처음부터 (R)"><i>↺</i>처음부터</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="edit" class="scr">
+  <div class="top"><button class="btn" id="eBack" aria-label="측량 대장">←</button><div class="t">지도 공방</div><button class="btn" id="eGal">내 지도</button></div>
+  <div class="game">
+    <div class="boardBox"><canvas id="eBoard" aria-label="만드는 지도"></canvas></div>
+    <div class="side">
+      <div class="panel">
+        <div class="field">지도 크기<div class="seg" id="eSize"></div></div>
+        <div class="field">도구<div class="seg" id="eTool"></div></div>
+        <div id="eMk">
+          <div class="field">표지 면적<div class="seg"><button class="btn" id="eAm" aria-label="면적 줄이기">−</button><b id="eArea">4</b><button class="btn" id="eAp" aria-label="면적 늘리기">+</button></div></div>
+          <div class="field">표지 모양과 지목<div class="seg"><button class="btn" id="eRect">모양 자유</button><select id="eJ" aria-label="지목"></select></div></div>
+        </div>
+        <p class="note" id="eHelp"></p>
+      </div>
+      <div class="panel">
+        <label class="field">지도 이름<input id="eName" maxlength="20" placeholder="예: 강가 마을" autocomplete="off"></label>
+        <label class="field">만든 이 (별명, 실명은 적지 마세요)<input id="eBy" maxlength="12" placeholder="익명 측량사" autocomplete="off"></label>
+        <ul class="probs" id="eProbs"></ul>
+        <div class="seg"><button class="btn" id="eAuto">자동 검사</button><button class="btn" id="eTest">직접 풀어 보기</button></div>
+        <div class="seg" style="margin-top:8px"><button class="btn pri" id="eSave">저장하고 코드 만들기</button><button class="btn" id="eNew">새로 만들기</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="mRule" role="dialog" aria-modal="true"><div class="sheet" id="ruleSheet"></div></div>
+<div class="modal" id="mClear" role="dialog" aria-modal="true"><div class="sheet" id="clearSheet"></div></div>
+<div class="modal" id="mShop" role="dialog" aria-modal="true" aria-label="상점"><div class="sheet shop" id="shopSheet"></div></div>
+<div class="modal" id="mAd" role="dialog" aria-modal="true" aria-label="광고 자리"><div class="sheet" id="adSheet"></div></div>
+<div class="modal" id="mNotes" role="dialog" aria-modal="true" aria-label="지적 노트"><div class="sheet notes" id="notesSheet"></div></div>
+<div class="modal" id="mBox" role="dialog" aria-modal="true"><div class="sheet" id="boxSheet"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>/*CORE*/</script>
+<script>/*GENLIB*/</script>
+<script>
+{
+const {T,check,nbrs,rng,growSolve}=ParcelCore;const C=ParcelCore;
+const LV=/*LEVELS*/;
+const CH=[
+ {name:'1장 첫 측량',rule:'기본 규칙',desc:'표지의 숫자만큼, 한 덩어리로, 빈틈없이 나눕니다.',names:['첫 말뚝','네 집','넓어진 들','다섯 이웃','빈틈없이']},
+ {name:'2장 길을 내다',rule:'+ 도로 · 맹지 금지',desc:'모든 필지는 도로에 한 변 이상 닿아야 합니다.',names:['한길','갈림길','골목 끝','맹지는 안 돼','큰길가']},
+ {name:'3장 물길',rule:'+ 하천',desc:'하천은 칠할 수 없고 땅을 갈라 놓습니다.',names:['둠벙','연못가','개울','굽은 물길','다리 건너']},
+ {name:'4장 반듯한 땅',rule:'+ 정형지',desc:'네모 표지의 필지는 직사각형이어야 합니다.',names:['정형지','상가 부지','신도시 1블록','신도시 2블록','준공 측량']},
+ {name:'5장 재개발: 환지',rule:'+ 환지 · 조응',desc:'새 도로가 난 동네의 옛 땅을 반듯한 획지로 다시 나눠 줍니다. 원래 자리에 가까울수록 좋아요.',names:['첫 환지','골목 정비','마을 정비','새 길이 나면','구획 정리']},
+ {name:'6장 체비지와 보류지',rule:'+ 체비지 · 보류지',desc:'사업비를 댈 체비지와 공공시설용 보류지까지 떼어 줍니다.',names:['체비지','사업비','공원 부지','학교 부지','환지 처분']},
+ {name:'7장 지목과 접도',rule:'+ 지목',desc:'필지마다 지목이 붙습니다. 건물이 서는 땅만 도로에 닿으면 돼요.',names:['대지와 밭','과수원 옆','공장 부지','학교 가는 길','주유소 사거리']},
+ {name:'8장 지목 부호',rule:'+ 지목 · 정형지',desc:'지적도에는 지목을 한 글자로 적어요. 네 가지는 둘째 글자를 써요.',names:['첫 글자','공장은 장','주차는 차','하천은 천','유원지는 원']},
+ {name:'9장 분할과 부번',rule:'+ 분할 · 부번',desc:'큰 땅을 여러 필지로 나누고, 나뉜 필지가 받는 지번을 확인합니다.',names:['분할 신청','부번 붙이기','상속 분할','택지 분양','분할 측량'],lot:'split'},
+ {name:'10장 합병',rule:'+ 합병',desc:'작은 필지들을 통째로 묶어 큰 필지로 합칩니다. 경계는 새로 긋지 않아요.',names:['두 필지를 하나로','담장 허물기','이웃 땅 사기','선순위 지번','합병 정리']},
+ {name:'11장 합병의 조건',rule:'+ 합병 · 같은 지목',desc:'지목이 다른 땅끼리는 합병할 수 없어요.',names:['논과 밭','대지 모으기','같은 지목끼리','소유자 확인','합병 불가 사유']},
+ {name:'12장 축척 1/600',rule:'+ 큰 지도',desc:'더 세밀한 9×9 지도에서 많은 필지를 나눕니다.',names:['세밀한 도면','도시 지역','시가지','경계점 좌표','도심 블록']},
+ {name:'13장 물가의 경계',rule:'+ 지목 · 하천',desc:'하천과 구거가 흐르는 땅에서 지목에 맞게 경계를 정합니다.',names:['구거','유지','하천 부지','최대만수위','제방 위']},
+ {name:'14장 지적재조사',rule:'+ 재조사 · 조정금',desc:'지적도와 실제 땅이 어긋난 동네의 경계를 현실 경계에 맞춰 다시 정합니다.',names:['어긋난 지적도','울타리 너머','경계 협의','조정금','새 지적도'],fl:'jae'},
+ {name:'15장 도시개발사업',rule:'+ 체비지 · 새 본번',desc:'도시개발사업을 환지 방식으로 마치고, 확정측량으로 새 본번을 매깁니다.',names:['개발 계획','환지 계획','체비지 매각','지적확정측량','새 본번'],lot:'bon'},
+ {name:'16장 등록전환',rule:'+ 지목 · 임야',desc:'임야대장에 있던 산자락을 토지대장과 지적도로 옮겨 등록합니다.',names:['산 번지','임야도에서 지적도로','산자락 택지','개간','등록전환 측량'],lot:'san'},
+ {name:'17장 분할과 합병',rule:'+ 합병 · 큰 지도',desc:'잘게 나뉜 넓은 땅을 다시 묶어 정리합니다.',names:['토지 정리','큰 합병','두 마을','선순위 지번 2','정리 완료']},
+ {name:'18장 공공시설',rule:'+ 체비지 · 보류지',desc:'공원, 학교, 공영주차장 자리를 남기며 큰 동네를 환지합니다.',names:['어린이공원','주민센터','학교 용지','공영주차장','완공'],lot:'bon'},
+ {name:'19장 측량사 시험',rule:'규칙 종합',desc:'지금까지의 규칙이 섞여 나옵니다. 판마다 규칙 칩을 확인하세요.',names:['1교시','2교시','3교시','4교시','실기'],lot:'bon'},
+ {name:'20장 국토의 경계',rule:'규칙 종합',desc:'가장 크고 어려운 지도들. 마지막 지적도를 완성하세요.',names:['북서에서','남동으로','마지막 환지','국토 한 장','측량 완료'],lot:'bon'}];
+const JN={'대':'대','전':'전','답':'답','과':'과수원','목':'목장용지','임':'임야','장':'공장용지','학':'학교용지','창':'창고용지','차':'주차장','주':'주유소용지'};
+const JCOL={'대':'#f3c9a6','전':'#e3eb9e','답':'#b6dfc6'};
+// 지적 노트: 실제 제도에서 가져온 사실(요지). 법령은 바뀔 수 있으니 출처와 함께 적음
+const NOTES=[
+ {t:'필지와 지적공부',b:'필지는 지번이 붙는 땅의 등록 단위예요. 지적공부에는 필지마다 소재, 지번, 지목, 면적, 경계(또는 좌표)를 등록해요. 지적공부에는 토지대장, 임야대장, 공유지연명부, 대지권등록부, 지적도, 임야도, 경계점좌표등록부가 있어요.',s:'공간정보의 구축 및 관리 등에 관한 법률'},
+ {t:'도로라는 지목',b:'도로도 28가지 지목 가운데 하나예요. 일반 공중의 교통에 쓰이는 땅이나 2필지 이상에 드나드는 통로가 도로이고, 아파트나 공장처럼 한 단지 안의 통로는 도로 지목이 아니에요.',s:'같은 법 시행령 제58조'},
+ {t:'하천과 구거',b:'하천은 자연의 물이 흐르는 땅, 구거는 용수나 배수를 위한 작은 수로와 둑의 땅이에요. 유지(溜池)는 물이 고이는 저수지나 연못 땅이에요.',s:'같은 법 시행령 제58조'},
+ {t:'면적',b:'면적은 지적공부에 등록한 필지의 수평면 넓이예요. 보통 1㎡ 단위로 정하고, 1필지가 1㎡보다 작으면 1㎡로 해요.',s:'같은 법, 시행령 제60조'},
+ {t:'환지',b:'환지는 사업 전 땅(종전 토지) 대신 사업 후 땅을 나눠 주는 방식이에요. 새 땅은 위치, 지목, 면적, 이용 상황 등이 종전 토지와 맞도록(조응) 정하는 것이 원칙이에요. 도로 등으로 줄어든 비율을 감보율이라고 해요.',s:'도시개발법 환지 방식 일반'},
+ {t:'체비지와 보류지',b:'보류지는 사업 시행자가 환지로 정하지 않고 남겨 두는 땅이고, 그중 사업비를 마련하려고 파는 땅이 체비지예요. 공원·학교 같은 공공시설 용지는 보류지로 남겨요.',s:'도시개발법 환지 방식 일반'},
+ {t:'지목 28가지',b:'전, 답, 과수원, 목장용지, 임야, 광천지, 염전, 대, 공장용지, 학교용지, 주차장, 주유소용지, 창고용지, 도로, 철도용지, 제방, 하천, 구거, 유지, 양어장, 수도용지, 공원, 체육용지, 유원지, 종교용지, 사적지, 묘지, 잡종지. 한 필지에는 지목 하나만 붙이고(1필1목), 주된 용도로 정하며, 잠깐 쓰는 용도로는 바꾸지 않아요. 건축법은 건축물의 대지가 2m 이상 도로에 접해야 한다고 정해요.',s:'시행령 제58조, 건축법 제44조'},
+ {t:'지목 부호',b:'지적도와 임야도에는 지목을 한 글자로 적어요. 대부분 첫 글자(대, 전, 임)를 쓰지만 공장용지는 장, 주차장은 차, 하천은 천, 유원지는 원처럼 둘째 글자를 써요. 토지대장에는 지목 이름을 그대로 적어요.',s:'같은 법 시행규칙(지목의 표기방법)'},
+ {t:'지번과 분할',b:'지번은 아라비아숫자로 쓰고 본번과 부번을 "-"로 이어요(예: 123-4). 북서쪽에서 남동쪽으로 차례로 매겨요. 땅을 나누면 한 필지는 분할 전 지번을 쓰고, 나머지는 그 본번의 마지막 부번 다음 번호를 받아요. 건물이 있는 필지에 분할 전 지번을 먼저 줘요.',s:'시행령 제56조'},
+ {t:'합병과 지번',b:'합병하면 합병 대상 지번 가운데 선순위 지번을 새 지번으로 써요. 건물이 있는 필지의 지번을 신청하면 그 지번을 써요. 면적은 합병 전 면적을 더하기만 하므로 새로 측량하지 않고, 필요 없어진 경계만 지워요.',s:'시행령 제56조, 토지이동 일반'},
+ {t:'합병할 수 없는 땅',b:'지번부여지역, 지목, 소유자 가운데 하나라도 다르면 합병을 신청할 수 없어요. 허용되지 않는 등기가 있거나, 지적도와 임야도의 축척이 서로 다른 경우 등도 안 돼요.',s:'같은 법 제80조'},
+ {t:'축척과 끝수',b:'지적도 축척은 1/500, 1/600, 1/1000, 1/1200, 1/2400, 1/3000, 1/6000의 7가지, 임야도는 1/3000과 1/6000의 2가지예요. 축척 1/600 지역과 경계점좌표등록부 지역은 면적을 0.1㎡ 단위로 정해요. 끝수가 딱 0.5면 앞자리가 짝수일 때 버리고 홀수일 때 올려요(오사오입).',s:'시행령 제60조, 시행규칙'},
+ {t:'땅의 경계를 정하는 기준',b:'붙은 땅의 높낮이 차이가 없으면 담장 같은 구조물의 중앙, 차이가 있으면 하단부가 경계예요. 깎아 낸 땅은 경사면 상단부, 바다나 물에 닿은 땅은 최대만조위·최대만수위가 되는 선이 경계예요. 구조물 주인이 다르면 소유권에 따라 정해요.',s:'시행령 제55조'},
+ {t:'지적재조사',b:'지적재조사사업은 실제로 점유하는 현실 경계를 기준으로 지적공부의 경계를 새로 정하고 지적공부를 다시 만드는 사업이에요. 경계가 정해져 면적이 늘면 조정금을 내고, 줄면 받아요.',s:'지적재조사에 관한 특별법(헌법재판소 결정문 요지)'},
+ {t:'지적확정측량과 새 본번',b:'도시개발사업 같은 사업이 끝나면 지적확정측량으로 새 경계를 정해요. 이때 지번은 기존 지번과 겹치지 않게 새 본번으로 다시 매겨요.',s:'시행령 제56조'},
+ {t:'산 번지와 등록전환',b:'임야대장과 임야도에 등록된 땅은 지번 앞에 "산"을 붙여요. 등록전환은 이런 땅을 토지대장과 지적도로 옮겨 등록하는 일로, 새로 측량해 면적을 정해요.',s:'시행령 제56조, 토지이동 일반'},
+ {t:'분할 경계와 건축물',b:'분할 경계는 원칙적으로 지상 건축물을 걸쳐 정할 수 없어요. 공공사업, 법원의 확정판결, 도시관리계획선에 따른 분할 등은 예외예요.',s:'토지이동 일반(분할)'},
+ {t:'축척변경',b:'작은 축척의 지적도를 큰 축척으로 바꾸는 것이 축척변경이에요. 토지소유자 신청과 시·도지사 승인을 거쳐 20일 이상 공고하고, 필지마다 지번·지목·면적·경계를 다시 정해요. 면적이 달라지면 청산금으로 정산하고, 축척변경위원회가 심의해요.',s:'시행령 제69조~제81조'},
+ {t:'지목변경과 측량',b:'지목변경은 면적을 새로 재지 않아요. 신규등록, 등록전환, 분할은 측량해서 면적을 정하고, 합병은 면적을 더하기만 해요.',s:'토지이동 일반'},
+ {t:'토지조사와 지번주소',b:'오늘날 지번은 1910년대 토지조사로 만든 토지 지번에서 비롯됐어요. 도시가 커지며 땅이 나뉘고 합쳐지자 지번이 불규칙해져, 지금은 도로명주소를 함께 써요.',s:'지자체 도로명주소 안내'}];
+// 새 장 규칙 카드
+const RULES2=[
+ {h:'7장 지목과 접도',mk:6,p:'표지 위 작은 글자가 그 필지의 지목이에요.',li:['대(대지), 장(공장용지), 학(학교용지), 창(창고용지), 차(주차장), 주(주유소용지)는 건물이 서는 땅이라 도로에 닿아야 해요.','전(밭), 답(논), 과(과수원), 목(목장용지), 임(임야)은 도로에 닿지 않아도 돼요.','다른 규칙과 측량비는 그대로예요.']},
+ {h:'8장 지목 부호',mk:6,p:'지목과 정형지 규칙이 함께 나와요.',li:['네모 표지는 직사각형, 동그라미 표지는 자유 모양이에요.','건물이 서는 지목만 도로에 닿으면 돼요.']},
+ {h:'9장 분할과 부번',mk:1,p:'규칙은 4장까지와 같고, 지도가 커졌어요.',li:['확정하면 1번 필지는 분할 전 지번을 그대로 쓰고, 나머지는 본번 뒤에 부번(-1, -2…)을 받아요.']},
+ {h:'10장 합병',mk:7,p:'얇은 점선은 지금 있는 작은 필지(조각)예요.',li:['칸을 누르면 그 조각이 통째로 칠해져요. 같은 주인 땅에 붙은 조각만 칠할 수 있어요.','조각은 쪼갤 수 없어요. 새 경계를 긋지 않고 묶기만 해요.','표지가 있는 조각은 처음부터 그 주인 땅이에요.','측량비는 서로 다른 필지 사이의 경계 길이예요.']},
+ {h:'11장 합병의 조건',mk:7,p:'조각마다 지목(대·전·답)이 적혀 있어요.',li:['표지의 지목과 같은 조각만 그 필지로 합칠 수 있어요.','다른 규칙은 10장과 같아요.']},
+ {h:'12장 축척 1/600',mk:3,p:'9×9 지도예요. 도로, 하천, 정형지 규칙이 모두 나와요.',li:['필지가 많으니 큰 필지부터 자리를 잡아 보세요.']},
+ {h:'13장 물가의 경계',mk:6,p:'물이 많은 지도에서 지목 규칙을 써요.',li:['물은 땅을 갈라 놓아요. 물 건너 칸은 이어진 것이 아니에요.','건물이 서는 지목만 도로에 닿으면 돼요.']},
+ {h:'14장 지적재조사',mk:4,p:'옅은 색과 점선은 각 주인이 실제로 쓰는 땅(현실 경계)이에요.',li:['5장 환지와 같은 방법으로 새 직사각형 필지를 정해요.','현실 경계와 겹친 칸이 조응이에요. 많이 겹칠수록 좋아요.','면적이 줄어든 만큼은 조정금으로 정산해요.']},
+ {h:'15장 도시개발사업',mk:5,p:'체비지가 있는 환지예요.',li:['체비지는 도로에 닿는 직사각형이에요.','확정하면 북서쪽부터 새 본번이 매겨져요.']},
+ {h:'16장 등록전환',mk:6,p:'임야(임)가 많은 산자락 지도예요.',li:['임야와 농지는 도로에 안 닿아도 되고, 건물이 서는 지목은 닿아야 해요.']},
+ {h:'17장 분할과 합병',mk:7,p:'큰 지도의 합병이에요.',li:['조각을 통째로 묶어요. 지목 글자가 있으면 같은 지목끼리만 묶어요.']},
+ {h:'18장 공공시설',mk:5,p:'체비지와 보류지가 모두 있는 큰 환지예요.',li:['보류지는 도로에 안 닿아도 돼요.','확정하면 북서쪽부터 새 본번이 매겨져요.']},
+ {h:'19장 측량사 시험',mk:0,p:'지금까지의 규칙이 판마다 섞여 나와요.',li:['판 위쪽 규칙 칩에서 이번 판의 규칙을 확인하세요.','막히면 규칙 버튼으로 이 카드를 다시 볼 수 있어요.']},
+ {h:'20장 국토의 경계',mk:0,p:'가장 큰 지도들이에요.',li:['판 위쪽 규칙 칩을 확인하세요.','힌트가 모자라면 상점에서 말뚝으로 더 살 수 있어요.']}];
+
+const OWNN=['김','이','박','최','정','강','조','윤','장','임'];
+const CHE='#c9a27a',BO='#6cbf7b';
+function colorOf(lv,k){const m=lv.markers[k];return m&&m.kind==='che'?CHE:m&&m.kind==='bo'?BO:PAL[k%PAL.length]}
+function tagOf(lv,k){const m=lv.markers[k];return !lv.hw?(m.j||(m.rect?'▭':'')):m.kind==='own'?OWNN[k%OWNN.length]:m.kind==='che'?'체':'보'}
+function pl(k){const lv=S.lv,m=lv.markers[k];return !lv.hw?`${k+1}번 필지`+(m.j?`(${JN[m.j]})`:''):m.kind==='own'?`${OWNN[k%OWNN.length]} 씨 땅`:m.kind==='che'?'체비지':'보류지'}
+function hwStats(lv){let tot=0;for(let i=0;i<lv.n*lv.n;i++)if(lv.orig[i]>=0)tot++;const own=lv.markers.filter(m=>m.kind==='own').reduce((a,m)=>a+m.area,0);return {tot,own,ratio:own/tot,gambo:Math.round((1-own/tot)*100)}}
+let PAL=['#f6c28b','#9fd3c7','#f4a6a6','#b8c4f2','#f2e394','#c7a6e8','#a8d98a','#f7b3d6','#8fc4e8','#e8c39e','#b5e0d0','#f0b27a'];
+let LAND='#dfe8c9',LAND2='#d3dfba',ROAD='#4a5057',WATER='#6fb3d9';const INK='#2b2118',ACC='#ff6b1a',BAD='#d23b2e';
+const $=id=>document.getElementById(id);
+// ---------- save ----------
+let save={stars:{},best:{},free:0,mute:false,seen:{},coins:30,gems:0,adFree:false,passUntil:0,passDay:'',ads:{day:'',n:0},daily:'',skip:{},themes:['base'],theme:'base',log:[],notes:{},clears:0};
+try{const s=JSON.parse(localStorage.getItem('pilji.v1')||'null');if(s)save=Object.assign(save,s)}catch(e){}
+const store=()=>{try{localStorage.setItem('pilji.v1',JSON.stringify(save))}catch(e){}};
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+const unlocked=i=>i===0||save.stars[i]>0||save.stars[i-1]>0||!!save.skip[i]||!!save.skip[i-1];
+// ---------- sound ----------
+let ac=null;
+function tone(f,d=.08,type='triangle',v=.08,delay=0){if(save.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+// ---------- level model ----------
+function unpack(d){const lv={n:d.n,tiles:[...d.t].map(Number),markers:d.m.map(([cell,area,rect,kind,orig,j])=>{const m=kind?{cell,area,rect,kind,orig}:{cell,area,rect};if(j)m.j=j;return m}),hasRoad:!!d.road,ref:d.ref,sol:d.sol.split(',').map(Number),k:d.k||(d.hw?'H':'A')};
+  if(d.pc){lv.pieces=d.pc.slice();lv.pj=d.pj?[...d.pj]:null;const np=Math.max(...lv.pieces)+1;lv.pcells=[...Array(np)].map(()=>[]);lv.pieces.forEach((p,i)=>{if(p>=0)lv.pcells[p].push(i)})}
+  if(d.hw){lv.hw=1;lv.orig=[...d.o].map(c=>c==='.'?-1:+c)}return lv}
+function freeHw(size){const SP={6:[6,2,1,0,5,7],7:[7,2,1,1,6,8]}[size];const r=rng((Date.now()^(Math.random()*1e9))>>>0);
+  for(let a=0;a<4000;a++){const g=ParcelGen.genHw(SP,r);if(!g)continue;const sv=ParcelGen.rectSolve(g.lv,3e5);if(sv.cut||sv.count<3)continue;
+    return Object.assign(g.lv,{ref:sv.bestM,sol:sv.best,free:size})}
+  const g=(()=>{for(;;){const x=ParcelGen.genHw(SP,r);if(x)return x}})();return Object.assign(g.lv,{ref:g.match,sol:g.asg,free:size})}
+function freeLevel(size){const SP={5:[5,5,1,0,0],6:[6,6,1,1,0],7:[7,7,1,1,1],8:[8,9,1,1,1]}[size];const seed=(Date.now()^(Math.random()*1e9))>>>0;const r=rng(seed);let g=null;
+  for(let a=0;a<3000&&!g;a++)g=ParcelGen.tryGen(SP,r);
+  const s=growSolve(g.lv,r,500);const useS=s.best&&s.bestCost<g.cost;
+  return Object.assign(g.lv,{ref:useS?s.bestCost:g.cost,sol:useS?s.best:g.asg,free:size,rect:SP[4],water:SP[3]})}
+// ---------- state ----------
+let S=null; // {lv, idx, asg, hist, active, erase, hints, hinted, done, chk}
+function markerAt(i){const m=S.lv.markers.findIndex(m=>m.cell===i);return m}
+// 합병 판: 표지가 있는 조각 전체가 그 주인 땅. 그 밖의 판은 표지 칸만
+function fixedK(i){const lv=S.lv;if(!lv.pieces)return markerAt(i);const p=lv.pieces[i];if(p<0)return -1;return lv.markers.findIndex(m=>lv.pieces[m.cell]===p)}
+const chOf=idx=>idx>=0?Math.floor(idx/5):-1;
+const passOn=()=>save.passUntil>Date.now();
+function startStage(idx,lv){lv=lv||unpack(LV[idx]);const asg=new Array(lv.n*lv.n).fill(-1);lv.markers.forEach((m,k)=>{if(m.cell>=0){if(lv.pieces)lv.pcells[lv.pieces[m.cell]].forEach(x=>asg[x]=k);else asg[m.cell]=k}});
+  S={lv,idx,asg,hist:[],active:lv.hw?0:-1,erase:false,hints:passOn()?ECO.pass.hints:3,hinted:false,done:false,chk:null,stamp:0};
+  const ch=idx>=0?Math.floor(idx/5):-1;
+  $('pTitle').innerHTML=idx>=0?`${idx+1}. ${CH[ch].names[idx%5]}<small>${CH[ch].name}</small>`:lv.custom?`${esc(lv.name)}<small>${lv.edit?'시험 측량':'만든 이 '+esc(lv.by)}</small>`:`${lv.hw?'자유 환지':'자유 측량'}<small>${lv.n}×${lv.n}</small>`;
+  let rules=['면적','한 덩어리','빈틈없이'];if(lv.hasRoad)rules.push('맹지 금지');if(lv.tiles.includes(T.WATER))rules.push('하천');if(lv.markers.some(m=>m.rect))rules.push('정형지');
+  if(lv.markers.some(m=>m.j)){rules=rules.filter(r=>r!=='맹지 금지');rules.push('지목','대지는 도로에 접함')}
+  if(lv.pieces){rules.push('합병: 조각째로');if(lv.pj)rules.push('같은 지목끼리')}
+  if(lv.hw){const h=hwStats(lv),jae=idx>=0&&CH[chOf(idx)].fl==='jae';rules=['직사각형 획지','도로에 접함',jae?'현실 경계와 겹침':'종전 토지와 겹침',jae?`면적 감소 ${h.gambo}%`:`감보율 ${h.gambo}%`];if(lv.markers.some(m=>m.kind==='che'))rules.push('체비지');if(lv.markers.some(m=>m.kind==='bo'))rules.push('보류지')}
+  $('pRules').innerHTML=rules.map(r=>`<span class="chip">${r}</span>`).join('');
+  $('lNow').textContent=lv.hw?'지금 조응':'지금 측량비';$('lRef').textContent=lv.hw?'기준 조응':'기준 측량비';
+  $('cRef').textContent=lv.ref==null?'?':lv.ref;$('cTgt').textContent=lv.ref==null?'끝까지 나누면 풀 수 있는 지도로 확인돼요':lv.hw?`★★★ ${lv.ref} 이상 · ★★ ${lv.ref-2} 이상`:`★★★ ${lv.ref} 이하 · ★★ ${lv.ref+2} 이하`;
+  $('tErase').classList.remove('on');$('bSkip').hidden=!(SIM&&idx>=0&&idx<LV.length-1&&!save.stars[idx]&&!save.skip[idx]);
+  show('play');evaluate();resize();
+  const first=idx>=0&&idx%5===0&&!save.seen[idx];if(first){save.seen[idx]=1;store();openRule(ch,true)}}
+function snapshot(){S.hist.push(S.asg.slice());if(S.hist.length>300)S.hist.shift()}
+function evaluate(){S.chk=check(S.lv,S.asg);renderSide();draw();
+  if(S.chk.done&&!S.done){S.done=true;onClear()}}
+// ---------- side ----------
+const ERR={small:'면적이 모자람',big:'면적이 넘침',split:'땅이 끊어짐',noroad:'맹지(도로 없음)',rect:'직사각형이 아님',far:'종전 토지와 안 겹침',cut:'작은 필지를 쪼갬',mix:'지목이 다른 땅을 합침'};
+function renderSide(){const c=S.chk,lv=S.lv;$('cNow').textContent=lv.hw?c.match:c.empty?'–':c.cost;
+  $('owners').innerHTML=lv.markers.map((m,k)=>{const p=c.parcels[k];const cls=p.ok?'ok':(p.errs.some(e=>e!=='small')||p.size>m.area)?'bad':'';
+    return `<button class="own ${cls} ${S.active===k?'act':''}" data-k="${k}" aria-label="${lv.hw?pl(k):'주인 '+(k+1)}, 면적 ${p.size}/${m.area}${lv.hw&&m.kind==='own'?', 권리면적 '+m.orig:''}"><span class="sw" style="background:${colorOf(lv,k)}">${tagOf(lv,k)}</span><span class="n">${p.size}/${m.area}</span></button>`}).join('');
+  let msg='',bad=false;
+  if(S.active>=0){const p=c.parcels[S.active],m=lv.markers[S.active];const e=p.errs.filter(x=>x!=='small');if(e.length){msg=`${pl(S.active)}: ${e.map(x=>ERR[x]).join(', ')}`;bad=true}else if(p.ok)msg=`${pl(S.active)} 완성`+(lv.hw&&m.kind==='own'?` (조응 ${p.match}칸)`:'');
+    else if(lv.hw&&!p.size)msg=m.kind==='own'?`${pl(S.active)}: 권리면적 ${m.orig}칸 → 환지 ${m.area}칸. 옅은 ${OWNN[S.active%OWNN.length]} 땅 근처 빈칸을 눌러 칠하세요.`:m.kind==='che'?`체비지 ${m.area}칸: 도로에 닿는 직사각형으로 칠하세요.`:`보류지 ${m.area}칸: 도로에 안 닿아도 되는 직사각형이에요.`;
+    else msg=`${pl(S.active)}: ${p.area-p.size}칸 더`}
+  if(!msg)msg=c.empty?`빈 칸 ${c.empty}개 남음`:'모든 칸을 나눴어요. 빨간 필지를 고쳐 보세요.';
+  if(!bad&&c.empty===0&&!c.done){const nb=c.parcels.findIndex(p=>!p.ok);if(nb>=0){msg=`${pl(nb)}: ${c.parcels[nb].errs.map(x=>ERR[x]).join(', ')}`;bad=true}}
+  const el=$('msg');el.textContent=msg;el.className='msg'+(bad?' bad':'');
+  $('hintN').textContent=S.hints>0?'힌트 '+S.hints:`힌트 · 말뚝 ${ECO.hint}`;$('tHint').disabled=S.done||(S.hints<=0&&save.coins<ECO.hint);$('tUndo').disabled=!S.hist.length}
+$('owners').addEventListener('click',e=>{const b=e.target.closest('.own');if(!b)return;S.active=+b.dataset.k;S.erase=false;$('tErase').classList.remove('on');renderSide();draw()});
+// ---------- drawing ----------
+const cv=$('board'),cx=cv.getContext('2d');let px=600;
+function resize(){const r=cv.getBoundingClientRect();const d=window.devicePixelRatio||1;px=Math.max(200,Math.round(r.width));cv.width=px*d;cv.height=px*d;cx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(()=>{if(S&&$('play').classList.contains('on'))resize()}).observe(cv);
+function drawMap(g,W,lv,asg,opt={}){const n=lv.n,cs=W/n,t=lv.tiles;
+  g.fillStyle=LAND;g.fillRect(0,0,W,W);
+  for(let i=0;i<n*n;i++){const r=(i/n)|0,c=i%n,x=c*cs,y=r*cs;
+    if(t[i]===T.LAND){if(asg[i]>=0){g.fillStyle=colorOf(lv,asg[i]);g.fillRect(x,y,cs+.5,cs+.5)}
+      else{g.fillStyle=(r+c)%2?LAND:LAND2;g.fillRect(x,y,cs+.5,cs+.5);g.fillStyle='rgba(80,110,50,.35)';for(let k=0;k<3;k++){const a=((i*37+k*53)%97)/97,b=((i*61+k*29)%89)/89;g.fillRect(x+cs*(.15+.7*a),y+cs*(.15+.7*b),Math.max(1.5,cs*.04),Math.max(1.5,cs*.04))}}}
+    else if(t[i]===T.ROAD){g.fillStyle=ROAD;g.fillRect(x,y,cs+.5,cs+.5);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(1.5,cs*.05);g.setLineDash([cs*.16,cs*.14]);
+      const up=r>0&&t[i-n]===T.ROAD,dn=r<n-1&&t[i+n]===T.ROAD,lf=c>0&&t[i-1]===T.ROAD,rt=c<n-1&&t[i+1]===T.ROAD;g.beginPath();
+      if(lf||rt||(!up&&!dn)){g.moveTo(lf?x:x+cs/2,y+cs/2);g.lineTo(rt?x+cs:x+cs/2,y+cs/2)}
+      if(up||dn){g.moveTo(x+cs/2,up?y:y+cs/2);g.lineTo(x+cs/2,dn?y+cs:y+cs/2)}g.stroke();g.setLineDash([])}
+    else{g.fillStyle=WATER;g.fillRect(x,y,cs+.5,cs+.5);g.strokeStyle='rgba(235,248,255,.8)';g.lineWidth=Math.max(1.2,cs*.035);
+      for(let k=0;k<2;k++){const yy=y+cs*(.35+.3*k);g.beginPath();g.moveTo(x+cs*.15,yy);g.quadraticCurveTo(x+cs*.32,yy-cs*.08,x+cs*.5,yy);g.quadraticCurveTo(x+cs*.68,yy+cs*.08,x+cs*.85,yy);g.stroke()}}}
+  // 합병: 조각(지금 있는 작은 필지) 층
+  if(lv.pieces){const P=lv.pieces;
+    if(lv.pj)for(let i=0;i<n*n;i++){if(P[i]<0||asg[i]>=0)continue;const x=(i%n)*cs,y=((i/n)|0)*cs;g.globalAlpha=.55;g.fillStyle=JCOL[lv.pj[P[i]]]||LAND;g.fillRect(x,y,cs+.5,cs+.5);g.globalAlpha=1}
+    g.strokeStyle='rgba(43,33,24,.55)';g.lineWidth=Math.max(1,cs*.025);g.setLineDash([cs*.06,cs*.06]);g.beginPath();
+    for(let i=0;i<n*n;i++){const r=(i/n)|0,c=i%n;if(P[i]<0)continue;
+      if(c<n-1&&P[i+1]>=0&&P[i+1]!==P[i]){g.moveTo((c+1)*cs,r*cs);g.lineTo((c+1)*cs,(r+1)*cs)}
+      if(r<n-1&&P[i+n]>=0&&P[i+n]!==P[i]){g.moveTo(c*cs,(r+1)*cs);g.lineTo((c+1)*cs,(r+1)*cs)}}g.stroke();g.setLineDash([]);
+    if(lv.pj){g.font=`700 ${Math.round(cs*.2)}px "Noto Sans KR",sans-serif`;g.textAlign='left';g.textBaseline='top';g.fillStyle=INK;
+      lv.pcells.forEach((cs_,p)=>{const c0=cs_[0];if(lv.markers.some(m=>m.cell===c0))return;g.fillText(lv.pj[p],(c0%n)*cs+cs*.08,((c0/n)|0)*cs+cs*.06)})}}
+  // 환지: 종전 토지(옛 땅) 층
+  if(lv.orig){const O=lv.orig;
+    for(let i=0;i<n*n;i++){const o=O[i];if(o<0)continue;const x=(i%n)*cs,y=((i/n)|0)*cs;
+      if(t[i]===T.LAND&&asg[i]<0){g.globalAlpha=.5;g.fillStyle=PAL[o%PAL.length];g.fillRect(x,y,cs+.5,cs+.5);g.globalAlpha=1}
+      else if(t[i]===T.ROAD){g.globalAlpha=.28;g.fillStyle=PAL[o%PAL.length];g.fillRect(x,y,cs+.5,cs+.5);g.globalAlpha=1}
+      else if(t[i]===T.LAND&&asg[i]===o){g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(x+cs*.82,y+cs*.82,Math.max(2,cs*.06),0,7);g.fill()}}
+    g.strokeStyle='rgba(43,33,24,.6)';g.lineWidth=Math.max(1,cs*.025);g.setLineDash([cs*.08,cs*.07]);g.beginPath();
+    for(let i=0;i<n*n;i++){const r=(i/n)|0,c=i%n;if(O[i]<0)continue;
+      if(c<n-1&&O[i+1]>=0&&O[i+1]!==O[i]){g.moveTo((c+1)*cs,r*cs);g.lineTo((c+1)*cs,(r+1)*cs)}
+      if(r<n-1&&O[i+n]>=0&&O[i+n]!==O[i]){g.moveTo(c*cs,(r+1)*cs);g.lineTo((c+1)*cs,(r+1)*cs)}}g.stroke();g.setLineDash([]);
+    // 옛 주인 이름: 종전 토지 한가운데 칸의 왼쪽 위
+    const K=Math.max(...O)+1;for(let k=0;k<K;k++){const cs_=[];for(let i=0;i<n*n;i++)if(O[i]===k)cs_.push(i);if(!cs_.length)continue;
+      const mr=cs_.reduce((a,i)=>a+((i/n)|0),0)/cs_.length,mc=cs_.reduce((a,i)=>a+i%n,0)/cs_.length;
+      const cell=cs_.reduce((b,i)=>{const d=(((i/n)|0)-mr)**2+(i%n-mc)**2;return d<b[0]?[d,i]:b},[1e9,-1])[1];
+      g.font=`700 ${Math.round(cs*.2)}px "Noto Sans KR",sans-serif`;g.textAlign='left';g.textBaseline='top';
+      g.fillStyle='rgba(255,255,255,.7)';g.fillRect((cell%n)*cs+cs*.05,((cell/n)|0)*cs+cs*.05,cs*.26,cs*.25);
+      g.fillStyle=INK;g.fillText(OWNN[k%OWNN.length],(cell%n)*cs+cs*.08,((cell/n)|0)*cs+cs*.06)}}
+  // faint grid on empty land
+  g.strokeStyle='rgba(60,80,40,.22)';g.lineWidth=1;g.beginPath();
+  for(let i=0;i<n*n;i++){const r=(i/n)|0,c=i%n;if(c<n-1&&t[i]===T.LAND&&t[i+1]===T.LAND&&asg[i]<0&&asg[i+1]<0){g.moveTo((c+1)*cs,r*cs);g.lineTo((c+1)*cs,(r+1)*cs)}
+    if(r<n-1&&t[i]===T.LAND&&t[i+n]===T.LAND&&asg[i]<0&&asg[i+n]<0){g.moveTo(c*cs,(r+1)*cs);g.lineTo((c+1)*cs,(r+1)*cs)}}g.stroke();
+  // boundaries
+  g.strokeStyle=INK;g.lineCap='round';g.lineWidth=Math.max(2,cs*.07);g.beginPath();
+  const own=i=>t[i]===T.LAND&&asg[i]>=0;
+  for(let i=0;i<n*n;i++){const r=(i/n)|0,c=i%n;if(t[i]!==T.LAND)continue;
+    const edges=[[c<n-1?i+1:-1,(c+1)*cs,r*cs,(c+1)*cs,(r+1)*cs],[r<n-1?i+n:-1,c*cs,(r+1)*cs,(c+1)*cs,(r+1)*cs],[c>0?i-1:-1,c*cs,r*cs,c*cs,(r+1)*cs],[r>0?i-n:-1,c*cs,r*cs,(c+1)*cs,r*cs]];
+    for(const [j,x1,y1,x2,y2] of edges){let draw=false;
+      if(j<0)draw=own(i);else if(t[j]!==T.LAND)draw=own(i);else if(j>i&&asg[i]!==asg[j]&&(own(i)||own(j)))draw=true;
+      if(draw){g.moveTo(x1,y1);g.lineTo(x2,y2)}}}
+  g.stroke();
+  // error hatch
+  if(opt.chk){for(let k=0;k<lv.markers.length;k++){const p=opt.chk.parcels[k];const hard=p.errs.some(e=>e==='split'||e==='big'||((e==='noroad'||e==='rect')&&p.size>=p.area));if(!hard)continue;
+    g.save();g.beginPath();for(let i=0;i<n*n;i++)if(asg[i]===k){g.rect((i%n)*cs,((i/n)|0)*cs,cs,cs)}g.clip();g.strokeStyle='rgba(210,59,46,.55)';g.lineWidth=Math.max(1.5,cs*.05);g.beginPath();for(let d=-W;d<W;d+=cs*.25){g.moveTo(d,0);g.lineTo(d+W,W)}g.stroke();g.restore()}}
+  // active outline
+  if(opt.active>=0){g.strokeStyle=ACC;g.lineWidth=Math.max(2,cs*.05);g.setLineDash([cs*.12,cs*.08]);g.beginPath();
+    for(let i=0;i<n*n;i++){if(asg[i]!==opt.active)continue;const r=(i/n)|0,c=i%n;const o=.12*cs;
+      if(c===n-1||asg[i+1]!==opt.active){g.moveTo((c+1)*cs-o,r*cs);g.lineTo((c+1)*cs-o,(r+1)*cs)}
+      if(c===0||asg[i-1]!==opt.active){g.moveTo(c*cs+o,r*cs);g.lineTo(c*cs+o,(r+1)*cs)}
+      if(r===n-1||asg[i+n]!==opt.active){g.moveTo(c*cs,(r+1)*cs-o);g.lineTo((c+1)*cs,(r+1)*cs-o)}
+      if(r===0||asg[i-n]!==opt.active){g.moveTo(c*cs,r*cs+o);g.lineTo((c+1)*cs,r*cs+o)}}g.stroke();g.setLineDash([])}
+  // markers
+  lv.markers.forEach((m,k)=>{let cell=m.cell;
+    if(cell<0){const pc=[];for(let i=0;i<n*n;i++)if(asg[i]===k)pc.push(i);if(!pc.length)return;const mr=pc.reduce((a,i)=>a+((i/n)|0),0)/pc.length,mc=pc.reduce((a,i)=>a+i%n,0)/pc.length;
+      cell=pc.reduce((b,i)=>{const d=(((i/n)|0)-mr)**2+(i%n-mc)**2;return d<b[0]-1e-9?[d,i]:b},[1e9,-1])[1]}
+    const r=(cell/lv.n)|0,c=cell%lv.n,x=(c+.5)*cs,y=(r+.5)*cs,R=cs*.3;const p=opt.chk&&opt.chk.parcels[k];
+    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+R*.15,y+R*.25,R,R*.95,0,0,7);g.fill();
+    g.fillStyle='#fffdf6';g.strokeStyle=p&&p.ok?'#1f8a4c':(p&&(p.size>m.area||p.errs.includes('split')))?BAD:INK;g.lineWidth=Math.max(2,cs*.055);
+    g.beginPath();if(m.rect)g.rect(x-R,y-R,2*R,2*R);else g.arc(x,y,R,0,7);g.fill();g.stroke();
+    g.fillStyle=g.strokeStyle;g.font=`900 ${Math.round(cs*.32)}px "Noto Sans KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(lv.hw?tagOf(lv,k):m.area,x,y+cs*.015);
+    if(m.j){const bw=cs*.3,bx=x-R-cs*.08,by=y-R-cs*.1;g.fillStyle=C.needsRoad(m)?'#ffe2c7':'#dff0c4';g.strokeStyle=INK;g.lineWidth=Math.max(1,cs*.025);g.beginPath();g.rect(bx,by,bw,bw);g.fill();g.stroke();
+      g.fillStyle=INK;g.font=`900 ${Math.round(cs*.2)}px "Noto Sans KR",sans-serif`;g.fillText(m.j,bx+bw/2,by+bw/2+cs*.01)}
+    if(opt.lots){g.font=`700 ${Math.round(cs*.17)}px "Noto Sans KR",sans-serif`;g.fillStyle=INK;g.fillText(opt.lots[k],x,y+R+cs*.13)}});
+  // stamp
+  if(opt.stamp){const a=Math.min(1,opt.stamp);g.save();g.translate(W*.72,W*.2);g.rotate(-.22);g.scale(1.6-.6*a,1.6-.6*a);g.globalAlpha=a*.9;g.strokeStyle='#d23b2e';g.fillStyle='#d23b2e';g.lineWidth=W*.012;
+    const w=W*.3,h=W*.13;g.strokeRect(-w/2,-h/2,w,h);g.strokeRect(-w/2+W*.01,-h/2+W*.01,w-W*.02,h-W*.02);g.font=`400 ${Math.round(W*.06)}px "Black Han Sans",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(opt.stampText||(lv.hw?'환지 확정':lv.pieces?'합병 확정':'측량 확정'),0,W*.004);g.restore()}
+  g.strokeStyle=INK;g.lineWidth=Math.max(3,cs*.08);g.strokeRect(0,0,W,W);}
+function lotNames(){const lv=S.lv,base=S.idx>=0?101+S.idx:(lv.hw?600:500)+lv.n,st=S.idx>=0?CH[chOf(S.idx)].lot:'';
+  if(lv.pieces)return lv.markers.map((m,k)=>{let mn=1e9;S.asg.forEach((v,i)=>{if(v===k)mn=Math.min(mn,lv.pieces[i])});return `${base}-${mn+1}`});
+  if(st==='split'&&!lv.hw)return lv.markers.map((m,k)=>k?`${base}-${k}`:`${base}`);
+  if(st==='bon'&&lv.hw){const first=lv.markers.map((m,k)=>S.asg.indexOf(k));const ord=[...first.keys()].sort((a,b)=>first[a]-first[b]);const out=[];ord.forEach((k,r)=>out[k]=`${r+1}`);return out}
+  return lv.markers.map((m,k)=>`${base}-${k+1}`)}
+function clearNote(){const lv=S.lv,st=S.idx>=0?CH[chOf(S.idx)].lot:'',lots=lotNames();
+  if(lv.pieces)return `합친 필지는 묶은 조각 가운데 선순위(가장 앞선) 지번을 써요. 예: 1번 필지 → ${lots[0]}.`;
+  if(st==='split'&&!lv.hw)return `1번 필지는 분할 전 지번 ${lots[0]}을 그대로 쓰고, 나머지는 부번(${lots.slice(1,3).join(', ')}…)을 받았어요.`;
+  if(st==='bon'&&lv.hw)return '지적확정측량을 마쳐, 북서쪽 필지부터 새 본번 1, 2, 3…을 매겼어요.';
+  if(st==='san')return '임야도의 산 번지 땅을 토지대장과 지적도로 옮겨 등록했어요(등록전환).';
+  if(lv.markers.some(m=>m.j))return '지적도에는 지목을 한 글자 부호로 적어요. 건물이 서는 땅은 도로에 닿게 나눴어요.';
+  return ''}
+function draw(){if(!S)return;cx.clearRect(0,0,px,px);drawMap(cx,px,S.lv,S.asg,{chk:S.chk,active:S.done?-1:S.active,lots:S.done?lotNames():null,stamp:S.stamp});
+  if(hover>=0&&!S.done&&!drag){const n=S.lv.n,cs=px/n;cx.strokeStyle=S.erase?BAD:ACC;cx.lineWidth=2;cx.strokeRect((hover%n)*cs+2,((hover/n)|0)*cs+2,cs-4,cs-4)}}
+// ---------- input ----------
+let drag=null,hover=-1;
+function cellAt(e){const r=cv.getBoundingClientRect();const n=S.lv.n;const x=(e.clientX-r.left)/r.width*n,y=(e.clientY-r.top)/r.height*n;if(x<0||y<0||x>=n||y>=n)return {i:-1,x,y};return {i:Math.floor(y)*n+Math.floor(x),x,y}}
+function paint(i){const lv=S.lv;if(i<0||lv.tiles[i]!==T.LAND)return false;
+  if(lv.pieces){const cs=lv.pcells[lv.pieces[i]],fk=fixedK(i);
+    if(drag.erase){if(fk>=0||S.asg[i]<0)return false;cs.forEach(x=>S.asg[x]=-1);return true}
+    const k=drag.k;if(k<0||S.asg[i]===k||(fk>=0&&fk!==k))return false;
+    if(!cs.some(x=>nbrs(x,lv.n).some(y=>S.asg[y]===k&&!cs.includes(y))))return false;cs.forEach(x=>S.asg[x]=k);return true}
+  const mk=markerAt(i);
+  if(drag.erase){if(mk>=0||S.asg[i]<0)return false;S.asg[i]=-1;return true}
+  const k=drag.k;if(k<0||S.asg[i]===k)return false;if(mk>=0&&mk!==k)return false;
+  if(!nbrs(i,lv.n).some(j=>S.asg[j]===k)&&!(lv.hw&&!S.asg.includes(k)))return false;S.asg[i]=k;return true}
+function along(a,b){const out=[];const dx=b.x-a.x,dy=b.y-a.y;const steps=Math.ceil(Math.hypot(dx,dy)*4)+1;const n=S.lv.n;
+  for(let s=1;s<=steps;s++){const x=a.x+dx*s/steps,y=a.y+dy*s/steps;if(x<0||y<0||x>=n||y>=n)continue;const i=Math.floor(y)*n+Math.floor(x);if(out[out.length-1]!==i)out.push(i)}return out}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{if(!S||S.done)return;const p=cellAt(e);if(p.i<0)return;cv.setPointerCapture(e.pointerId);
+  const i=p.i,mk=fixedK(i),own=S.asg[i];const erase=S.erase||e.button===2;let k=S.active;
+  if(!erase){if(mk>=0)k=mk;else if(own>=0)k=own;
+    else if(S.lv.hw&&S.lv.tiles[i]===T.LAND){// 고른 주인이 다 찼으면, 이 칸의 옛 주인으로 바꿔 줌
+      const o=S.lv.orig[i],sz=q=>S.asg.filter(x=>x===q).length,full=q=>q<0||sz(q)>=S.lv.markers[q].area;
+      if(full(k)&&o>=0&&!full(o))k=o;else if(k<0)k=o}}
+  if(k>=0)S.active=k;
+  drag={k,erase,start:i,last:p,moved:false,before:S.asg.slice(),startOwn:own,startMk:mk};
+  if(!erase&&own<0&&mk<0){if(paint(i))tone(330+S.asg.filter(x=>x===k).length*20,.05)}
+  else if(erase&&paint(i))tone(200,.05,'sine');
+  evaluate()});
+cv.addEventListener('pointermove',e=>{if(!S)return;const p=cellAt(e);if(!drag){if(hover!==p.i){hover=p.i;draw()}return}
+  let ch=false;for(const i of along(drag.last,p)){if(i!==drag.start)drag.moved=true;if(paint(i)){ch=true;tone(drag.erase?200:330+S.asg.filter(x=>x===drag.k).length*20,.05,drag.erase?'sine':'triangle')}}
+  drag.last=p;if(ch)evaluate()});
+function endDrag(){if(!drag)return;const d=drag;drag=null;
+  // tap on own non-marker cell => erase that cell
+  if(!d.moved&&!d.erase&&d.startOwn>=0&&d.startMk<0&&d.before[d.start]===S.asg[d.start]){if(S.lv.pieces)S.lv.pcells[S.lv.pieces[d.start]].forEach(x=>S.asg[x]=-1);else S.asg[d.start]=-1;tone(200,.05,'sine')}
+  if(S.asg.some((v,i)=>v!==d.before[i])){S.hist.push(d.before);if(S.hist.length>300)S.hist.shift()}
+  evaluate()}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerleave',()=>{if(!drag){hover=-1;draw()}});
+// ---------- tools ----------
+function undo(){if(!S||S.done||!S.hist.length)return;S.asg=S.hist.pop();tone(260,.06,'sine');evaluate()}
+function reset(){if(!S||S.done)return;snapshot();S.lv.markers.forEach((m,k)=>{});S.asg=S.asg.map((v,i)=>{const mk=fixedK(i);return mk>=0?mk:-1});evaluate()}
+function hint(){if(!S||S.done)return;if(!S.lv.sol){toast('아직 답을 모르는 지도라 힌트가 없어요.');return}if(S.hints<=0){if(save.coins<ECO.hint){toast(`말뚝이 ${ECO.hint}개 있어야 힌트를 살 수 있어요.`);return}save.coins-=ECO.hint;S.hints++;store();toast(`말뚝 ${ECO.hint}개로 힌트를 샀어요.`)}
+  const sol=S.lv.sol,a=S.asg,n=S.lv.n;
+  // prefer an empty cell next to its correct parcel, then any wrong cell next to it, then anything
+  const wrong=[];for(let i=0;i<a.length;i++)if(S.lv.tiles[i]===T.LAND&&a[i]!==sol[i])wrong.push(i);if(!wrong.length)return;
+  const adj=i=>nbrs(i,n).some(j=>a[j]===sol[i]);
+  const pick=wrong.find(i=>a[i]<0&&adj(i))??wrong.find(i=>adj(i))??wrong[0];
+  snapshot();if(S.lv.pieces)S.lv.pcells[S.lv.pieces[pick]].forEach(x=>S.asg[x]=sol[pick]);else S.asg[pick]=sol[pick];S.hints--;S.hinted=true;S.active=sol[pick];tone(660,.12);flash(pick);evaluate()}
+let fl=null;function flash(i){fl={i,t:performance.now()};(function f(){if(!fl)return;const k=(performance.now()-fl.t)/700;draw();if(k>=1){fl=null;draw();return}const n=S.lv.n,cs=px/n;cx.strokeStyle=ACC;cx.lineWidth=4;const o=cs*.5*k;cx.globalAlpha=1-k;cx.strokeRect((fl.i%n)*cs-o,((fl.i/n)|0)*cs-o,cs+2*o,cs+2*o);cx.globalAlpha=1;requestAnimationFrame(f)})()}
+$('tUndo').onclick=undo;$('tReset').onclick=reset;$('tHint').onclick=hint;
+$('tErase').onclick=()=>{S.erase=!S.erase;$('tErase').classList.toggle('on',S.erase)};
+addEventListener('keydown',e=>{if(['mRule','mClear','mShop','mNotes','mAd','mBox'].some(id=>$(id).classList.contains('on'))){if(e.key==='Escape')closeModals();return}
+  if(!$('play').classList.contains('on'))return;const k=e.key.toLowerCase();
+  if(k==='z'){e.preventDefault();undo()}else if(k==='r')reset();else if(k==='h')hint();else if(k==='e')$('tErase').click();else if(k==='escape')backFromPlay()});
+// ---------- clear ----------
+function stars(){const r=S.lv.ref;let s;if(S.lv.hw){const m=S.chk.match;s=m>=r?3:m>=r-2?2:1}else{const c=S.chk.cost;s=c<=r?3:c<=r+2?2:1}if(S.hinted)s=Math.min(s,2);return s}
+function onClear(){const st=stars(),hw=!!S.lv.hw,cost=hw?S.chk.match:S.chk.cost;S.active=-1;
+  [523,659,784,1046].forEach((f,j)=>tone(f,.18,'triangle',.09,j*.09));
+  let prev=0,newBest=false;
+  save.clears=(save.clears||0)+1;let earn=0;
+  if(S.idx>=0){prev=save.stars[S.idx]||0;earn=Math.max(0,st-prev)*ECO.star;if(earn)save.coins+=earn;save.stars[S.idx]=Math.max(prev,st);const pb=save.best[S.idx];if(pb==null||(hw?cost>pb:cost<pb)){save.best[S.idx]=cost;newBest=pb!=null}}else if(S.lv.custom){earn=customCleared(cost)}else{save.free=(save.free||0)+1;earn=ECO.freeClear;save.coins+=earn}S.earn=earn;store();
+  const t0=performance.now();(function an(){S.stamp=Math.min(1,(performance.now()-t0)/450);draw();if(S.stamp<1)requestAnimationFrame(an);else setTimeout(()=>showClear(st,cost,newBest),500)})();}
+function hwTable(){const lv=S.lv,h=hwStats(lv),lots=lotNames();
+  const rows=lv.markers.map((m,k)=>{const p=S.chk.parcels[k];if(m.kind!=='own')return `<tr><td><span class="sw" style="background:${colorOf(lv,k)}"></span>${pl(k)}</td><td>–</td><td>${m.area}</td><td>–</td><td>${lots[k]}</td></tr>`;
+    return `<tr><td><span class="sw" style="background:${colorOf(lv,k)}"></span>${OWNN[k%OWNN.length]} 씨</td><td>${m.orig}</td><td>${m.area}</td><td>${p.match}</td><td>${lots[k]}</td></tr>`}).join('');
+  if(S.idx>=0&&CH[chOf(S.idx)].fl==='jae')return `<table class="tb" aria-label="경계 확정 조서"><thead><tr><th>필지</th><th>예전 면적</th><th>새 면적</th><th>조응</th><th>지번</th></tr></thead><tbody>${rows}</tbody></table>
+   <p class="note">현실 경계에 맞춰 새로 정했어요. 땅 주인들의 면적이 모두 ${h.gambo}%쯤 줄었고, 줄어든 면적만큼 조정금을 받아요(늘었다면 내요).</p>`;
+  return `<table class="tb" aria-label="환지 조서"><thead><tr><th>필지</th><th>권리면적</th><th>환지면적</th><th>조응</th><th>지번</th></tr></thead><tbody>${rows}</tbody></table>
+   <p class="note">환지비율 ${Math.round(h.ratio*100)}% (종전 토지 ${h.tot}칸 중 주인들에게 돌아간 땅 ${h.own}칸). 나머지 ${h.gambo}%는 도로${lv.markers.some(m=>m.kind!=='own')?'와 체비지·보류지':''}로 쓰였어요. 권리면적×환지비율과 칸 수가 딱 맞지 않는 차이는 청산금으로 정산해요.</p>`}
+function mergeTable(){const lv=S.lv,lots=lotNames();const rows=lv.markers.map((m,k)=>{const ps=new Set();S.asg.forEach((v,i)=>{if(v===k)ps.add(lv.pieces[i])});
+    return `<tr><td><span class="sw" style="background:${colorOf(lv,k)}"></span>${k+1}번${m.j?' ('+m.j+')':''}</td><td>${ps.size}필지</td><td>${m.area}</td><td>${lots[k]}</td></tr>`}).join('');
+  return `<table class="tb" aria-label="합병 조서"><thead><tr><th>필지</th><th>합친 필지</th><th>면적</th><th>새 지번</th></tr></thead><tbody>${rows}</tbody></table>`}
+function showClear(st,cost,newBest){if(S.lv.custom)return customClear(st,cost);const r=S.lv.ref,last=S.idx===LV.length-1,hw=!!S.lv.hw;const beat=hw?cost>r:cost<r;
+  const why=S.hinted&&(hw?cost>=r:cost<=r)?'힌트를 써서 별은 최대 2개예요.':hw?(st===3?(beat?'기준보다 더 많이 제자리로 돌려줬어요. 기준 갱신!':'최대 조응이에요. 완벽한 환지!'):st===2?`${r-cost}칸만 더 제자리로 보내면 별 3개예요.`:`기준 조응은 ${r}칸이에요. 주인들을 옛 땅 쪽으로 옮겨 보세요.`)
+   :st===3?(beat?'기준보다 짧은 경계를 찾았어요. 기준 갱신!':'기준 측량비와 같아요. 완벽합니다.'):st===2?`${cost-r}만큼만 더 줄이면 별 3개예요.`:`기준은 ${r}이에요. 필지를 더 반듯하게 모아 보세요.`;
+  $('clearSheet').innerHTML=`<h2>${hw?(S.idx>=0&&CH[chOf(S.idx)].fl==='jae'?'경계 확정':'환지 처분'):S.lv.pieces?'합병 확정':'측량 확정'}</h2>
+   <div class="bigstars" aria-label="별 ${st}개">${[1,2,3].map(i=>`<span class="${i<=st?'on':''}">★</span>`).join('')}</div>
+   <div class="res"><div><b>${cost}</b><span>${hw?'조응':'측량비'}</span></div><div><b>${r}</b><span>기준</span></div><div><b>${hw?hwStats(S.lv).gambo+'%':S.lv.markers.length}</b><span>${hw?'감보율':'필지'}</span></div></div>
+   <p>${why}${newBest?' <span class="badge">내 최고 기록</span>':''}${S.earn?` <span class="badge">말뚝 +${S.earn}</span>`:''}</p>${hw?hwTable():S.lv.pieces?mergeTable():''}${clearNote()&&!hw?`<p class="note">${clearNote()}</p>`:hw&&clearNote()?`<p class="note">${clearNote()}</p>`:''}
+   <div class="acts"><button class="btn" id="cRetry">다시 측량</button>${S.idx>=0?`<button class="btn" id="cList">목록</button>`:`<button class="btn" id="cList">목록</button>`}
+   ${S.idx>=0&&!last?`<button class="btn pri" id="cNext">다음 스테이지</button>`:S.idx<0?`<button class="btn pri" id="cNext">새 지도</button>`:`<button class="btn pri" id="cNext">자유 측량</button>`}</div>`;
+  $('mClear').classList.add('on');$('cNext').focus();
+  $('cRetry').onclick=()=>{closeModals();S.idx>=0?startStage(S.idx):startStage(-1,cloneLv(S.lv))};
+  $('cList').onclick=()=>{closeModals();maybeAd(openSelect)};
+  $('cNext').onclick=()=>{closeModals();maybeAd(()=>{if(S.idx>=0&&!last)goStage(S.idx+1);else startStage(-1,S.idx<0&&S.lv.hw?freeHw(S.lv.free||6):freeLevel(S.idx<0?S.lv.free||7:7))})};}
+function cloneLv(lv){return JSON.parse(JSON.stringify(lv))}
+function closeModals(){try{endPreview()}catch(e){}for(const id of ['mRule','mClear','mShop','mNotes','mBox'])$(id).classList.remove('on')}
+// ---------- rule card ----------
+function miniMap(kind){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const E={n:3,tiles:[0,0,0,0,0,0,0,0,0],markers:[{cell:0,area:4,rect:0},{cell:8,area:5,rect:0}],hasRoad:false};let a=[0,0,1,0,0,1,1,1,1];
+  if(kind===1){E.tiles=[0,0,0,1,1,1,0,0,0];E.markers=[{cell:1,area:3,rect:0},{cell:7,area:3,rect:0}];a=[0,0,0,-1,-1,-1,1,1,1]}
+  if(kind===2){E.tiles=[0,2,0,0,2,0,0,2,0];E.markers=[{cell:0,area:3,rect:0},{cell:2,area:3,rect:0}];a=[0,-1,1,0,-1,1,0,-1,1]}
+  if(kind===3){E.markers=[{cell:0,area:6,rect:1},{cell:8,area:3,rect:0}];a=[0,0,0,0,0,0,1,1,1]}
+  if(kind===4){E.tiles=[0,0,0,1,1,1,0,0,0];E.hasRoad=true;E.hw=1;E.orig=[0,0,1,0,1,1,0,1,1];E.markers=[{cell:-1,area:3,rect:1,kind:'own',orig:4},{cell:-1,area:3,rect:1,kind:'own',orig:5}];a=[0,0,0,-1,-1,-1,1,1,1]}
+  if(kind===5){E.tiles=[0,0,0,1,1,1,0,0,0];E.hasRoad=true;E.hw=1;E.orig=[0,0,0,0,0,0,0,0,0];E.markers=[{cell:-1,area:3,rect:1,kind:'own',orig:9},{cell:-1,area:3,rect:1,kind:'che'}];a=[0,0,0,-1,-1,-1,1,1,1]}
+  if(kind===6){E.tiles=[0,0,0,1,1,1,0,0,0];E.hasRoad=true;E.markers=[{cell:1,area:3,rect:0,j:'대'},{cell:7,area:3,rect:0,j:'전'}];a=[0,0,0,-1,-1,-1,1,1,1]}
+  if(kind===7){E.pieces=[0,0,1,2,2,1,3,3,1];E.pcells=[[0,1],[2,5,8],[3,4],[6,7]];E.markers=[{cell:0,area:4,rect:0},{cell:8,area:5,rect:0}];a=[0,0,1,0,0,1,1,1,1]}
+  drawMap(g,128,E,a,{chk:check(E,a)});return c}
+const RULES=[
+ {h:'1장 첫 측량',p:'땅 주인 표지의 숫자는 원하는 면적(칸 수)이에요. 지도를 남김없이 나눠 주세요.',li:['표지에서 누른 채 끌면 그 주인의 땅이 칠해져요.','필지는 숫자만큼, 상하좌우로 이어진 한 덩어리여야 해요.','칠한 칸을 짧게 누르면 지워져요. 되돌리기는 무제한이에요.','모든 칸이 맞으면 확정! 경계선이 짧을수록 별이 많아요.']},
+ {h:'2장 길을 내다',p:'도로가 생겼어요. 도로는 칠할 수 없어요.',li:['모든 필지는 도로와 한 변 이상 맞닿아야 해요.','도로에 닿지 않은 땅은 맹지라서 빨간 줄로 표시돼요.','도로와 맞닿은 변은 측량비에 들어가지 않아요.']},
+ {h:'3장 물길',p:'하천과 연못이 생겼어요. 물 칸도 칠할 수 없어요.',li:['물은 땅을 갈라 놓아요. 물 건너 칸은 이어진 것이 아니에요.','도로 규칙(맹지 금지)은 계속 지켜야 해요.']},
+ {h:'4장 반듯한 땅',p:'네모 표지는 정형지를 원하는 주인이에요.',li:['네모 표지의 필지는 빈틈없는 직사각형이어야 해요.','동그라미 표지는 지금처럼 모양이 자유로워요.']},
+ {h:'5장 재개발: 환지',p:'새 도로가 나면서 옛 땅을 반듯한 획지로 다시 나눠 줘요. 옅은 색과 점선이 각 주인의 종전 토지예요.',li:['목록에서 주인을 고르고 빈 땅을 눌러 끌면 그 주인의 새 필지(환지)가 칠해져요.','환지 면적은 권리면적에 환지비율을 곱한 만큼이에요. 줄어든 땅은 새 도로로 쓰였어요(감보).','새 필지는 모두 직사각형이고, 도로에 닿고, 자기 종전 토지와 한 칸 이상 겹쳐야 해요.','종전 토지 위에 놓인 칸이 조응이에요. 흰 점으로 보여요. 조응이 많을수록 별이 많아요.']},
+ {h:'6장 체비지와 보류지',p:'사업비를 마련하려고 파는 체비지와, 공원·학교 같은 공공시설용 보류지도 떼어 줘야 해요.',li:['체비지(체)는 주인이 없는 직사각형 땅이고, 팔아야 하니 도로에 닿아야 해요.','보류지(보)는 공공용 직사각형 땅이에요. 도로에 닿지 않아도 돼요.','두 땅은 조응이 없어요. 주인들의 옛 땅을 덜 빼앗는 자리에 두면 좋아요.']}];
+RULES.push(...RULES2);
+function openRule(ch,auto){ch=Math.max(0,ch);const R=RULES[ch];const sh=$('ruleSheet');const N=NOTES[ch];
+  sh.innerHTML=`<h2>${R.h}</h2><div class="rc"><span id="rcMap"></span><p>${R.p}</p></div><ol class="how">${R.li.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <div class="fact"><b>지적 노트 · ${N.t}</b>${N.b}<br><small style="color:var(--mute)">출처: ${N.s} 요지</small></div>
+   <p style="color:var(--mute);font-size:14px">${[4,5,13,14,17].includes(ch)||(ch>=18&&S&&S.lv.hw)?'조응은 새 필지가 그 주인의 종전 토지 위에 놓인 칸 수예요. 실제 환지에서도 원래 위치에 가깝게 주는 것이 원칙이에요.':'측량비는 서로 다른 필지 사이에 새로 그은 경계선의 길이예요. 반듯하게 모인 필지일수록 낮아요.'}</p>
+   <div class="acts"><button class="btn pri" id="rOk">${auto?'측량하러 가기':'닫기'}</button></div>`;
+  if(!save.notes[ch]){save.notes[ch]=1;store()}
+  $('rcMap').replaceWith(miniMap(R.mk!=null?R.mk:ch));$('mRule').classList.add('on');$('rOk').focus();$('rOk').onclick=closeModals}
+$('bRule').onclick=()=>openRule(S&&S.idx>=0?Math.floor(S.idx/5):S&&S.lv.hw?(S.lv.markers.some(m=>m.kind!=='own')?5:4):(S&&S.lv.markers.some(m=>m.rect)?3:2),false);
+$('bHow').onclick=()=>openRule(0,false);
+$('mRule').addEventListener('click',e=>{if(e.target.id==='mRule')closeModals()});
+// ---------- screens ----------
+function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
+function openSelect(){show('select');renderWork();dailyGrants();renderWallet();$('sStars').textContent=`★ ${totalStars()} / ${LV.length*3}`;$('bMute').textContent=save.mute?'소리 끔':'소리 켬';
+  let cur=0;while(cur<LV.length-1&&save.stars[cur])cur++;
+  $('chs').innerHTML=CH.map((c,ci)=>`<div class="ch"><span class="rule">${c.rule}</span><h2>${c.name}</h2><p>${c.desc}</p><div class="sts">${[0,1,2,3,4].map(j=>{const i=ci*5+j,s=save.stars[i]||0,u=unlocked(i);
+    return `<button class="st ${i===cur?'cur':''}" data-i="${i}" ${u?'':'disabled'} aria-label="${i+1}번 ${c.names[j]}, 별 ${s}개${save.skip[i]&&!s?', 건너뜀':''}${u?'':', 잠김'}">${i+1}<small>${s?'★'.repeat(s):save.skip[i]?'건너뜀':''}</small></button>`}).join('')}</div></div>`).join('');
+  const freeOn=Object.keys(save.stars).length>=5;
+  $('freeBox').innerHTML=`<div style="flex:1 1 260px"><h2>자유 측량</h2><p>매번 새로 그려지는 무작위 지도. 지금까지 ${save.free||0}장을 확정했어요.</p></div>`+
+   (freeOn?[5,6,7,8].map(n=>`<button class="btn" data-free="${n}">${n}×${n}</button>`).join('')+(save.stars[20]?[6,7].map(n=>`<button class="btn" data-hw="${n}">환지 ${n}×${n}</button>`).join(''):''):`<span class="lock">스테이지 5개를 확정하면 열려요</span>`)}
+$('chs').addEventListener('click',e=>{const b=e.target.closest('.st');if(b&&!b.disabled)goStage(+b.dataset.i)});
+$('freeBox').addEventListener('click',e=>{const h=e.target.closest('[data-hw]');if(h)return startStage(-1,freeHw(+h.dataset.hw));const b=e.target.closest('[data-free]');if(b)startStage(-1,freeLevel(+b.dataset.free))});
+$('bStart').onclick=()=>{tone(523,.1);openSelect()};$('bHome').onclick=()=>show('title');$('bBack').onclick=openSelect;
+$('bMute').onclick=()=>{save.mute=!save.mute;store();$('bMute').textContent=save.mute?'소리 끔':'소리 켬';tone(660,.08)};
+// ---------- title art ----------
+function hero(){const L=unpack(LV[19]);const hc=$('heroMap');const g=hc.getContext('2d');const d=window.devicePixelRatio||1;const W=hc.clientWidth||620;hc.width=W*d;hc.height=W*d;g.setTransform(d,0,0,d,0,0);
+  const asg=L.sol;const lots=L.markers.map((m,k)=>`120-${k+1}`);drawMap(g,W,L,asg,{chk:check(L,asg),lots,stamp:1})}
+document.fonts&&document.fonts.ready.then(()=>{hero();if(S)draw()});hero();addEventListener('resize',hero);
+$('tStars').textContent=totalStars()?`모은 별 ★ ${totalStars()}`:'';
+// ---------- 경제(모의): 말뚝=무료 화폐, 인지=유료 화폐. 실제 결제·광고 네트워크 없음 ----------
+const ECO={hint:20,star:5,freeClear:3,adReward:15,adMax:5,daily:20,skip:30,adEvery:3,adFrom:10,adSec:5,
+  packs:[{id:'g60',g:60,w:1200},{id:'g330',g:330,w:5900,b:'10% 더'},{id:'g700',g:700,w:11000,b:'17% 더'},{id:'g1500',g:1500,w:22000,b:'25% 더'}],
+  adFreeW:5900,pass:{w:4900,days:30,gems:10,coins:30,hints:5},exch:{gems:10,coins:60},
+  themeKey:{w:2900,gems:150},
+  themes:[{id:'auto',name:'기본',free:1,d:'기기 설정에 맞춰 밝게 또는 어둡게',sw:['#e9eedf','#101813','#ff6b1a','#dfe8c9']},
+   {id:'light',name:'밝게',free:1,d:'늘 밝은 화면',sw:['#e9eedf','#fbfcf7','#ff6b1a','#dfe8c9']},
+   {id:'dark',name:'어둡게',free:1,d:'늘 어두운 화면',sw:['#101813','#1c2820','#ff6b1a','#dfe8c9']},
+   {id:'hc',name:'고대비',free:1,d:'글자와 선을 더 또렷하게',sw:['#ffffff','#000000','#b93a00','#e6eedb']},
+   {id:'blue',name:'청사진',d:'남색 도면과 노란 표시',sw:['#0d2442','#163a66','#ffd23f','#d6e4f3']},
+   {id:'old',name:'옛 지적도',d:'누렇게 바랜 종이와 갈색 선',sw:['#efe3c6','#fbf4e2','#a8432a','#e3b783']},
+   {id:'night',name:'밤 측량',d:'어두운 바탕과 초록 불빛',sw:['#0b1210','#15231e','#19d3a2','#cfd8c4']},
+   {id:'sakura',name:'벚꽃길',d:'연분홍 바탕과 꽃잎 색 필지',sw:['#fbeef2','#fffafb','#d63f74','#f7b6c8']},
+   {id:'hanji',name:'한지와 먹',d:'한지 바탕, 먹선, 붉은 도장',sw:['#f3eee2','#fbf8f0','#b8322a','#151515']}]};
+// p7:hearts 하트: 11판부터 아직 안 깬 판을 처음 열 때 1개. 30분마다 1개 회복, 최대 5개(패스는 8개, 20분)
+ECO.heart={max:5,min:30,from:10,fill:25,adMax:3,inf:{gems:60,h:1},pass:{max:8,min:20},starter:{w:1900,gems:150,infH:3}};
+if(!save.hp||typeof save.hp!=='object')save.hp={};save.hp=Object.assign({n:ECO.heart.max,t:0,paid:{},inf:0,ad:{day:'',n:0}},save.hp);
+function hpCfg(){return passOn()?ECO.heart.pass:{max:ECO.heart.max,min:ECO.heart.min}}
+function infOn(){return save.hp.inf>Date.now()}
+function hpNow(){const h=save.hp,c=hpCfg(),per=c.min*6e4,now=Date.now();if(h.n>=c.max){h.t=now;return h.n}
+  if(!h.t||h.t>now)h.t=now;const k=Math.floor((now-h.t)/per);if(k>0){h.n=Math.min(c.max,h.n+k);h.t=h.n>=c.max?now:h.t+k*per}return h.n}
+function hpNext(){const c=hpCfg();if(hpNow()>=c.max)return 0;return Math.max(0,save.hp.t+c.min*6e4-Date.now())}
+function mmss(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}시간 ${m}분`:`${m}:${String(x).padStart(2,'0')}`}
+function needHeart(i){return SIM&&i>=ECO.heart.from&&i<LV.length&&!save.stars[i]&&!save.skip[i]&&!save.hp.paid[i]&&!infOn()}
+let HP_I=null;
+function goStage(i){if(!needHeart(i))return startStage(i);if(hpNow()<1)return openHearts(i);hpNow();save.hp.n--;save.hp.paid[i]=1;store();renderWallet();toast(`하트 1개를 썼어요. 남은 하트 ${save.hp.n}개`);return startStage(i)}
+const THEMES={base:{LAND:'#dfe8c9',LAND2:'#d3dfba',ROAD:'#4a5057',WATER:'#6fb3d9',PAL:PAL.slice()},
+  blue:{LAND:'#d6e4f3',LAND2:'#c9daee',ROAD:'#22324d',WATER:'#5b8fd6',PAL:['#9cc3f0','#a6e3e0','#c3b6f2','#f0c6a0','#e9e39a','#b9d7a5','#f2aecb','#8fd0f0','#d7c1f0','#a9c9e8','#c6e7d6','#f3c38f']},
+  old:{LAND:'#efe3c6',LAND2:'#e6d7b4',ROAD:'#6b5a45',WATER:'#8fb3c2',PAL:['#e3b783','#b9cfa0','#d9a38f','#c2b5d9','#e8d48a','#b3c7b8','#d7b0c7','#9fbfcf','#d9c09a','#c7d1a0','#c9b28f','#e0a988']},
+  hc:{LAND:'#eef3e6',LAND2:'#dfe8d0',ROAD:'#111111',WATER:'#1f6fb2',PAL:['#ffb35c','#4fd1b8','#ff8a8a','#8fa4ff','#ffe066','#c38cff','#7fdc5a','#ff8fd0','#5cc1ff','#f0a868','#8ee6c6','#ffa04d']},
+  night:{LAND:'#cfd8c4',LAND2:'#c2cdb5',ROAD:'#0e1a16',WATER:'#3f8fb0',PAL:PAL.slice()},
+  sakura:{LAND:'#f6ebe2',LAND2:'#efe0d4',ROAD:'#6a4a55',WATER:'#9cc7e0',PAL:['#f7b6c8','#fbd3a8','#cfe3b0','#c9c1f0','#f9e6a0','#b8e0dc','#f4a3b5','#e2c4f0','#ffd0d6','#d6e8c4','#f0c0a0','#c8d8f4']},
+  hanji:{LAND:'#efe8d6',LAND2:'#e5dcc6',ROAD:'#232323',WATER:'#8fa9b6',PAL:['#d9b38c','#b7c7a5','#d79c8e','#b9b4cf','#e2d08f','#a8c1b5','#cfa9b9','#9fb8c9','#d6bf9b','#c3cba0','#c4ad8c','#dba48c']}};
+THEMES.auto=THEMES.light=THEMES.dark=THEMES.base;
+const themeOf=id=>ECO.themes.find(t=>t.id===(id==='base'?'auto':id));
+// 무료 테마는 누구나, 나머지는 '테마 바꾸기 권한'이 있거나 예전에 따로 산 테마(청사진·옛 지적도)만
+function canTheme(id){const t=themeOf(id);if(!t)return false;return !!t.free||!!save.themeKey||(save.themes||[]).includes(t.id)}
+let PREV='';// 미리 보는 테마 id. 창을 닫으면 원래대로
+function endPreview(){if(PREV){PREV='';applyTheme(save.theme)}}
+function applyTheme(id,pv){const th=themeOf(id);id=th?th.id:'auto';const t=THEMES[id]||THEMES.base;LAND=t.LAND;LAND2=t.LAND2;ROAD=t.ROAD;WATER=t.WATER;PAL=t.PAL.slice();
+  const R=document.documentElement;if(R&&R.dataset){R.dataset.ui=id;if(id==='light'||id==='dark')R.dataset.theme=id;else delete R.dataset.theme}
+  if(pv)PREV=id;else{PREV='';save.theme=id}try{hero()}catch(e){}if(S)draw()}
+const won=w=>'₩'+w.toLocaleString('ko-KR');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+let toastT=null;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+function renderWallet(){if(!SIM){$('wal').innerHTML=`<span class="c" title="게임 안에서만 쓰는 무료 화폐">말뚝 ${save.coins}</span>`;return}$('wal').innerHTML=`<span class="c" title="무료 화폐">말뚝 ${save.coins}</span><span class="c" title="유료 화폐(모의)">인지 ${save.gems}</span><span class="c" title="하트">♥ ${infOn()?'무한':hpNow()+'/'+hpCfg().max}</span>${passOn()?'<span class="c">패스</span>':''}`}
+function logBuy(t){save.log.unshift(`${today()} ${t}`);save.log=save.log.slice(0,8)}
+function dailyGrants(){if(passOn()&&save.passDay!==today()){save.passDay=today();save.gems+=ECO.pass.gems;save.coins+=ECO.pass.coins;store();toast(`측량사 패스: 오늘의 인지 ${ECO.pass.gems}, 말뚝 ${ECO.pass.coins}을 받았어요.`)}}
+const MOCK='모의 상점이에요. 실제 결제는 일어나지 않고, 실제 광고도 나오지 않아요. 출시 전에 화폐 흐름을 시험하는 시제품입니다.';
+// 상점 동작: 테스트에서도 같은 함수를 부름
+const SHOP={
+  daily(){if(save.daily===today())return false;save.daily=today();save.coins+=ECO.daily;store();toast(`출석 보상 말뚝 ${ECO.daily}개를 받았어요.`);return true},
+  adReady(){if(save.ads.day!==today())save.ads={day:today(),n:0};return save.ads.n<ECO.adMax},
+  adReward(){if(!SHOP.adReady())return false;save.ads.n++;save.coins+=ECO.adReward;store();toast(`광고 보상 말뚝 ${ECO.adReward}개를 받았어요.`);return true},
+  pack(id){const p=ECO.packs.find(x=>x.id===id);if(!p)return false;save.gems+=p.g;logBuy(`인지 ${p.g} (${won(p.w)}, 모의)`);store();toast(`인지 ${p.g}개가 들어왔어요(모의 결제).`);return true},
+  adFree(){if(save.adFree)return false;save.adFree=true;logBuy(`광고 제거 (${won(ECO.adFreeW)}, 모의)`);store();toast('광고 제거를 샀어요(모의 결제).');return true},
+  pass(){const base=Math.max(Date.now(),save.passUntil);save.passUntil=base+ECO.pass.days*864e5;save.passDay='';logBuy(`측량사 패스 30일 (${won(ECO.pass.w)}, 모의)`);store();dailyGrants();return true},
+  cancelPass(){if(!passOn())return false;save.passUntil=0;logBuy('측량사 패스 해지 (모의)');store();toast('측량사 패스를 해지했어요(모의).');return true},
+  exch(){if(save.gems<ECO.exch.gems)return false;save.gems-=ECO.exch.gems;save.coins+=ECO.exch.coins;store();toast(`인지 ${ECO.exch.gems}개를 말뚝 ${ECO.exch.coins}개로 바꿨어요.`);return true},
+  theme(id){if(!themeOf(id)||!canTheme(id))return false;applyTheme(id);store();return true},
+  themeKey(via){if(save.themeKey)return false;const k=ECO.themeKey;
+    if(via==='gems'){if(save.gems<k.gems)return false;save.gems-=k.gems;logBuy(`테마 바꾸기 권한 (인지 ${k.gems})`)}else logBuy(`테마 바꾸기 권한 (${won(k.w)}, 모의)`);
+    save.themeKey=true;if(PREV)applyTheme(PREV);store();toast('테마 바꾸기 권한을 샀어요. 이제 모든 테마를 언제든 바꿔 쓸 수 있어요.');return true},
+  skip(i){if(save.gems<ECO.skip||save.stars[i]||save.skip[i])return false;save.gems-=ECO.skip;save.skip[i]=1;store();return true},
+  reset(){Object.assign(save,{coins:30,gems:0,adFree:false,passUntil:0,passDay:'',ads:{day:'',n:0},daily:'',themes:['base'],themeKey:false,log:[]});PREV='';applyTheme(canTheme(save.theme)?save.theme:'auto');store();toast('모의 결제 기록과 화폐를 처음 상태로 돌렸어요. 별은 그대로예요.')}};
+function openShop(confirmHtml){const sh=$('shopSheet');const pd=passOn()?Math.ceil((save.passUntil-Date.now())/864e5):0;SHOP.adReady();
+  sh.innerHTML=confirmHtml||`<h2>상점</h2><div class="mock">${MOCK}</div>
+   <p class="wal"><span class="c">말뚝 ${save.coins}</span><span class="c">인지 ${save.gems}</span></p>
+   <h3>하트</h3>
+   <div class="item"><b>하트 ${infOn()?'무한':hpNow()+'/'+hpCfg().max}</b><span>${ECO.heart.from+1}판부터 새 판을 처음 열 때 1개 · ${hpCfg().min}분마다 1개 회복</span><button class="btn" data-a="hearts">하트 보기</button></div>
+   <h3>무료로 받기 (말뚝)</h3>
+   <div class="item"><b>출석 보상</b><span>하루 한 번 말뚝 ${ECO.daily}개</span><button class="btn" data-a="daily" ${save.daily===today()?'disabled':''}>${save.daily===today()?'오늘 받음':'받기'}</button></div>
+   <div class="item"><b>광고 보고 받기</b><span>보상형 광고 자리(모의) · 말뚝 ${ECO.adReward}개 · 오늘 ${save.ads.n}/${ECO.adMax}</span><button class="btn" data-a="ad" ${SHOP.adReady()?'':'disabled'}>광고 보기</button></div>
+   <h3>인지 꾸러미 (유료 화폐, 모의 결제)</h3>
+   ${save.starter?'':`<div class="item"><b>첫 구매 꾸러미 (한 번만)</b><span>인지 ${ECO.heart.starter.gems} · 하트 가득 · 무한 하트 ${ECO.heart.starter.infH}시간</span><button class="btn pri" data-a="starter">${won(ECO.heart.starter.w)}</button></div>`}
+   ${ECO.packs.map(p=>`<div class="item"><b>인지 ${p.g}</b><span>${p.b?p.b+' 주는 꾸러미':'기본 꾸러미'}</span><button class="btn" data-a="pack" data-id="${p.id}">${won(p.w)}</button></div>`).join('')}
+   <h3>광고 제거 · 측량사 패스</h3>
+   <div class="item"><b>광고 제거 (한 번 구매)</b><span>판 사이 광고 자리가 사라져요. 보상형 광고는 원할 때만 봐요.</span><button class="btn" data-a="adFree" ${save.adFree?'disabled':''}>${save.adFree?'구매함':won(ECO.adFreeW)}</button></div>
+   <div class="item"><b>측량사 패스 (월정액 30일)</b><span>광고 없음 · 매일 인지 ${ECO.pass.gems}와 말뚝 ${ECO.pass.coins} · 판마다 힌트 ${ECO.pass.hints}개 · 하트 최대 ${ECO.heart.pass.max}개, ${ECO.heart.pass.min}분마다 회복${pd?` · ${pd}일 남음`:''}</span><button class="btn" data-a="${pd?'cancel':'pass'}">${pd?'해지(모의)':won(ECO.pass.w)+'/월'}</button></div>
+   <h3>테마</h3>
+   <div class="item"><b>테마 바꾸기 권한 (한 번 구매)</b><span>${save.themeKey?'가지고 있음 · ':''}유료 테마 ${ECO.themes.filter(t=>!t.free).length}종을 언제든 바꿔 써요 · ${won(ECO.themeKey.w)} 또는 인지 ${ECO.themeKey.gems}</span><button class="btn" data-a="themes">테마 보기</button></div>
+   <h3>인지 쓰기</h3>
+   <div class="item"><b>말뚝으로 바꾸기</b><span>인지 ${ECO.exch.gems} → 말뚝 ${ECO.exch.coins}</span><button class="btn" data-a="exch" ${save.gems<ECO.exch.gems?'disabled':''}>바꾸기</button></div>
+   <p class="note">말뚝은 판을 깨서 처음 얻는 별 하나마다 ${ECO.star}개, 자유 모드 한 장마다 ${ECO.freeClear}개를 받아요. 힌트를 다 쓰면 말뚝 ${ECO.hint}개로 하나 더 살 수 있어요. 막힌 판은 인지 ${ECO.skip}개로 건너뛸 수 있어요.</p>
+   <h3>모의 결제 기록</h3><p class="note">${save.log.length?save.log.join('<br>'):'아직 없어요.'}</p>
+   <div class="acts"><button class="btn" data-a="reset">모의 데이터 초기화</button><button class="btn pri" data-a="close">닫기</button></div>`;
+  $('mShop').classList.add('on');renderWallet()}
+SHOP.hpFill=()=>{const c=hpCfg();if(hpNow()>=c.max||save.gems<ECO.heart.fill)return false;save.gems-=ECO.heart.fill;save.hp.n=c.max;save.hp.t=Date.now();logBuy(`하트 채우기 (인지 ${ECO.heart.fill})`);store();toast('하트를 가득 채웠어요.');return true};
+SHOP.hpInf=()=>{const g=ECO.heart.inf.gems;if(save.gems<g)return false;save.gems-=g;save.hp.inf=Math.max(Date.now(),save.hp.inf)+ECO.heart.inf.h*36e5;logBuy(`무한 하트 ${ECO.heart.inf.h}시간 (인지 ${g})`);store();toast(`${ECO.heart.inf.h}시간 동안 하트 없이 새 판을 열 수 있어요.`);return true};
+SHOP.hpAdReady=()=>{if(save.hp.ad.day!==today())save.hp.ad={day:today(),n:0};return save.hp.ad.n<ECO.heart.adMax&&hpNow()<hpCfg().max};
+SHOP.hpAd=()=>{if(!SHOP.hpAdReady())return false;save.hp.ad.n++;save.hp.n++;store();toast('하트 1개를 받았어요.');return true};
+SHOP.starter=()=>{if(save.starter)return false;const st=ECO.heart.starter;save.starter=true;save.gems+=st.gems;save.hp.n=Math.max(hpNow(),hpCfg().max);save.hp.inf=Math.max(Date.now(),save.hp.inf)+st.infH*36e5;logBuy(`첫 구매 꾸러미 (${won(st.w)}, 모의)`);store();toast(`첫 구매 꾸러미: 인지 ${st.gems}, 하트 가득, 무한 하트 ${st.infH}시간이 들어왔어요(모의 결제).`);return true};
+{const r0=SHOP.reset;SHOP.reset=function(){save.hp={n:ECO.heart.max,t:0,paid:{},inf:0,ad:{day:'',n:0}};save.starter=false;return r0()}}
+function openHearts(i){HP_I=(i==null||isNaN(i))?null:i;const n=hpNow(),c=hpCfg(),H=ECO.heart,ad=save.hp.ad.day===today()?save.hp.ad.n:0;
+  const can=HP_I!=null&&(!needHeart(HP_I)||n>0);
+  openShop(`<h2>하트</h2><div class="mock">${MOCK}</div>
+   <p class="hearts" aria-label="하트 ${n}개">${'♥'.repeat(Math.min(n,12))}${'♡'.repeat(Math.max(0,c.max-n))}</p>
+   <p><b>${infOn()?`무한 하트 사용 중 · ${mmss(save.hp.inf-Date.now())} 남음`:n>=c.max?'하트가 가득 찼어요.':`다음 하트까지 ${mmss(hpNext())}`}</b></p>
+   ${HP_I!=null&&!can?`<p>${HP_I+1}판을 처음 열려면 하트 1개가 필요해요. 이미 깬 판은 하트 없이 다시 할 수 있어요.</p>`:''}
+   <p class="note">${H.from+1}판부터 아직 안 깬 판을 처음 열 때 하트 1개를 써요. 한 번 연 판은 깰 때까지 다시 들어가도 더 쓰지 않아요. 하트는 ${c.min}분마다 1개씩, 최대 ${c.max}개까지 차요.</p>
+   <div class="item"><b>광고 보고 하트 1개</b><span>보상형 광고 자리(모의) · 오늘 ${ad}/${H.adMax}</span><button class="btn" data-a="hpad" ${SHOP.hpAdReady()?'':'disabled'}>광고 보기</button></div>
+   <div class="item"><b>하트 가득 채우기</b><span>인지 ${H.fill}</span><button class="btn" data-a="hpfill" ${save.gems<H.fill||n>=c.max?'disabled':''}>채우기</button></div>
+   <div class="item"><b>무한 하트 ${H.inf.h}시간</b><span>인지 ${H.inf.gems} · 그동안 새 판을 하트 없이 열어요</span><button class="btn" data-a="hpinf" ${save.gems<H.inf.gems?'disabled':''}>사기</button></div>
+   <p class="wal"><span class="c">인지 ${save.gems}</span></p>
+   <div class="acts"><button class="btn" data-a="back">상점</button>${can?`<button class="btn pri" data-a="hpgo" data-id="${HP_I}">${HP_I+1}판 열기</button>`:'<button class="btn pri" data-a="close">닫기</button>'}</div>`)}
+function openThemes(){const k=ECO.themeKey,paid=ECO.themes.filter(t=>!t.free);
+  const card=t=>{const ok=canTheme(t.id),on=!PREV&&save.theme===t.id,pv=PREV===t.id;
+    return `<div class="tc${on||pv?' on':''}"><div class="sw4">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div><b>${t.name}</b><small>${t.free?'무료':ok?'쓸 수 있음':'권한 필요'} · ${t.d}</small>`+
+     (on?'<button class="btn" disabled>쓰는 중</button>':ok?`<button class="btn${pv?' pri':''}" data-a="tuse" data-id="${t.id}">${pv?'이 테마 쓰기':'쓰기'}</button>`:`<button class="btn" data-a="tprev" data-id="${t.id}" ${pv?'disabled':''}>${pv?'미리 보는 중':'미리 보기'}</button>`)+'</div>'};
+  const shown=paid.filter(t=>SIM||canTheme(t.id));
+  openShop(`<h2>테마</h2>${SIM?`<div class="mock">${MOCK}</div>`:''}
+   ${PREV?`<div class="pv">${themeOf(PREV).name} 테마를 미리 보는 중이에요. 창을 닫으면 원래 테마로 돌아가요.</div>`:''}
+   ${!SIM?'<p class="note">기본, 밝게, 어둡게, 고대비 테마를 고를 수 있어요.</p>':save.themeKey?'<p class="note">테마 바꾸기 권한이 있어요. 아래 테마를 언제든 바꿔 쓸 수 있어요.</p>':
+    `<div class="item"><b>테마 바꾸기 권한 (한 번 구매)</b><span>유료 테마 ${paid.length}종을 언제든 바꿔 써요. 기본, 밝게, 어둡게, 고대비는 누구나 무료예요.</span><button class="btn pri" data-a="tkeyw">${won(k.w)}</button></div>
+     <div class="item"><b>인지로 사기</b><span>인지 ${k.gems}개 · 가진 인지 ${save.gems}</span><button class="btn" data-a="tkeyg" ${save.gems<k.gems?'disabled':''}>인지 ${k.gems}</button></div>`}
+   <h3>무료 테마</h3><div class="thg">${ECO.themes.filter(t=>t.free).map(card).join('')}</div>
+   ${shown.length?`<h3>${SIM?'권한으로 쓰는 테마':'가지고 있는 테마'}</h3><div class="thg">${shown.map(card).join('')}</div>`:''}
+   <div class="acts">${SIM?'<button class="btn" data-a="back">상점으로</button>':''}<button class="btn pri" data-a="close">닫기</button></div>`)}
+function buyConfirm(name,price,a,id){openShop(`<h2>모의 결제</h2><div class="mock">${MOCK}</div><p><b>${name}</b><br>가격 ${price} (표시용)</p><p class="note">출시하면 이 자리에서 앱 마켓 결제창이 열려요. 지금은 버튼을 누르면 바로 지급돼요.</p>
+  <div class="acts"><button class="btn" data-a="back">취소</button><button class="btn pri" data-a="do-${a}" data-id="${id||''}">모의로 구매</button></div>`)}
+$('mShop').addEventListener('click',e=>{if(e.target.id==='mShop')return closeModals();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='hearts')return openHearts(null);
+  if(a==='hpad')return showAd('reward',ok=>{if(ok)SHOP.hpAd();openHearts(HP_I)},'하트 1개');
+  if(a==='hpfill'){SHOP.hpFill();return openHearts(HP_I)}
+  if(a==='hpinf'){SHOP.hpInf();return openHearts(HP_I)}
+  if(a==='hpgo'){const i=+id;closeModals();return goStage(i)}
+  if(a==='starter')return buyConfirm(`첫 구매 꾸러미 (한 번만): 인지 ${ECO.heart.starter.gems}, 하트 가득, 무한 하트 ${ECO.heart.starter.infH}시간`,won(ECO.heart.starter.w),'starter');
+  if(a==='themes')return openThemes();
+  if(a==='tuse'||a==='theme'){if(SHOP.theme(id))toast(`${themeOf(id).name} 테마로 바꿨어요.`);return openThemes()}
+  if(a==='tprev'){applyTheme(id,true);return openThemes()}
+  if(a==='tkeyg'){SHOP.themeKey('gems');return openThemes()}
+  if(a==='tkeyw')return openShop(`<h2>모의 결제</h2><div class="mock">${MOCK}</div><p><b>테마 바꾸기 권한 (한 번 구매)</b><br>가격 ${won(ECO.themeKey.w)} (표시용)</p><p class="note">출시하면 이 자리에서 앱 마켓 결제창이 열려요. 지금은 버튼을 누르면 바로 지급돼요.</p>
+   <div class="acts"><button class="btn" data-a="themes">취소</button><button class="btn pri" data-a="do-themeKey" data-id="won">모의로 구매</button></div>`);
+  if(a==='do-themeKey'){SHOP.themeKey('won');return openThemes()}
+  if(a==='close')return closeModals();if(a==='back')return openShop();
+  if(a==='daily'){SHOP.daily();return openShop()}
+  if(a==='ad')return showAd('reward',ok=>{if(ok)SHOP.adReward();openShop()});
+  if(a==='pack'){const p=ECO.packs.find(x=>x.id===id);return buyConfirm(`인지 ${p.g}`,won(p.w),'pack',id)}
+  if(a==='adFree')return buyConfirm('광고 제거',won(ECO.adFreeW),'adFree');
+  if(a==='pass')return buyConfirm('측량사 패스 30일 (자동 갱신 없음, 모의)',won(ECO.pass.w)+'/월','pass');
+  if(a==='cancel'){SHOP.cancelPass();return openShop()}
+  if(a.startsWith('do-')){const k=a.slice(3);SHOP[k](id);return openShop()}
+  if(a==='exch'){SHOP.exch();return openShop()}
+  if(a==='reset'){SHOP.reset();return openShop()}
+  if(a==='skipgo'){const i=+id;if(SHOP.skip(i)){closeModals();toast(`${i+1}판을 건너뛰었어요. 다음 판이 열렸어요.`);goStage(i+1)}return}
+  if(a==='shop')return openShop()});
+// 광고 자리(모의): kind 'reward' 끝까지 보면 보상, 'inter' 판 사이 전면 광고 자리
+let adT=null;function showAd(kind,done,prize){if(!SIM&&adOn())return kind==='inter'?realInter(done):done(false);const sh=$('adSheet');let left=ECO.adSec;
+  const paint=()=>{sh.innerHTML=`<h2>${kind==='reward'?'보상형 광고':'광고'}</h2><div class="mock">광고 자리예요(모의). 실제 광고는 나오지 않아요.</div>
+    <div class="adbox">${kind==='reward'?`여기에 보상형 광고가 들어가요<br>끝까지 보면 ${prize||'말뚝 '+ECO.adReward+'개'}`:'여기에 판 사이 광고가 들어가요<br>광고 제거나 측량사 패스로 없앨 수 있어요'}</div>
+    <div class="acts">${left>0?`<button class="btn" data-x="skip">${kind==='reward'?'그만 보기(보상 없음)':left+'초 뒤 닫기'}</button>`:`<button class="btn pri" data-x="ok">${kind==='reward'?'보상 받기':'닫기'}</button>`}</div>`};
+  paint();$('mAd').classList.add('on');
+  const tick=()=>{left--;paint();if(left>0)adT=setTimeout(tick,1000)};adT=setTimeout(tick,1000);
+  sh.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='skip'&&kind!=='reward')return;clearTimeout(adT);$('mAd').classList.remove('on');sh.onclick=null;done(b.dataset.x==='ok')}}
+function maybeAd(next){if(!SIM&&!adOn())return next();const due=!save.adFree&&!passOn()&&save.clears>0&&save.clears%ECO.adEvery===0&&save.lastAd!==save.clears&&!(S&&S.idx>=0&&S.idx<ECO.adFrom);
+  if(!due)return next();save.lastAd=save.clears;store();showAd('inter',()=>next())}
+// 건너뛰기
+$('bSkip').onclick=()=>{if(!S||S.idx<0)return;const i=S.idx;
+  openShop(`<h2>이 판 건너뛰기</h2><p>인지 ${ECO.skip}개로 ${i+1}판을 건너뛰고 다음 판을 열까요? 이 판은 나중에 다시 풀어 별을 받을 수 있어요.</p><p class="wal"><span class="c">인지 ${save.gems}</span></p>
+   ${save.gems>=ECO.skip?`<div class="acts"><button class="btn" data-a="close">취소</button><button class="btn pri" data-a="skipgo" data-id="${i}">인지 ${ECO.skip}개로 건너뛰기</button></div>`:`<p class="note">인지가 모자라요.</p><div class="acts"><button class="btn" data-a="close">취소</button><button class="btn pri" data-a="shop">상점 열기</button></div>`}`)};
+// 지적 노트 모음
+function openNotes(){const sh=$('notesSheet');const open=NOTES.map((n,ch)=>unlocked(ch*5));
+  sh.innerHTML=`<h2>지적 노트</h2><p class="note">장을 열 때마다 실제 지적 제도 하나를 알려 줘요. ${open.filter(Boolean).length}/${NOTES.length}개 열림. 법령 내용을 짧게 줄인 것이라 정확한 문구는 국가법령정보센터에서 확인하세요.</p>
+   ${NOTES.map((n,ch)=>open[ch]?`<div class="nt"><h4>${ch+1}. ${n.t}</h4><p>${n.b}</p><small>출처: ${n.s} 요지</small></div>`:`<div class="nt lock"><h4>${ch+1}. 잠김</h4><p>${CH[ch].name}을 열면 읽을 수 있어요.</p></div>`).join('')}
+   <div class="acts"><button class="btn pri" id="nOk">닫기</button></div>`;
+  $('mNotes').classList.add('on');$('nOk').onclick=closeModals}
+$('mNotes').addEventListener('click',e=>{if(e.target.id==='mNotes')closeModals()});
+$('bShop').onclick=()=>openShop();$('bNotes').onclick=openNotes;$('bTheme').onclick=()=>openThemes();
+
+// ---------- 지도 공방(맵 에디터) · 지도 공유 · 친구 초대 ----------
+// BUILD.mon 'sim': 웹 시제품(모의 상점·광고·모의 서버·초대) / 'off': 안드로이드 앱(결제·광고·초대·모의 서버 없음)
+const BUILD=/*BUILD*/{mon:'sim'};
+const SIM=BUILD.mon!=='off';
+// p8:admob 앱 빌드(BUILD.ads)일 때만 AdMob 전면 광고를 판 사이에 보여 준다. 광고가 미리 받아져 있지 않으면 기다리지 않고 넘어간다
+const AD={ready:false,loading:false,cb:null,on:false};
+function adCfg(){return BUILD.ads||null}
+function admob(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob||null}
+function adOn(){return !!(adCfg()&&AD.on)}
+function adPrep(){const A=admob(),c=adCfg();if(!A||!c||!AD.on||AD.ready||AD.loading)return;AD.loading=true;
+  Promise.resolve().then(()=>A.prepareInterstitial({adId:c.inter,isTesting:!!c.test})).then(()=>{AD.ready=true}).catch(()=>{}).then(()=>{AD.loading=false})}
+function realInter(done){const A=admob();if(!A||!AD.ready)return done(false);AD.ready=false;let fin=false;
+  const end=()=>{if(fin)return;fin=true;AD.cb=null;clearTimeout(t);done(true);setTimeout(adPrep,1000)};const t=setTimeout(end,120000);AD.cb=end;
+  Promise.resolve().then(()=>A.showInterstitial()).catch(end)}
+async function adsInit(){const A=admob(),c=adCfg();if(!A||!c)return;
+  try{let ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')ci=await A.showConsentForm()}catch(e){}
+  try{await A.initialize({initializeForTesting:!!c.test})}catch(e){return}
+  for(const ev of ['interstitialAdDismissed','interstitialAdFailedToShow'])try{await A.addListener(ev,()=>{AD.cb&&AD.cb()})}catch(e){}
+  AD.on=true;adPrep()}
+setTimeout(()=>{adsInit().catch(()=>{})},0);
+
+applyTheme(canTheme(save.theme)?save.theme:'auto');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const [k,v] of Object.entries({my:[],got:[],pub:[],liked:{},hidden:{},blocked:{},reports:[],cbest:{},cdone:{},terms:0,draft:null,nick:'',uid:'',inv:{used:'',at:0}}))if(save[k]==null)save[k]=v;
+if(SIM&&!save.uid){save.uid=(Math.random().toString(36).slice(2)+'000000').slice(0,8).toUpperCase();store()}
+// 이름 다듬기: 보이지 않는 글자·제어 문자 제거, 길이 제한. 화면에는 언제나 esc()를 거쳐 넣는다
+function cleanName(s,max){return String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').replace(/\s+/g,' ').trim().slice(0,max)}
+const BANNED=['시발','씨발','ㅅㅂ','병신','ㅂㅅ','좆','개새','지랄','fuck','shit','bitch','섹스','sex','야동','카톡','오픈채팅','텔레그램','http','www.','.com','.kr'];
+function nameProblem(s){const low=String(s).toLowerCase().replace(/[\s._\-]/g,'');if(BANNED.some(w=>low.includes(w.replace(/[\s._\-]/g,''))))return '쓸 수 없는 말이나 연락처·주소가 들어 있어요.';if(/\d{3,4}\D{0,2}\d{4}/.test(s))return '전화번호 같은 숫자는 넣을 수 없어요.';return ''}
+// ---- 공유 코드: 'P1.' + base64url(UTF-8 JSON) + '.' + 검사값. 서버 없이 주고받을 수 있다 ----
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))};
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+const JM=['','대','전','답','과','목','임','장','창','공','잡'];
+const JMN={'':'지목 없음','대':'대 (대지)','전':'전 (밭)','답':'답 (논)','과':'과 (과수원)','목':'목 (목장용지)','임':'임 (임야)','장':'장 (공장용지)','창':'창 (창고용지)','공':'공 (공원)','잡':'잡 (잡종지)'};
+function encodeMap(o){const p={v:1,n:o.n,t:o.tiles.join(''),m:o.markers.map(m=>[m.cell,m.area,m.rect?1:0,m.j||'']),nm:o.name,by:o.by,s:o.sol.map(v=>v<0?'.':v.toString(36)).join('')};
+  const j=JSON.stringify(p);return 'P1.'+b64e(j)+'.'+fnv(j)}
+function mapFromPayload(p){
+  if(!p||typeof p!=='object'||p.v!==1)return '지원하지 않는 코드예요.';
+  const n=p.n;if(!Number.isInteger(n)||n<4||n>9)return '지도 크기가 맞지 않아요.';
+  if(typeof p.t!=='string'||p.t.length!==n*n||/[^012]/.test(p.t))return '지형 정보가 맞지 않아요.';
+  const tiles=[...p.t].map(Number);
+  if(!Array.isArray(p.m)||p.m.length<2||p.m.length>12)return '땅 주인 수가 맞지 않아요.';
+  const seen=new Set(),markers=[];
+  for(const x of p.m){if(!Array.isArray(x)||x.length!==4)return '표지 정보가 맞지 않아요.';const [cell,area,rect,j]=x;
+    if(!Number.isInteger(cell)||cell<0||cell>=n*n||tiles[cell]!==T.LAND||seen.has(cell))return '표지 위치가 맞지 않아요.';
+    if(!Number.isInteger(area)||area<1||area>n*n)return '면적이 맞지 않아요.';
+    if(rect!==0&&rect!==1)return '표지 정보가 맞지 않아요.';if(typeof j!=='string'||!JM.includes(j))return '지목 부호가 맞지 않아요.';
+    seen.add(cell);const m={cell,area,rect};if(j)m.j=j;markers.push(m)}
+  const land=tiles.filter(t=>t===T.LAND).length;if(markers.reduce((a,m)=>a+m.area,0)!==land)return '면적의 합이 땅 칸 수와 달라요.';
+  let name=cleanName(p.nm,20),by=cleanName(p.by,12)||'익명 측량사';if(!name)return '지도 이름이 없어요.';
+  if(nameProblem(name))name='이름을 가린 지도';if(nameProblem(by))by='익명 측량사';
+  if(typeof p.s!=='string'||p.s.length!==n*n)return '이 지도는 풀 수 있는지 확인되지 않았어요.';
+  const sol=[...p.s].map(c=>c==='.'?-1:parseInt(c,36));
+  if(sol.some((v,i)=>Number.isNaN(v)||v>=markers.length||(tiles[i]===T.LAND)!==(v>=0))||markers.some((m,k)=>sol[m.cell]!==k))return '이 지도는 풀 수 있는지 확인되지 않았어요.';
+  const lv={n,tiles,markers,hasRoad:tiles.includes(T.ROAD),custom:1,name,by,sol};
+  const c=check(lv,sol);if(!c.done)return '이 지도는 풀 수 있는지 확인되지 않았어요.';
+  lv.ref=c.cost;return lv}
+function decodeMap(code){code=String(code||'').trim();const mm=code.match(/[#&?]map=([A-Za-z0-9._-]+)/);if(mm)code=mm[1];
+  if(code.length>8000)return {ok:false,why:'코드가 너무 길어요.'};
+  const parts=code.split('.');if(parts.length!==3||parts[0]!=='P1'||!/^[A-Za-z0-9_-]+$/.test(parts[1]))return {ok:false,why:'지도 코드 모양이 아니에요. P1. 으로 시작하는 코드를 통째로 붙여 넣어 주세요.'};
+  let j;try{j=b64d(parts[1])}catch(e){return {ok:false,why:'코드가 망가졌어요.'}}
+  if(fnv(j)!==parts[2])return {ok:false,why:'코드가 일부 잘리거나 바뀌었어요.'};
+  let p;try{p=JSON.parse(j)}catch(e){return {ok:false,why:'코드가 망가졌어요.'}}
+  const lv=mapFromPayload(p);if(typeof lv==='string')return {ok:false,why:lv};
+  lv.code=code;lv.id=parts[2];return {ok:true,lv}}
+const DEC=new Map();function dec(code){if(!DEC.has(code))DEC.set(code,decodeMap(code));return DEC.get(code)}
+// 제작팀 예시 지도(코드에 답이 들어 있고 불러올 때 다시 검사함)
+const SAMPLES=["P1.eyJ2IjoxLCJuIjo2LCJ0IjoiMDAxMDAwMDAxMDAwMTExMTExMDAxMDAwMDAxMDAwMDAxMDAwIiwibSI6W1swLDQsMCwiIl0sWzQsNiwwLCIiXSxbMTgsNiwwLCIiXSxbMjgsNCwxLCIiXSxbMzMsNSwwLCIiXV0sIm5tIjoi64Sk6rGw66asIOuniOydhCIsImJ5Ijoi7KCc7J6R7YyAIOyYiOyLnCIsInMiOiIwMC4xMTEwMC4xMTEuLi4uLi4yMi40MzMyMi40MzMyMi40NDQifQ.1681ewr","P1.eyJ2IjoxLCJuIjo3LCJ0IjoiMDAwMjAwMDAwMDIwMDAxMTEyMTExMDAwMjAwMDAwMDIwMDAwMDAyMDAwMDAwMjAwMCIsIm0iOltbMSw2LDAsIuuMgCJdLFs1LDYsMCwi64yAIl0sWzI4LDgsMCwi64u1Il0sWzMzLDYsMCwi7KCEIl0sWzQ0LDQsMCwi64u1Il0sWzQ2LDYsMCwi6rO8Il1dLCJubSI6IuqwleqwgCDrhbzrsK0iLCJieSI6IuygnOyeke2MgCDsmIjsi5wiLCJzIjoiMDAwLjExMTAwMC4xMTEuLi4uLi4uMjIyLjMzMzIyMi4zMzMyNDQuNTU1MjQ0LjU1NSJ9.fknhdy","P1.eyJ2IjoxLCJuIjo3LCJ0IjoiMDAwMDAwMDAwMDAwMDAxMTExMTExMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsIm0iOltbMCw0LDEsIiJdLFs0LDYsMSwiIl0sWzksNCwxLCIiXSxbMjEsOCwxLCIiXSxbMzIsNiwxLCIiXSxbNDIsOCwxLCLsoIQiXSxbNDgsNiwxLCLsoIQiXV0sIm5tIjoi67CY65Ov7ZWcIOuPmeuEpCIsImJ5Ijoi7KCc7J6R7YyAIOyYiOyLnCIsInMiOiIwMDIyMTExMDAyMjExMS4uLi4uLi4zMzMzNDQ0MzMzMzQ0NDU1NTU2NjY1NTU1NjY2In0.1t05n0l"];
+const isMine=id=>save.my.some(x=>x.id===id);
+function codeOf(id){const a=save.my.find(x=>x.id===id)||save.got.find(x=>x.id===id);if(a)return a.code;return SAMPLES.find(c=>{const d=dec(c);return d.ok&&d.lv.id===id})||''}
+// ---- 모두의 지도: 공개 · 좋아요 순위 · 만든 이 보상 ----
+// 웹(sim)에서 아티팩트 공유 저장소(db)가 열리면 진짜로 함께 봐요. 쓰기는 주인과 참여 권한이 있는 사람만, 그 밖에는 이 기기 안의 모의 동작
+const PUB={max:20,likeDay:20,perLike:5,likeCap:10,weekCap:300,prize:[100,60,30],prizeMin:3,top:5,ms:[[10,30],[30,60],[50,100]],keys:600};
+const DAY=864e5,WEEK=7*DAY,weekKey=t=>Math.floor((t+9*36e5-4*DAY)/WEEK),dayKey=t=>Math.floor((t+9*36e5)/DAY);
+for(const [k,v] of Object.entries({cpaid:{},cweek:{k:0,n:0},wprize:{},csolT:{},gSort:'hot',solveMs:{}}))if(save[k]==null)save[k]=v;
+for(const k of Object.keys(save.liked))if(typeof save.liked[k]!=='number'||save.liked[k]<1e12)save.liked[k]=Date.now();
+const BOARD={live:false,write:null,uid:null,owner:false,ready:false,merged:false,maps:{},likes:{},solves:{},reports:{},mod:{ids:{},users:{}},
+  mine:{maps:{list:[]},likes:{m:{}},solves:{m:{}},reports:{r:{}}},rm:{},payReady:false,db:null,busy:{},next:{},timer:0,slow:false,rt:0};
+const segOk=s=>typeof s==='string'&&/^[A-Za-z0-9_\-.~:@+]{1,120}$/.test(s)&&s!=='.'&&s!=='..';
+const idOk=s=>typeof s==='string'&&/^[0-9a-z]{1,8}$/.test(s);
+const num=v=>typeof v==='number'&&isFinite(v)?v:0;
+const meId=()=>BOARD.live?BOARD.uid:'me';
+function someKeys(o){return o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o).slice(0,PUB.keys*2):[]}
+// 남이 쓴 문서는 믿지 않고 모양부터 걸러요
+const PARSE={
+  maps(d){const list=[];if(d&&Array.isArray(d.list))for(const x of d.list.slice(0,PUB.max)){if(x&&typeof x.code==='string'&&x.code.length<=8000)list.push({code:x.code,at:num(x.at)})}return {list}},
+  likes(d){const m={};if(d)for(const k of someKeys(d.m))if(idOk(k)&&num(d.m[k]))m[k]=num(d.m[k]);return {m}},
+  solves(d){const m={};if(d)for(const k of someKeys(d.m)){const v=d.m[k];if(idOk(k)&&v&&typeof v==='object')m[k]={c:num(v.c),t:num(v.t)}}return {m}},
+  reports(d){const r={};if(d)for(const k of someKeys(d.r)){const v=d.r[k];if(idOk(k)&&v&&typeof v==='object')r[k]={why:cleanName(v.why,40)||'기타',t:num(v.t)}}return {r}},
+  mod(d){const ids={},users={};if(d){for(const k of someKeys(d.ids))if(idOk(k))ids[k]=1;for(const k of someKeys(d.users))if(segOk(k))users[k]=1}return {ids,users}}};
+const solvedIds=()=>Object.keys(save.cbest).filter(id=>!isMine(id));
+function solvedMap(){const m={};for(const id of solvedIds().slice(-PUB.keys))m[id]={c:save.cbest[id],t:save.csolT[id]||0};return m}
+// 모의: 이 기기의 저장으로 게시판을 꾸며요
+function syncLocal(){if(BOARD.live)return;const list=[];
+  if(SIM)for(const id of save.pub){const m=save.my.find(x=>x.id===id);if(m)list.push({code:m.code,at:m.pat||m.at||0})}
+  BOARD.maps={me:{list}};BOARD.likes={me:{m:Object.assign({},save.liked)}};BOARD.solves={me:{m:solvedMap()}};BOARD.ready=true}
+// ---- 집계 ----
+function boardCalc(){syncLocal();const ents=new Map(),ban=BOARD.mod.users,hid=BOARD.mod.ids,me=meId();
+  for(const code of SAMPLES){const d=dec(code);if(d.ok&&!ents.has(d.lv.id))ents.set(d.lv.id,{id:d.lv.id,code,lv:d.lv,author:'',at:0,src:'sample'})}
+  for(const u of Object.keys(BOARD.maps)){if(ban[u]&&u!==me)continue;for(const it of BOARD.maps[u].list){const d=dec(it.code);if(!d.ok)continue;const id=d.lv.id,p=ents.get(id);
+    if(p&&(p.src==='sample'||p.at<=it.at))continue;ents.set(id,{id,code:it.code,lv:d.lv,author:u,at:it.at,src:u===me?'mine':'pub'})}}
+  for(const [id,e] of ents)if(hid[id]&&e.author!==me)ents.delete(id);
+  const solved=(u,id)=>!!(BOARD.solves[u]&&BOARD.solves[u].m[id]);
+  for(const e of ents.values()){e.likes=0;e.solves=0;e.likers=[]}
+  for(const u of Object.keys(BOARD.solves)){if(ban[u])continue;for(const id of Object.keys(BOARD.solves[u].m)){const e=ents.get(id);if(e&&e.author!==u)e.solves++}}
+  const valid=[];
+  for(const u of Object.keys(BOARD.likes)){if(ban[u])continue;const per={};
+    for(const [id,t] of Object.entries(BOARD.likes[u].m).sort((a,b)=>a[1]-b[1])){const e=ents.get(id);if(!e||e.author===u||!solved(u,id))continue;
+      const dk=dayKey(t);per[dk]=(per[dk]||0)+1;if(per[dk]>PUB.likeDay)continue;e.likes++;e.likers.push(u);valid.push({u,id,t,a:e.author})}}
+  return {ents,valid}}
+function boardEntries(){return [...boardCalc().ents.values()]}
+function creatorRank(wk,calc){calc=calc||boardCalc();const by={};
+  for(const v of calc.valid){if(!v.a||weekKey(v.t)!==wk)continue;const o=by[v.a]||(by[v.a]={author:v.a,n:0,set:new Set(),nick:''});o.n++;o.set.add(v.u)}
+  for(const e of calc.ents.values())if(by[e.author]&&(!by[e.author].at||e.at>by[e.author].at)){by[e.author].nick=e.lv.by;by[e.author].at=e.at}
+  return Object.values(by).map(o=>({author:o.author,n:o.n,likers:o.set.size,nick:o.nick||'익명 측량사'})).sort((a,b)=>b.n-a.n||b.likers-a.likers||(a.author<b.author?-1:1))}
+// 만든 이 보상: 내 지도에 받은 좋아요(지도당 10개까지, 한 주 300개까지)와 지난주 순위 상금. 말뚝(무료 화폐)으로만 줘요
+function creatorPay(){if(!SIM||!BOARD.live||!BOARD.ready||!BOARD.payReady)return 0;const calc=boardCalc(),now=Date.now(),wk=weekKey(now),me=meId();let got=0,msg=[];
+  if(save.cweek.k!==wk)save.cweek={k:wk,n:0};
+  for(const e of calc.ents.values()){if(e.author!==me)continue;const v=Math.min(e.likes,PUB.likeCap),paid=save.cpaid[e.id]||0;if(v<=paid)continue;
+    const room=Math.floor((PUB.weekCap-save.cweek.n)/PUB.perLike),give=Math.min(v-paid,room);if(give<=0)break;
+    save.cpaid[e.id]=paid+give;save.cweek.n+=give*PUB.perLike;got+=give*PUB.perLike}
+  if(got)msg.push(`내 지도가 받은 좋아요로 말뚝 ${got}개`);
+  const lw=wk-1;if(save.wprize[lw]==null){const r=creatorRank(lw,calc).filter(x=>x.likers>=PUB.prizeMin).slice(0,PUB.prize.length),i=r.findIndex(x=>x.author===me);
+    save.wprize[lw]=i+1;if(i>=0){got+=PUB.prize[i];msg.push(`지난주 만든 이 순위 ${i+1}등 상금 말뚝 ${PUB.prize[i]}개`)}}
+  if(got){save.coins+=got;try{renderWallet()}catch(e){}toast(msg.join(', ')+'를 받았어요.')}store();if(payKey()!==BOARD.payK){BOARD.payK=payKey();wq('pay')}return got}
+// 보상 기록은 계정의 비공개 칸(data/users/나)에도 남겨서, 다른 기기에서 같은 좋아요로 두 번 받지 않게 해요
+const payKey=()=>JSON.stringify([save.cpaid,save.cweek,save.wprize]);
+function payMerge(d){if(!d||typeof d!=='object')return;for(const k of someKeys(d.cpaid))if(idOk(k))save.cpaid[k]=Math.max(save.cpaid[k]||0,Math.min(PUB.likeCap,num(d.cpaid[k])));
+  if(d.cweek&&num(d.cweek.k)===save.cweek.k)save.cweek.n=Math.max(save.cweek.n,Math.min(PUB.weekCap,num(d.cweek.n)));else if(d.cweek&&num(d.cweek.k)>save.cweek.k)save.cweek={k:num(d.cweek.k),n:Math.min(PUB.weekCap,num(d.cweek.n))};
+  for(const k of someKeys(d.wprize))if(/^\d{1,6}$/.test(k)&&save.wprize[k]==null)save.wprize[k]=Math.max(0,Math.min(3,num(d.wprize[k])));store()}
+// ---- 공유 저장소 연결 ----
+let rfT=0;function boardRefresh(){clearTimeout(rfT);rfT=setTimeout(()=>{if(BOARD.live&&BOARD.ready)creatorPay();
+  if(boxKind==='gal'&&gTab==='all'&&$('mBox').classList.contains('on')){const sh=$('boxSheet'),y=sh.scrollTop;openGallery('all');sh.scrollTop=y}},250)}
+function boardWriteErr(col,e){const c=e&&e.code;if(col==='pay')return;
+  if(c==='invalid_argument'||c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){
+    BOARD.write=false;if(BOARD.rm[col])BOARD.mine[col]=JSON.parse(JSON.stringify(BOARD.rm[col]));
+    if(c==='invalid_argument')toast('이 게임에서 올리기와 좋아요는 참여 권한이 있는 사람만 할 수 있어요. 지도는 공유 코드로 나눌 수 있어요.')}
+  else if(c==='quota_exceeded')toast('공유 저장 공간이 가득 차서 저장하지 못했어요.');
+  else if(c==='resource_exhausted')toast('너무 빨리 눌렀어요. 잠시 뒤에 다시 해 주세요.');
+  else if(!BOARD.rt){BOARD.rt=1;setTimeout(()=>{BOARD.rt=0;wq(col)},1500+Math.random()*1500);return}
+  else toast('공유 저장소에 저장하지 못했어요. 잠시 뒤에 다시 해 주세요.');
+  boardRefresh()}
+function docPath(col){return col==='mod'?'mod/hidden':col==='pay'?'data/users/'+BOARD.uid+'/pay':col+'/'+BOARD.uid}
+function wq(col){if(!BOARD.live||BOARD.write===false)return;if(BOARD.busy[col]){BOARD.next[col]=1;return}BOARD.busy[col]=1;
+  const body=JSON.parse(JSON.stringify(col==='mod'?BOARD.mod:col==='pay'?{cpaid:save.cpaid,cweek:save.cweek,wprize:save.wprize}:BOARD.mine[col]));
+  const done=()=>{BOARD.busy[col]=0;if(BOARD.next[col]){BOARD.next[col]=0;wq(col)}};
+  let p;try{p=BOARD.db.doc(docPath(col)).set(body)}catch(e){p=Promise.reject(e)}
+  p.then(()=>{if(BOARD.write==null)BOARD.write=true;done()},e=>{done();boardWriteErr(col,e)})}
+function boardMerge(){if(BOARD.merged)return;BOARD.merged=true;const me=BOARD.uid;
+  for(const col of ['maps','likes','solves'])BOARD.mine[col]=JSON.parse(JSON.stringify(BOARD[col][me]||PARSE[col](null)));
+  boardRefresh()}
+// The open-source build never connects to a shared account or data store.
+async function boardConnect(){return false}
+// ---- 공개 · 좋아요 · 신고 ----
+const myLikes=()=>BOARD.live?BOARD.mine.likes.m:save.liked;
+const isPub=id=>BOARD.live?BOARD.mine.maps.list.some(x=>{const d=dec(x.code);return d.ok&&d.lv.id===id}):save.pub.includes(id);
+const canWrite=()=>!BOARD.live||(BOARD.ready&&BOARD.write!==false);
+function solvedPublic(){const me=meId();let n=0,all=0;for(const e of boardEntries()){if(e.author===me||isMine(e.id))continue;all++;if(save.cbest[e.id]!=null)n++}return {n,all}}
+const API={
+  list(){return boardEntries()},
+  publish(id){if(!SIM||!save.terms||!isMine(id))return false;const m=save.my.find(x=>x.id===id);
+    if(BOARD.live){if(!canWrite()){toast(BOARD.ready?'이 게임에서 올리기는 참여 권한이 있는 사람만 할 수 있어요.':'모두의 지도를 아직 불러오는 중이에요.');return false}
+      const L=BOARD.mine.maps.list;if(isPub(id))return true;if(L.length>=PUB.max){toast(`공개 지도는 ${PUB.max}장까지예요. 하나를 내린 뒤 올려 주세요.`);return false}
+      L.push({code:m.code,at:Date.now()});wq('maps')}
+    else{if(!save.pub.includes(id)){if(save.pub.length>=PUB.max){toast(`공개 지도는 ${PUB.max}장까지예요.`);return false}save.pub.push(id)}}
+    m.pat=Date.now();store();boardRefresh();return true},
+  unpub(id){if(BOARD.live){if(!canWrite())return false;const L=BOARD.mine.maps.list,k=L.findIndex(x=>{const d=dec(x.code);return d.ok&&d.lv.id===id});if(k<0)return false;L.splice(k,1);wq('maps')}
+    else save.pub=save.pub.filter(x=>x!==id);store();boardRefresh();return true},
+  like(id){const L=myLikes();if(L[id]){if(BOARD.live&&!canWrite())return {why:'지금은 좋아요를 바꿀 수 없어요.'};delete L[id];if(BOARD.live)wq('likes');store();boardRefresh();return {on:false}}
+    const e=boardEntries().find(x=>x.id===id);
+    if(isMine(id)||(e&&e.author===meId()))return {why:'내가 만든 지도에는 좋아요를 누를 수 없어요.'};
+    if(save.cbest[id]==null)return {why:'먼저 이 지도를 끝까지 풀어야 좋아요를 누를 수 있어요.'};
+    if(BOARD.live&&!canWrite())return {why:BOARD.ready?'이 게임에서 좋아요는 참여 권한이 있는 사람만 누를 수 있어요.':'모두의 지도를 아직 불러오는 중이에요.'};
+    const now=Date.now();if(Object.values(L).filter(t=>t>now-DAY).length>=PUB.likeDay)return {why:`좋아요는 하루에 ${PUB.likeDay}번까지 누를 수 있어요.`};
+    if(BOARD.live){const S=BOARD.mine.solves.m;if(!S[id]){S[id]={c:save.cbest[id],t:save.csolT[id]||now};wq('solves')}}
+    L[id]=now;if(BOARD.live)wq('likes');store();boardRefresh();return {on:true}},
+  report(id,reason){save.reports.unshift({id,reason,at:Date.now()});save.reports=save.reports.slice(0,50);save.hidden[id]=1;store();
+    if(BOARD.live&&canWrite()){const r=BOARD.mine.reports.r;r[id]={why:String(reason).slice(0,40),t:Date.now()};const ks=Object.keys(r);if(ks.length>200)delete r[ks[0]];wq('reports')}return true},
+  block(by){save.blocked[by]=1;store();return true},
+  // 관리(주인만): 내리기, 만든 이 막기, 되돌리기
+  mod(kind,key){if(!BOARD.live||!BOARD.owner)return false;const M=BOARD.mod;
+    if(kind==='hide'&&idOk(key))M.ids[key]=1;else if(kind==='ban'&&segOk(key)&&key!==BOARD.uid)M.users[key]=1;else if(kind==='clear'){M.ids={};M.users={}}else return false;
+    wq('mod');boardRefresh();return true}};
+// 남의 지도를 처음 깼을 때 기록하고, 공개 지도를 많이 풀면 말뚝을 더 줘요
+function recordSolve(id){if(!save.csolT[id])save.csolT[id]=Date.now();
+  if(BOARD.live&&canWrite()&&boardEntries().some(e=>e.id===id)){const S=BOARD.mine.solves.m,c=save.cbest[id];if(!S[id]||S[id].c!==c){S[id]={c,t:save.csolT[id]};const ks=Object.keys(S);if(ks.length>PUB.keys)delete S[ks[0]];wq('solves')}}
+  if(!SIM)return 0;let earn=0;const n=solvedPublic().n;for(const [k,v] of PUB.ms)if(n>=k&&!save.solveMs[k]){save.solveMs[k]=1;earn+=v}return earn}
+function importCode(t){const d=decodeMap(t);if(!d.ok){toast(d.why);return false}const id=d.lv.id;DEC.set(d.lv.code,d);
+  if(isMine(id)){toast('내가 만든 지도예요. 내 지도에 있어요.');return true}
+  if(!save.got.some(x=>x.id===id)){save.got.unshift({id,code:d.lv.code,at:Date.now()});save.got=save.got.slice(0,100)}
+  delete save.hidden[id];store();toast(`"${d.lv.name}" 지도를 받았어요.`);return true}
+function playCode(code){const d=dec(code);if(!d.ok)return toast(d.why);closeModals();startStage(-1,cloneLv(d.lv))}
+function pageLink(){try{if(window.top!==window||!/^https?:$/.test(location.protocol))return ''}catch(e){return ''}return location.href.split('#')[0]}
+function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요.'),()=>toast('복사하지 못했어요. 코드를 길게 눌러 직접 복사해 주세요.'))}catch(e){toast('복사하지 못했어요. 코드를 길게 눌러 직접 복사해 주세요.')}}
+let boxKind='';function box(html,kind){boxKind=kind||'';$('boxSheet').innerHTML=html;$('mBox').classList.add('on')}
+// ---- 편집기 ----
+let E=null;
+function newDraft(n){return {n,tiles:new Array(n*n).fill(T.LAND),markers:[],name:'',tool:'mark',area:4,rect:0,j:'',sol:null,ref:null}}
+function edSave(){save.draft={n:E.n,t:E.tiles.join(''),m:E.markers.map(m=>[m.cell,m.area,m.rect,m.j||'']),name:E.name,sol:E.sol?E.sol.join(','):null,ref:E.ref};store()}
+function restoreDraft(d){try{const e=newDraft(d.n);e.tiles=[...d.t].map(Number);e.markers=d.m.map(([cell,area,rect,j])=>({cell,area,rect,j}));e.name=d.name||'';
+  if(d.sol){e.sol=d.sol.split(',').map(Number);e.ref=d.ref}if(e.tiles.length!==e.n*e.n)throw 0;return e}catch(x){return newDraft(6)}}
+function edLevel(){return {n:E.n,tiles:E.tiles.slice(),markers:E.markers.map(m=>{const o={cell:m.cell,area:m.area,rect:m.rect?1:0};if(m.j)o.j=m.j;return o}),
+  hasRoad:E.tiles.includes(T.ROAD),custom:1,name:cleanName(E.name,20)||'이름 없는 지도',by:save.nick||'익명 측량사',sol:E.sol?E.sol.slice():null,ref:E.ref}}
+const edLand=()=>E.tiles.filter(t=>t===T.LAND).length,edSum=()=>E.markers.reduce((a,m)=>a+m.area,0);
+const edPlayable=()=>E.markers.length>=2&&edLand()===edSum();
+function edProblems(){const land=edLand(),sum=edSum(),out=[];
+  out.push({ok:E.markers.length>=2,t:`땅 주인 ${E.markers.length}명 (2명 이상 12명 이하)`});
+  out.push({ok:land===sum&&land>0,t:`땅 ${land}칸, 면적 합 ${sum}칸${land===sum?'':land>sum?` (${land-sum}칸이 남아요)`:` (${sum-land}칸이 넘쳐요)`}`});
+  const nm=cleanName(E.name,20),np=nm?nameProblem(nm):'지도 이름을 적어 주세요.';out.push({ok:!np,t:np?'이름: '+np:`이름: ${esc(nm)}`});
+  const bp=save.nick?nameProblem(save.nick):'';if(bp)out.push({ok:false,t:'별명: '+bp});
+  out.push({ok:!!E.sol,t:E.sol?`풀 수 있는 지도예요. 기준 측량비 ${E.ref}`:'자동 검사나 직접 풀어 보기로 풀 수 있는지 확인해 주세요.'});
+  return out}
+function edChanged(geo){if(geo){E.sol=null;E.ref=null}edSave();renderEd()}
+function openEditor(){if(!save.terms)return openTerms(openEditor);if(!E)E=save.draft?restoreDraft(save.draft):newDraft(6);closeModals();show('edit');renderEd();edResize()}
+function renderEd(){if(!E)return;
+  $('eSize').innerHTML=[4,5,6,7,8,9].map(n=>`<button class="btn ${E.n===n?'on':''}" data-n="${n}">${n}×${n}</button>`).join('');
+  $('eTool').innerHTML=[['mark','표지'],['land','땅'],['road','도로'],['water','하천']].map(([k,t])=>`<button class="btn ${E.tool===k?'on':''}" data-t="${k}">${t}</button>`).join('');
+  $('eMk').hidden=E.tool!=='mark';$('eArea').textContent=E.area;$('eRect').textContent=E.rect?'네모 (정형지)':'모양 자유';$('eRect').classList.toggle('on',!!E.rect);$('eJ').value=E.j||'';
+  $('eHelp').textContent=E.tool==='mark'?'땅 칸을 누르면 위 설정대로 땅 주인 표지를 놓아요. 놓인 표지를 다시 누르면 없어져요.':'누른 채 끌면 칸이 바뀌어요. 도로나 하천을 칠한 칸의 표지는 없어져요.';
+  if(document.activeElement!==$('eName'))$('eName').value=E.name;if(document.activeElement!==$('eBy'))$('eBy').value=save.nick||'';
+  const P=edProblems();$('eProbs').innerHTML=P.map(p=>`<li class="${p.ok?'ok':'bad'}">${p.t}</li>`).join('');
+  $('eSave').disabled=!P.every(p=>p.ok);$('eTest').disabled=!edPlayable();$('eAuto').disabled=!edPlayable()||!!E.sol;edDraw()}
+const ecv=$('eBoard'),ecx=ecv.getContext('2d');let epx=520,ehover=-1,edrag=false;
+function edResize(){const r=ecv.getBoundingClientRect();const d=window.devicePixelRatio||1;epx=Math.max(200,Math.round(r.width));ecv.width=epx*d;ecv.height=epx*d;ecx.setTransform(d,0,0,d,0,0);edDraw()}
+new ResizeObserver(()=>{if($('edit').classList.contains('on'))edResize()}).observe(ecv);
+function edDraw(){if(!E)return;const lv=edLevel(),n=E.n,cs=epx/n;const asg=new Array(n*n).fill(-1);lv.markers.forEach((m,k)=>asg[m.cell]=k);
+  ecx.clearRect(0,0,epx,epx);drawMap(ecx,epx,lv,asg,{});
+  ecx.strokeStyle='rgba(43,33,24,.22)';ecx.lineWidth=1;ecx.beginPath();for(let i=1;i<n;i++){ecx.moveTo(i*cs,0);ecx.lineTo(i*cs,epx);ecx.moveTo(0,i*cs);ecx.lineTo(epx,i*cs)}ecx.stroke();
+  if(ehover>=0){ecx.strokeStyle=ACC;ecx.lineWidth=2;ecx.strokeRect((ehover%n)*cs+2,((ehover/n)|0)*cs+2,cs-4,cs-4)}}
+function ecell(e){const r=ecv.getBoundingClientRect(),n=E.n;const x=Math.floor((e.clientX-r.left)/r.width*n),y=Math.floor((e.clientY-r.top)/r.height*n);return x<0||y<0||x>=n||y>=n?-1:y*n+x}
+const TT={land:T.LAND,road:T.ROAD,water:T.WATER};
+function edTile(i,t){if(E.tiles[i]===t)return false;E.tiles[i]=t;if(t!==T.LAND)E.markers=E.markers.filter(m=>m.cell!==i);return true}
+function edMark(i){const k=E.markers.findIndex(m=>m.cell===i);if(k>=0){E.markers.splice(k,1);tone(220,.05,'sine');return true}
+  if(E.markers.length>=12){toast('땅 주인은 12명까지예요.');return false}
+  E.tiles[i]=T.LAND;const m={cell:i,area:E.area,rect:E.rect?1:0};if(E.j)m.j=E.j;E.markers.push(m);tone(523,.06);return true}
+ecv.addEventListener('contextmenu',e=>e.preventDefault());
+ecv.addEventListener('pointerdown',e=>{if(!E)return;const i=ecell(e);if(i<0)return;try{ecv.setPointerCapture(e.pointerId)}catch(x){}
+  if(E.tool==='mark'){if(edMark(i))edChanged(true);return}
+  edrag=true;if(edTile(i,TT[E.tool]))edChanged(true)});
+ecv.addEventListener('pointermove',e=>{if(!E)return;const i=ecell(e);if(!edrag){if(i!==ehover){ehover=i;edDraw()}return}if(i>=0&&edTile(i,TT[E.tool]))edChanged(true)});
+ecv.addEventListener('pointerup',()=>{edrag=false});ecv.addEventListener('pointercancel',()=>{edrag=false});
+ecv.addEventListener('pointerleave',()=>{if(!edrag){ehover=-1;edDraw()}});
+$('eJ').innerHTML=JM.map(j=>`<option value="${j}">${JMN[j]}</option>`).join('');
+$('eSize').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;if(n===E.n)return;
+  E=Object.assign(newDraft(n),{name:E.name,tool:E.tool,area:E.area,rect:E.rect,j:E.j});edChanged(true);edResize()});
+$('eTool').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;E.tool=b.dataset.t;renderEd()});
+$('eAm').onclick=()=>{E.area=Math.max(1,E.area-1);renderEd()};$('eAp').onclick=()=>{E.area=Math.min(12,E.area+1);renderEd()};
+$('eRect').onclick=()=>{E.rect=E.rect?0:1;renderEd()};
+$('eJ').onchange=()=>{const v=$('eJ').value;E.j=JM.includes(v)?v:'';renderEd()};
+$('eName').oninput=()=>{E.name=String($('eName').value||'').slice(0,20);edSave();renderEd()};
+$('eBy').oninput=()=>{save.nick=cleanName($('eBy').value,12);store();renderEd()};
+function edAuto(){if(!edPlayable())return false;const lv=edLevel();lv.sol=null;const s=growSolve(lv,rng((Date.now()^0x9e3779b9)>>>0),800);
+  const ok=s.best&&check(lv,s.best).done&&lv.markers.every((m,k)=>s.best[m.cell]===k);
+  if(ok){E.sol=s.best.slice();E.ref=check(lv,s.best).cost;edSave();renderEd();toast(`풀 수 있는 지도예요. 자동으로 찾은 측량비는 ${E.ref}이에요. 직접 풀어 더 낮추면 기준이 바뀌어요.`);return true}
+  toast('자동 검사로는 답을 찾지 못했어요. 직접 풀어 보거나 표지와 면적을 바꿔 보세요.');return false}
+function edTest(){if(!edPlayable())return;const lv=edLevel();lv.edit=1;startStage(-1,lv)}
+function edSaveMap(){if(!edProblems().every(p=>p.ok)){toast('빨간 항목을 먼저 고쳐 주세요.');return null}
+  const code=encodeMap({n:E.n,tiles:E.tiles,markers:E.markers,name:cleanName(E.name,20),by:save.nick||'익명 측량사',sol:E.sol});
+  const d=decodeMap(code);if(!d.ok){toast('저장하지 못했어요. '+d.why);return null}
+  const id=d.lv.id;DEC.set(code,d);save.my=save.my.filter(x=>x.id!==id);save.my.unshift({id,code,at:Date.now()});save.my=save.my.slice(0,50);store();openCode(id);return id}
+$('eAuto').onclick=edAuto;$('eTest').onclick=edTest;$('eSave').onclick=edSaveMap;
+$('eNew').onclick=()=>box(`<h2>새로 만들까요?</h2><p>지금 만들던 지도를 지우고 빈 지도에서 다시 시작해요. 저장한 지도는 내 지도에 그대로 있어요.</p><div class="acts"><button class="btn" data-b="close">취소</button><button class="btn pri" data-b="newgo">새로 만들기</button></div>`);
+$('eBack').onclick=openSelect;$('eGal').onclick=()=>openGallery('mine');
+// ---- 코드 보기 · 둘러보기 · 신고 ----
+function openCode(id){const code=codeOf(id),d=dec(code);if(!d.ok)return;const link=pageLink();
+  box(`<h2>지도를 저장했어요</h2><p><b>${esc(d.lv.name)}</b> · ${d.lv.n}×${d.lv.n} · 기준 측량비 ${d.lv.ref}</p>
+   <p class="note">이 공유 코드를 친구에게 보내면, 친구는 지도 공방의 "코드로 불러오기"에 붙여 넣어 바로 풀 수 있어요. 코드 안에 지도와 검증된 답이 들어 있어 서버가 없어도 돼요.</p>
+   <textarea class="code" readonly id="codeOut" aria-label="공유 코드">${esc(code)}</textarea>
+   <div class="acts"><button class="btn" data-b="copy" data-id="${id}">코드 복사</button>${link?`<button class="btn" data-b="copylink" data-id="${id}">링크 복사</button>`:''}
+   ${SIM?(isPub(id)?`<button class="btn" data-b="unpub" data-id="${id}">${BOARD.live?'공개 중 · 내리기':'올림(모의) · 내리기'}</button>`:canWrite()?`<button class="btn" data-b="pub" data-id="${id}">${BOARD.live?'모두의 지도에 올리기':'모두의 지도에 올리기(모의)'}</button>`:''):''}
+   <button class="btn pri" data-b="close">닫기</button></div>`)}
+let gTab='all',repFrom='gal',termsNext=null;
+function galItems(tab){const list=tab==='all'?API.list():tab==='mine'?save.my.map(x=>({code:x.code,src:'mine'})):save.got.map(x=>({code:x.code,src:'got'}));
+  return list.map(x=>{if(x.lv)return x;const d=dec(x.code);return d.ok?Object.assign({},x,{lv:d.lv,id:d.lv.id}):null}).filter(x=>x&&(x.src==='mine'||isMine(x.id)||(!save.hidden[x.id]&&!save.blocked[x.lv.by])))}
+const SORTS=[['hot','인기순'],['new','새 지도'],['most','많이 푼 순']];
+function sortEnts(a){const k=save.gSort;return a.sort(k==='new'?(x,y)=>y.at-x.at:k==='most'?(x,y)=>y.solves-x.solves||y.likes-x.likes||y.at-x.at:(x,y)=>y.likes-x.likes||y.solves-x.solves||y.at-x.at)}
+function galRow(x){const lv=x.lv,id=x.id,mine=x.src==='mine'||isMine(id)||(x.author&&x.author===meId()),best=save.cbest[id],all=gTab==='all';
+  const b=[`<button class="btn pri" data-b="play" data-id="${id}">풀기</button>`];
+  if(mine){b.push(`<button class="btn" data-b="code" data-id="${id}">코드</button>`);
+    if(all){if(isPub(id))b.push(`<button class="btn" data-b="unpub" data-id="${id}">내리기</button>`)}
+    else b.push(`<button class="btn" data-b="fix" data-id="${id}">고치기</button>`,`<button class="btn" data-b="del" data-id="${id}">지우기</button>`)}
+  else{const on=!!myLikes()[id],ok=best!=null;
+    b.push(`<button class="btn" data-b="like" data-id="${id}"${!on&&!ok?' title="먼저 풀어야 누를 수 있어요"':''}>${on?'좋아요 ♥':ok?'좋아요':'풀고 좋아요'}</button>`,`<button class="btn" data-b="rep" data-id="${id}">신고</button>`);
+    if(x.src==='got')b.push(`<button class="btn" data-b="del" data-id="${id}">지우기</button>`);
+    if(all&&BOARD.live&&BOARD.owner&&x.src==='pub')b.push(`<button class="btn" data-b="modhide" data-id="${id}">내리기(관리)</button>`)}
+  const stat=all&&x.likes!=null?` · ♥ ${x.likes} · 푼 사람 ${x.solves}`:'';
+  const tag=x.src==='sample'?' · 제작팀 예시':'',pub=!all&&mine&&isPub(id)?(BOARD.live?' · 공개 중':' · 올림(모의)'):'';
+  return `<div class="gi"><b>${esc(lv.name)}</b><span>${lv.n}×${lv.n} · 필지 ${lv.markers.length}개 · 만든 이 ${esc(lv.by)} · ${best!=null?`내 기록 ${best} (기준 ${lv.ref})`:`기준 측량비 ${lv.ref}`}${stat}${tag}${pub}</span><div class="gb">${b.join('')}</div></div>`}
+function boardNote(){if(!SIM)return '제작팀이 만든 예시 지도예요. 다른 사람의 지도는 공유 코드로 받아요.';
+  if(!BOARD.live)return '모의 서버예요. 지금은 제작팀 예시와 이 기기에서 올린 내 지도만 보여요. 좋아요 순위와 만든 이 보상은 함께 보는 공유 저장소에 연결됐을 때만 움직여요.';
+  if(!BOARD.ready)return BOARD.slow?'모두의 지도를 아직 불러오지 못했어요. 연결이 느리면 잠시 뒤에 다시 열어 보세요.':'모두의 지도를 불러오는 중이에요.';
+  if(BOARD.write===false)return '이 게임에서는 공개 지도를 보고 풀 수만 있어요. 올리기와 좋아요는 참여 권한이 있는 사람만 할 수 있어요. 내 지도는 공유 코드로 나눌 수 있어요.';
+  return '이 게임을 여는 사람들이 함께 보는 지도예요. 올린 지도와 별명, 좋아요, 푼 기록(측량비)은 게임 링크를 가진 사람 누구나 볼 수 있어요.'}
+function rankHtml(){if(!SIM||!BOARD.live||!BOARD.ready)return '';const calc=boardCalc(),wk=weekKey(Date.now()),r=creatorRank(wk,calc).slice(0,PUB.top),me=meId();
+  return `<h3>이번 주 만든 이 순위</h3>${r.length?`<ol class="how">${r.map(o=>`<li>${esc(o.nick)}${o.author===me?' (나)':''} · 좋아요 ${o.n}개 · ${o.likers}명</li>`).join('')}</ol>`:'<p class="note">아직 이번 주에 받은 좋아요가 없어요.</p>'}
+   <p class="note">보상은 무료 화폐인 말뚝으로만 줘요. 내 지도가 좋아요를 받으면 1개에 말뚝 ${PUB.perLike}개(지도 한 장에 ${PUB.likeCap}개까지, 한 주에 말뚝 ${PUB.weekCap}개까지). 주마다 순위 1·2·3등은 말뚝 ${PUB.prize.join('·')}개를 더 받아요(서로 다른 ${PUB.prizeMin}명 이상에게 받았을 때). 좋아요는 그 지도를 풀어 본 사람만, 하루 ${PUB.likeDay}번까지 누를 수 있고 내 지도에는 못 눌러요.</p>`}
+function adminHtml(){if(!BOARD.live||!BOARD.owner||!BOARD.ready)return '';const ents=new Map(boardEntries().map(e=>[e.id,e])),agg={};
+  for(const u of Object.keys(BOARD.reports))for(const [id,v] of Object.entries(BOARD.reports[u].r)){const o=agg[id]||(agg[id]={id,n:0,why:{}});o.n++;o.why[v.why]=(o.why[v.why]||0)+1}
+  const rows=Object.values(agg).filter(o=>ents.has(o.id)).sort((a,b)=>b.n-a.n).slice(0,10);
+  const nh=Object.keys(BOARD.mod.ids).length,nb=Object.keys(BOARD.mod.users).length;
+  return `<h3>관리 (게임 주인만 보여요)</h3>${rows.length?rows.map(o=>{const e=ents.get(o.id),top=Object.entries(o.why).sort((a,b)=>b[1]-a[1])[0][0];
+     return `<div class="gi"><b>${esc(e.lv.name)}</b><span>만든 이 ${esc(e.lv.by)} · 신고 ${o.n}건 · ${esc(top)}</span><div class="gb"><button class="btn" data-b="play" data-id="${o.id}">보기</button><button class="btn" data-b="modhide" data-id="${o.id}">내리기</button>${e.author&&e.author!==BOARD.uid?`<button class="btn" data-b="modban" data-id="${o.id}">만든 이 막기</button>`:''}</div></div>`}).join(''):'<p class="note">들어온 신고가 없어요.</p>'}
+   ${nh||nb?`<p class="note">내린 지도 ${nh}장, 막은 만든 이 ${nb}명. <button class="btn" data-b="modclear">모두 되돌리기</button></p>`:''}`}
+function openGallery(tab){gTab=tab||gTab;let items=galItems(gTab),hid=Object.keys(save.hidden).length+Object.keys(save.blocked).length,head='';
+  if(gTab==='all'){sortEnts(items);const p=solvedPublic();
+    head=`<div class="mock">${boardNote()}</div>
+     ${p.all?`<div class="gi"><b>${p.n>=p.all?`공개 지도 ${p.all}개를 모두 풀었어요!`:`공개 지도 ${p.all}개 중 ${p.n}개를 풀었어요`}</b><span>${SIM?`남의 지도를 처음 깨면 말뚝 ${ECO.freeClear}개, 공개 지도를 ${PUB.ms.map(([k,v])=>`${k}개`).join('·')} 풀 때마다 말뚝 ${PUB.ms.map(([k,v])=>v).join('·')}개를 더 받아요.`:'다른 사람이 만든 지도를 차례로 풀어 보세요.'}</span>${p.n<p.all?'<div class="gb"><button class="btn pri" data-b="nextpub">안 푼 지도 풀기</button></div>':''}</div>`:''}
+     <div class="tabs">${SORTS.map(([k,t])=>`<button class="btn ${save.gSort===k?'on':''}" data-b="sort" data-id="${k}">${t}</button>`).join('')}</div>`}
+  box(`<h2>지도 둘러보기</h2><div class="tabs">${[['all','모두의 지도'],['mine','내 지도'],['got','받은 지도']].map(([k,t])=>`<button class="btn ${gTab===k?'on':''}" data-b="tab" data-id="${k}">${t}</button>`).join('')}</div>
+   ${head}
+   ${gTab==='got'?`<div class="imp"><textarea class="code" id="impIn" aria-label="지도 코드" placeholder="친구에게 받은 지도 코드나 링크를 붙여 넣으세요"></textarea><button class="btn pri" data-b="imp">코드로 불러오기</button></div>`:''}
+   ${items.length?items.map(galRow).join(''):`<p class="note">${gTab==='mine'?'아직 저장한 지도가 없어요. 지도 만들기에서 시작해 보세요.':gTab==='got'?'아직 받은 지도가 없어요.':'보여 줄 지도가 없어요.'}</p>`}
+   ${gTab==='all'?rankHtml()+adminHtml():''}
+   ${hid&&gTab!=='mine'?`<p class="note">숨긴 지도와 숨긴 만든 이가 ${hid}개 있어요. <button class="btn" data-b="unhide">모두 다시 보기</button></p>`:''}
+   <div class="acts">${gTab==='mine'?'<button class="btn" data-b="edit">지도 만들기</button>':''}<button class="btn pri" data-b="close">닫기</button></div>`,'gal')}
+function openPubAsk(id){const d=dec(codeOf(id));if(!d.ok)return;
+  box(`<h2>모두의 지도에 올릴까요?</h2><p><b>${esc(d.lv.name)}</b> · 만든 이 ${esc(d.lv.by)}</p>
+   <p class="note">${BOARD.live?'올리면 이 게임 링크를 가진 사람 누구나 지도와 지도 이름, 별명을 보고 풀 수 있어요. 받은 좋아요와 푼 사람 수도 함께 보여요. 언제든 내릴 수 있어요.':'모의 기능이에요. 지금은 이 기기의 모두의 지도에만 보이고, 기기 밖으로 나가지 않아요.'}</p>
+   <div class="acts"><button class="btn" data-b="code" data-id="${id}">취소</button><button class="btn pri" data-b="pubgo" data-id="${id}">올리기</button></div>`)}
+const REPS=['부적절한 이름 (욕설·혐오·성적인 말)','개인정보나 연락처가 들어 있어요','광고·스팸','풀 수 없거나 망가진 지도','기타'];
+function openReport(id,from){repFrom=from||'gal';const d=dec(codeOf(id));if(!d.ok)return;
+  box(`<h2>지도 신고</h2><p><b>${esc(d.lv.name)}</b> · 만든 이 ${esc(d.lv.by)}</p><p class="note">신고한 지도는 바로 이 기기에서 숨겨져요. ${BOARD.live?'신고는 게임 주인에게 전해지고, 주인이 검토해서 규칙을 어긴 지도를 내려요.':'출시 뒤에는 운영자가 검토해서 규칙을 어긴 지도를 내려요(지금은 모의).'}</p>
+   ${REPS.map((r,i)=>`<button class="btn wide" data-b="repgo" data-id="${id}" data-r="${i}">${r}</button>`).join('')}
+   <div class="acts"><button class="btn" data-b="block" data-id="${id}">이 만든 이의 지도 모두 숨기기</button><button class="btn pri" data-b="repback">취소</button></div>`)}
+function repDone(){if(repFrom==='clear'){closeModals();openSelect()}else openGallery()}
+function openTerms(next){termsNext=next;box(`<h2>지도 공방 이용 규칙</h2><p>지도를 만들고 나누기 전에 읽어 주세요.</p>
+   <ol class="how"><li>지도 이름과 별명에 욕설, 혐오, 성적인 말, 남을 괴롭히는 말을 쓰지 않아요.</li><li>전화번호, 주소, 메신저 아이디 같은 개인정보와 광고를 넣지 않아요.</li><li>다른 사람의 지도는 신고하거나 숨길 수 있어요. 신고된 지도는 검토 뒤 내려갈 수 있어요.</li><li>규칙을 여러 번 어기면 지도 공유가 막힐 수 있어요.</li></ol>
+   <p class="note">${SIM?'만든 지도는 이 기기에 저장돼요. 공유 코드를 보내거나 모두의 지도에 올릴 때만 다른 사람에게 보여요. 모두의 지도에 올린 지도와 별명, 좋아요, 푼 기록은 이 게임 링크를 가진 사람 누구나 볼 수 있고, 언제든 내릴 수 있어요.':'만든 지도는 이 기기에만 저장되고, 공유 코드를 직접 보낼 때만 다른 사람에게 가요.'}</p>
+   <div class="acts"><button class="btn" data-b="close">나중에</button><button class="btn pri" data-b="terms">동의하고 시작</button></div>`)}
+// ---- 친구 초대(모의, 웹 시제품에서만) ----
+const INV={newbie:50,inviter:50,goal:10,bonus3:100,cap:10};
+const myInv=()=>'PJ-'+save.uid.slice(0,6);
+const INVITE={redeem(c){c=String(c||'').trim().toUpperCase();if(save.inv.used){toast('초대 코드는 한 번만 넣을 수 있어요.');return false}
+  if(!/^PJ-[A-Z0-9]{6}$/.test(c)){toast('초대 코드 모양이 아니에요. 예: PJ-AB12CD');return false}
+  if(c===myInv()){toast('내 초대 코드는 넣을 수 없어요.');return false}
+  save.inv={used:c,at:Date.now()};save.coins+=INV.newbie;store();renderWallet();toast(`초대 보상으로 말뚝 ${INV.newbie}개를 받았어요(모의).`);return true}};
+function openInvite(prefill){if(!SIM)return;
+  box(`<h2>친구 초대</h2><div class="mock">모의 기능이에요. 지금은 이 기기 안에서만 동작해요. 출시 뒤에는 서버가 초대를 확인하고 보상을 줘요.</div>
+   <div class="gi"><b>내 초대 코드 ${myInv()}</b><span>친구가 이 코드를 넣으면 친구가 말뚝 ${INV.newbie}개를 받아요.</span><div class="gb"><button class="btn" data-b="invcopy">복사</button></div></div>
+   ${save.inv.used?`<p class="note">받은 초대 코드 ${esc(save.inv.used)}로 보상을 받았어요.</p>`:`<label class="field">친구에게 받은 초대 코드<input id="invIn" maxlength="9" placeholder="PJ-AB12CD" value="${esc(prefill||'')}"></label><div class="acts"><button class="btn pri" data-b="invgo">코드 넣고 말뚝 받기</button></div>`}
+   <h3>보상 계획 (출시 뒤, 서버가 확인)</h3><ul class="how"><li>초대받은 친구: 코드를 넣으면 말뚝 ${INV.newbie}개</li><li>초대한 사람: 친구가 ${INV.goal}판을 깨면 말뚝 ${INV.inviter}개</li><li>친구 3명이 ${INV.goal}판을 깨면 말뚝 ${INV.bonus3}개를 더</li><li>한 달에 ${INV.cap}명까지만 보상해요</li></ul>
+   <p class="note">보상은 무료 화폐인 말뚝으로만 줘요. 평점이나 리뷰를 남기는 대가로는 보상을 주지 않아요.</p>
+   <div class="acts"><button class="btn pri" data-b="close">닫기</button></div>`)}
+$('mBox').addEventListener('click',e=>{if(e.target.id==='mBox')return closeModals();const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const a=b.dataset.b,id=b.dataset.id;
+  if(a==='close')return closeModals();
+  if(a==='tab')return openGallery(id);
+  if(a==='play')return playCode(codeOf(id));
+  if(a==='code')return openCode(id);
+  if(a==='copy')return copyText(codeOf(id));
+  if(a==='copylink')return copyText(pageLink()+'#map='+codeOf(id));
+  if(a==='pub')return openPubAsk(id);
+  if(a==='pubgo'){if(API.publish(id))toast(BOARD.live?'모두의 지도에 올렸어요.':'모두의 지도에 올렸어요(모의). 실제로는 이 기기 밖으로 나가지 않아요.');return openCode(id)}
+  if(a==='unpub'){if(API.unpub(id))toast('모두의 지도에서 내렸어요.');return boxKind==='gal'?openGallery():openCode(id)}
+  if(a==='sort'){save.gSort=SORTS.some(x=>x[0]===id)?id:'hot';store();return openGallery('all')}
+  if(a==='nextpub'){const me=meId(),e=sortEnts(galItems('all')).find(x=>x.author!==me&&!isMine(x.id)&&save.cbest[x.id]==null);if(!e)return toast('공개 지도를 모두 풀었어요!');return playCode(e.code)}
+  if(a==='modhide'){if(API.mod('hide',id))toast('이 지도를 모두의 지도에서 내렸어요.');return openGallery('all')}
+  if(a==='modban'){const e=boardEntries().find(x=>x.id===id);if(e&&e.author&&API.mod('ban',e.author))toast('이 만든 이의 지도를 모두 내렸어요.');return openGallery('all')}
+  if(a==='modclear'){if(API.mod('clear'))toast('내린 지도와 막은 만든 이를 모두 되돌렸어요.');return openGallery('all')}
+  if(a==='fix'){const d=dec(codeOf(id));if(!d.ok)return;E=newDraft(d.lv.n);E.tiles=d.lv.tiles.slice();E.markers=d.lv.markers.map(m=>Object.assign({},m));E.name=d.lv.name;E.sol=d.lv.sol.slice();E.ref=d.lv.ref;edSave();return openEditor()}
+  if(a==='del'){if(isMine(id)&&isPub(id))API.unpub(id);save.my=save.my.filter(x=>x.id!==id);save.got=save.got.filter(x=>x.id!==id);save.pub=save.pub.filter(x=>x!==id);store();return openGallery()}
+  if(a==='like'){const r=API.like(id);toast(r.why||(r.on?'좋아요를 눌렀어요.':'좋아요를 취소했어요.'));return openGallery()}
+  if(a==='rep')return openReport(id,'gal');
+  if(a==='repgo'){API.report(id,REPS[+b.dataset.r]||'기타');toast('신고했어요. 이 지도는 이제 보이지 않아요.');return repDone()}
+  if(a==='block'){const d=dec(codeOf(id));if(d.ok){API.block(d.lv.by);toast(`${d.lv.by}의 지도를 모두 숨겼어요.`)}return repDone()}
+  if(a==='repback'){if(repFrom==='clear')return $('mBox').classList.remove('on');return openGallery()}
+  if(a==='unhide'){save.hidden={};save.blocked={};store();return openGallery()}
+  if(a==='imp'){if(importCode($('impIn').value))openGallery('got');return}
+  if(a==='edit')return openEditor();
+  if(a==='newgo'){E=newDraft(E.n);closeModals();return edChanged(true)}
+  if(a==='terms'){save.terms=1;store();closeModals();const f=termsNext;termsNext=null;return f&&f()}
+  if(a==='invcopy')return copyText(myInv());
+  if(a==='invgo'){INVITE.redeem($('invIn').value);return openInvite()}});
+// ---- 측량 대장 화면의 공방 상자 ----
+function renderWork(){$('workBox').innerHTML=`<div style="flex:1 1 260px"><h2>지도 공방</h2><p>직접 지도를 만들어 코드로 나누고, 다른 사람이 만든 지도도 풀어 보세요. 내 지도 ${save.my.length}장 · 받은 지도 ${save.got.length}장</p></div>
+  <button class="btn" data-w="edit">지도 만들기</button><button class="btn" data-w="gal">지도 둘러보기</button><button class="btn" data-w="imp">코드로 불러오기</button>${SIM?'<button class="btn" data-w="inv">친구 초대</button>':''}`}
+$('workBox').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;
+  if(w==='edit')return openEditor();if(w==='gal')return openGallery('all');if(w==='imp')return openGallery('got');if(w==='inv')return openInvite()});
+// ---- 직접 만든 지도·남의 지도를 깼을 때 ----
+function customCleared(cost){const lv=S.lv;
+  if(lv.edit){if(E&&(E.ref==null||cost<E.ref)){E.sol=S.asg.slice();E.ref=cost;edSave()}return 0}
+  const id=lv.id;if(save.cbest[id]==null||cost<save.cbest[id])save.cbest[id]=cost;
+  let earn=0;if(!isMine(id)){if(!save.cdone[id]){save.cdone[id]=1;earn=ECO.freeClear}earn+=recordSolve(id);save.coins+=earn}return earn}
+function customClear(st,cost){const lv=S.lv,sh=$('clearSheet');
+  if(lv.edit){sh.innerHTML=`<h2>검증 완료</h2><p>직접 풀어서 이 지도를 끝까지 나눌 수 있다는 걸 확인했어요. 이번 측량비 <b>${cost}</b>${E&&E.ref!=null?`, 지금 기준 측량비 ${E.ref}`:''}.</p>
+     <p class="note">이제 저장하면 공유 코드가 만들어져요. 지형이나 표지를 고치면 다시 확인해야 해요.</p>
+     <div class="acts"><button class="btn" id="cRetry">다시 풀기</button><button class="btn pri" id="cNext">공방으로</button></div>`;
+    $('mClear').classList.add('on');$('cRetry').onclick=()=>{closeModals();edTest()};$('cNext').onclick=()=>{closeModals();openEditor()};return}
+  const mine=isMine(lv.id),r=lv.ref,why=st===3?(cost<r?'만든 이보다 짧은 경계를 찾았어요!':'만든 이의 기준과 같아요. 완벽합니다.'):st===2?`${cost-r}만큼만 더 줄이면 별 3개예요.`:`기준은 ${r}이에요. 필지를 더 반듯하게 모아 보세요.`;
+  sh.innerHTML=`<h2>측량 확정</h2><p><b>${esc(lv.name)}</b> · 만든 이 ${esc(lv.by)}</p>
+   <div class="bigstars" aria-label="별 ${st}개">${[1,2,3].map(i=>`<span class="${i<=st?'on':''}">★</span>`).join('')}</div>
+   <div class="res"><div><b>${cost}</b><span>측량비</span></div><div><b>${r}</b><span>기준</span></div><div><b>${lv.markers.length}</b><span>필지</span></div></div>
+   <p>${why}${S.earn?` <span class="badge">말뚝 +${S.earn}</span>`:''}</p>
+   ${mine?'':`<div class="gb"><button class="btn" id="cLike">${myLikes()[lv.id]?'좋아요 ♥':'좋아요'}</button><button class="btn" id="cRep">신고</button></div>`}
+   <div class="acts"><button class="btn" id="cRetry">다시 측량</button><button class="btn" id="cList">지도 목록</button><button class="btn pri" id="cNext">대장으로</button></div>`;
+  $('mClear').classList.add('on');$('cNext').focus();
+  $('cRetry').onclick=()=>{closeModals();startStage(-1,cloneLv(lv))};
+  $('cList').onclick=()=>{closeModals();maybeAd(()=>{openSelect();openGallery()})};
+  $('cNext').onclick=()=>{closeModals();maybeAd(openSelect)};
+  if(!mine){$('cLike').onclick=()=>{const r=API.like(lv.id);if(r.why)return toast(r.why);$('cLike').textContent=r.on?'좋아요 ♥':'좋아요'};$('cRep').onclick=()=>openReport(lv.id,'clear')}}
+function backFromPlay(){if(S&&S.lv.edit)return openEditor();openSelect()}
+$('bBack').onclick=backFromPlay;
+// ---- 앱 빌드: 결제·광고·초대 끔 ----
+if(!SIM){$('bShop').hidden=true;$('bShop').style.display='none'}
+// ---- 링크로 열기: #map=코드, #inv=초대코드 ----
+(function(){let h='';try{h=String(location.hash||'')}catch(e){}
+  const mm=h.match(/[#&]map=([A-Za-z0-9._-]+)/);if(mm&&importCode(mm[1])){openSelect();openGallery('got')}
+  const mi=h.match(/[#&]inv=(PJ-[A-Za-z0-9]{6})/i);if(mi&&SIM){openSelect();openInvite(mi[1].toUpperCase())}})();
+
+// test hook
+window.__pilji={AD,adOn,adsInit,realInter,get S(){return S},startStage,LV,check,unpack,freeHw,setActive:k=>{S.active=k;renderSide();draw()},get save(){return save},shop:SHOP,openShop,maybeAd,openSelect,hint,ECO,applyTheme,get E(){return E},openEditor,edAuto,edTest,edSaveMap,encodeMap,decodeMap,importCode,playCode,openGallery,API,INVITE,myInv,openInvite,codeOf,SAMPLES,BUILD,backFromPlay,esc,cleanName,nameProblem,BOARD,PUB,boardEntries,boardCalc,creatorRank,creatorPay,boardConnect,weekKey,solvedPublic,isPub,myLikes,openPubAsk,customCleared,openHearts,goStage,hpNow,hpCfg,needHeart,infOn,openThemes,canTheme,endPreview,themeOf,get PREV(){return PREV}};
+}
+</script>
+</body>
+</html>

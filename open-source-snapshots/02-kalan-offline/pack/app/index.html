@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalan – pack hors ligne (brouillon)</title>
+<style>
+  :root { --ok:#1f8a4c; --bad:#c0392b; --ink:#1d1d1f; --muted:#6b6b70; --bg:#fafaf7; --card:#fff; --line:#e3e3dc; --accent:#2f5fb3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Noto Sans", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line); background:var(--card); }
+  header b { font-size:18px; }
+  main { max-width:720px; margin:0 auto; padding:16px; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); border-radius:12px; padding:12px 16px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:8px; }
+  .grid button { padding:14px 0; font-size:20px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
+  .big { font-size:72px; text-align:center; margin:28px 0; letter-spacing:2px; word-break:break-word; }
+  .q { font-size:44px; text-align:center; margin:24px 0; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .opts button { font-size:40px; padding:22px 0; }
+  .dots { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; max-width:320px; margin:20px auto; }
+  .dot { width:34px; height:34px; border-radius:50%; background:#e2a52b; }
+  .fb { text-align:center; font-size:48px; height:60px; }
+  .fb.ok { color:var(--ok); } .fb.bad { color:var(--bad); }
+  .meta { color:var(--muted); font-size:14px; }
+  .review { color:#a35b00; font-size:13px; text-align:center; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; }
+  .mark { display:flex; gap:16px; justify-content:center; }
+  .mark button { font-size:44px; width:130px; }
+  .mark .y { border-color:var(--ok); color:var(--ok); } .mark .n { border-color:var(--bad); color:var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <b>Kalan</b>
+  <span class="row" style="margin:0">
+    <button id="btn-lang" aria-label="language">FR / EN</button>
+    <button id="btn-home">⌂</button>
+  </span>
+</header>
+<main id="app"></main>
+
+<script src="items.js"></script>
+<script>
+"use strict";
+// ---- strings (French/English for facilitators; a Bambara column is left for native reviewers) ----
+const T = {
+  fr: { pick:"Numéro de l'élève", teacher:"Espace enseignant", math:"Calcul", reading:"Lecture",
+        level:"Niveau", back:"Retour", readAloud:"L'élève lit à voix haute. Touchez ✓ s'il lit juste, ✗ sinon.",
+        empty:"Ce niveau est vide : il doit être rempli par un relecteur bamanankan.",
+        review:"Contenu à faire relire par un locuteur natif.", up:"Bravo ! Niveau suivant.",
+        groups:"Groupes par niveau", learners:"Élèves", attempts7:"Essais (7 j)", reset:"Effacer les données de cet appareil",
+        confirmReset:"Effacer toutes les données d'apprentissage de cet appareil ?", export:"Exporter le résumé (sans noms)",
+        bigger:"Touchez le plus grand nombre.", count:"Combien de points ?", setLevel:"Changer le niveau" },
+  en: { pick:"Learner number", teacher:"Teacher view", math:"Maths", reading:"Reading",
+        level:"Level", back:"Back", readAloud:"The learner reads aloud. Tap ✓ if correct, ✗ if not.",
+        empty:"This level is empty: it must be filled by a Bambara reviewer.",
+        review:"Content needs review by a native speaker.", up:"Well done! Next level.",
+        groups:"Groups by level", learners:"Learners", attempts7:"Attempts (7 d)", reset:"Erase this device's data",
+        confirmReset:"Erase all learning data on this device?", export:"Export summary (no names)",
+        bigger:"Tap the bigger number.", count:"How many dots?", setLevel:"Change level" }
+};
+// localStorage can be missing (some WebViews, private modes): fall back to memory for this session.
+const store = (() => {
+  try { localStorage.setItem("kalan._t", "1"); localStorage.removeItem("kalan._t"); return localStorage; }
+  catch { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; }
+})();
+let lang = store.getItem("kalan.lang") || "fr";
+const t = k => T[lang][k];
+
+// ---- storage: everything stays on this device (no network calls anywhere) ----
+const KEY = "kalan.v1";
+const LEARNERS = 40;
+function load() { try { return JSON.parse(store.getItem(KEY)) || { learners:{} }; } catch { return { learners:{} }; } }
+function save() { store.setItem(KEY, JSON.stringify(db)); }
+let db = load();
+function learner(id) {
+  if (!db.learners[id]) db.learners[id] = { level:{ math:0, reading:0 }, boxes:{}, log:[] };
+  return db.learners[id];
+}
+
+const DAY = 86400000;
+const P = window.PACK;
+const levelsOf = track => P[track].levels;
+
+// ---- spaced repetition (Leitner boxes) + mastery ----
+function nextItem(L, track) {
+  const lvls = levelsOf(track);
+  const cur = lvls[L.level[track]];
+  const now = Date.now();
+  const due = it => { const b = L.boxes[it.id]; return !b || b.due <= now; };
+  // 1 in 5: review a due item from an easier level that the learner already passed
+  if (L.level[track] > 0 && Math.random() < 0.2) {
+    const old = lvls.slice(0, L.level[track]).flatMap(l => l.items).filter(it => L.boxes[it.id] && due(it));
+    if (old.length) {
+      const item = old[Math.floor(Math.random()*old.length)];
+      return { item, level: lvls.find(l => l.items.includes(item)) };
+    }
+  }
+  const pool = cur.items.filter(due);
+  const list = pool.length ? pool : cur.items;
+  // lowest box first (items answered wrong come back first), unseen next, random tie-break
+  const score = it => (L.boxes[it.id] ? L.boxes[it.id].box : 0.5) + Math.random()*0.4;
+  const item = list.slice().sort((a,b) => score(a) - score(b))[0];
+  return { item, level: cur };
+}
+function record(L, track, item, levelId, correct) {
+  const iv = P.review_intervals_days;
+  const b = L.boxes[item.id] || { box:0, due:0 };
+  b.box = correct ? Math.min(b.box + 1, iv.length - 1) : 0;
+  b.due = Date.now() + iv[b.box] * DAY;
+  L.boxes[item.id] = b;
+  L.log.push({ t: Date.now(), track, level: levelId, ok: correct ? 1 : 0 });
+  if (L.log.length > 2000) L.log = L.log.slice(-2000);
+  // mastery: last N attempts at the current level, threshold correct -> advance
+  const lvls = levelsOf(track), cur = lvls[L.level[track]];
+  const recent = L.log.filter(e => e.track === track && e.level === cur.id).slice(-P.mastery.window);
+  let up = false;
+  if (recent.length === P.mastery.window && recent.reduce((s,e)=>s+e.ok,0) >= P.mastery.threshold) {
+    const nxt = L.level[track] + 1;
+    if (nxt < lvls.length && lvls[nxt].items.length) { L.level[track] = nxt; up = true; }
+  }
+  save();
+  return up;
+}
+
+// ---- views ----
+const app = document.getElementById("app");
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) k.startsWith("on") ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
+  for (const c of kids) el.append(c instanceof Node ? c : document.createTextNode(c));
+  return el;
+};
+function screen(...nodes) { app.replaceChildren(...nodes); }
+
+function home() {
+  const grid = h("div", { class:"grid" });
+  for (let i = 1; i <= LEARNERS; i++) {
+    const id = "L" + String(i).padStart(2, "0");
+    grid.append(h("button", { onclick: () => chooseTrack(id) }, String(i)));
+  }
+  screen(h("h2", {}, t("pick")), grid, h("div", { class:"row" }, h("button", { onclick: teacher }, t("teacher"))));
+}
+
+function chooseTrack(id) {
+  const L = learner(id);
+  const lv = tr => `${t("level")} ${L.level[tr] + 1} / ${levelsOf(tr).length}`;
+  screen(h("h2", {}, "#" + id.slice(1)),
+    h("div", { class:"row" },
+      h("button", { class:"primary", onclick: () => practice(id, "math") }, `${t("math")} · ${lv("math")}`),
+      h("button", { class:"primary", onclick: () => practice(id, "reading") }, `${t("reading")} · ${lv("reading")}`)),
+    h("button", { onclick: home }, t("back")));
+}
+
+function practice(id, track, banner = "") {
+  const L = learner(id);
+  const cur = levelsOf(track)[L.level[track]];
+  if (!cur.items.length) { screen(h("p", {}, t("empty")), h("button", { onclick: () => chooseTrack(id) }, t("back"))); return; }
+  const { item, level } = nextItem(L, track);
+  const fb = h("div", { class:"fb" }, banner);
+  const done = ok => {
+    const up = record(L, track, item, level.id, ok);
+    fb.textContent = ok ? "✓" : "✗"; fb.className = "fb " + (ok ? "ok" : "bad");
+    setTimeout(() => practice(id, track, up ? "★" : ""), ok ? 600 : 1100);
+  };
+  const head = h("p", { class:"meta" }, `#${id.slice(1)} · ${t(track)} · ${t("level")} ${level.id}`);
+  if (level.mode === "read_aloud") {
+    const nodes = [head, h("p", { class:"meta" }, t("readAloud")), h("div", { class:"big" }, item.text)];
+    if (item.review || P.reading.review_status === "needs_native_review") nodes.push(h("p", { class:"review" }, t("review")));
+    nodes.push(h("div", { class:"mark" },
+      h("button", { class:"y", onclick: () => done(true) }, "✓"),
+      h("button", { class:"n", onclick: () => done(false) }, "✗")), fb);
+    screen(...nodes);
+    return;
+  }
+  let prompt;
+  if (item.kind === "dots") {
+    const d = h("div", { class:"dots", role:"img", "aria-label": t("count") });
+    for (let i = 0; i < item.n; i++) d.append(h("span", { class:"dot" }));
+    prompt = [h("p", { class:"meta" }, t("count")), d];
+  } else if (item.kind === "bigger") {
+    prompt = [h("p", { class:"meta" }, t("bigger"))];
+  } else {
+    prompt = [h("div", { class:"q" }, `${item.a} ${item.op} ${item.b} = ?`)];
+  }
+  const opts = h("div", { class:"opts" });
+  for (const o of item.options) opts.append(h("button", { onclick: () => done(o === item.answer) }, String(o)));
+  screen(head, ...prompt, opts, fb);
+}
+
+function teacher() {
+  const week = Date.now() - 7*DAY;
+  const ids = Object.keys(db.learners).sort();
+  const table = h("table", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, t("math")), h("th", {}, t("reading")), h("th", {}, t("attempts7"))));
+  for (const id of ids) {
+    const L = db.learners[id];
+    const sel = tr => {
+      const s = h("select", { "aria-label": t("setLevel"), onchange: e => { L.level[tr] = +e.target.value; save(); teacher(); } });
+      levelsOf(tr).forEach((l, i) => { const o = h("option", { value:i }, l.id); if (i === L.level[tr]) o.selected = true; if (!l.items.length) o.disabled = true; s.append(o); });
+      return s;
+    };
+    table.append(h("tr", {}, h("td", {}, id.slice(1)), h("td", {}, sel("math")), h("td", {}, sel("reading")),
+      h("td", {}, String(L.log.filter(e => e.t >= week).length))));
+  }
+  const groups = h("div", {});
+  for (const tr of ["math", "reading"]) {
+    const counts = levelsOf(tr).map((l, i) => `${l.id}: ${ids.filter(id => db.learners[id].level[tr] === i).length}`);
+    groups.append(h("p", {}, `${t(tr)} — ${counts.join(" · ")}`));
+  }
+  screen(h("h2", {}, t("teacher")), h("h3", {}, t("groups")), groups, h("h3", {}, t("learners")), table,
+    h("div", { class:"row" },
+      h("button", { onclick: exportSummary }, t("export")),
+      h("button", { onclick: () => { if (confirm(t("confirmReset"))) { store.removeItem(KEY); db = load(); teacher(); } } }, t("reset")),
+      h("button", { onclick: home }, t("back"))));
+}
+
+// Aggregate only: how many learners sit at each level, and attempt totals. No learner numbers, no item logs.
+function exportSummary() {
+  const ids = Object.keys(db.learners);
+  const out = { pack: P.version, exported: new Date().toISOString().slice(0,10), learners: ids.length };
+  for (const tr of ["math", "reading"]) {
+    out[tr] = levelsOf(tr).map((l, i) => ({ level:l.id, learners: ids.filter(id => db.learners[id].level[tr] === i).length }));
+  }
+  out.attempts_7d = ids.reduce((s, id) => s + db.learners[id].log.filter(e => e.t >= Date.now() - 7*DAY).length, 0);
+  const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type:"application/json" })), download:"kalan-summary.json" });
+  a.click();
+}
+
+document.getElementById("btn-home").addEventListener("click", home);
+document.getElementById("btn-lang").addEventListener("click", () => { lang = lang === "fr" ? "en" : "fr"; store.setItem("kalan.lang", lang); document.documentElement.lang = lang; home(); });
+document.documentElement.lang = lang;
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>그림자 전선</title>
+<meta name="claude:search" content="그림자 전선은 가상의 반도에서 청람 공화국을 지휘해 흑요 연방과 싸우는 턴제 지도 전략 게임이다. 안개 낀 지도에서 요원을 침투시켜 정찰, 감청, 기밀 탈취, 파괴 공작을 하고, 위장 부대와 허위 교신으로 적을 속이며, 방첩으로 이중간첩을 가려낸다. 진녹색 작전 지도 위에 청색과 적색 영토가 칠해진 화면이며, 정보전과 첩보전을 다룬 리스크류 워게임이다.">
+<style>
+:root{color-scheme:dark;--bg:#16231d;--bg2:#1f3027;--paper:#efeadf;--paper2:#e2dccd;--ink:#1b1e1c;--mute:#5d625c;--blue:#2f7fb8;--blue2:#9cc8e8;--red:#a8323e;--red2:#e79aa1;--neu:#b9a670;--sea:#0f2c33;--line:#c9c2ae}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.5 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px;background:var(--paper2);color:var(--ink)}
+button:focus-visible,[data-act]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--blue);color:#fff}
+small{font-size:13px;opacity:.75}
+h1,h2{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0;line-height:1.05}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 16px;background:var(--bg2);border-bottom:1px solid #2c4237}
+header h1{font-size:26px;margin-right:auto}
+.stat{display:flex;flex-direction:column;line-height:1.1}.stat span{font-size:13px;opacity:.7}.stat b{font-size:19px}
+#hDocAll{font-size:13px;color:var(--red2)}#hLeak.hot{color:var(--red2)}
+header .btns{display:flex;gap:6px}header .btns button{background:transparent;color:var(--paper);border:1px solid #4a6155}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:0;max-width:1500px;margin:0 auto}
+.mapbox{padding:12px;position:sticky;top:0;align-self:start}
+#map{width:100%;height:auto;display:block;border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#map.pulse{animation:pl .6s ease}@keyframes pl{from{filter:brightness(1.5)}to{filter:none}}
+.sea{fill:var(--sea)}.waves path{fill:none;stroke:#1d4650;stroke-width:1.5}
+.landbase{fill:#3c4a3a}
+.rg{stroke:none;cursor:pointer;transition:fill .2s}
+.rg.o0{fill:#3a86bd}.rg.o1{fill:#9b3440}.rg.o-1{fill:#b19f6c}
+.rg.near{filter:brightness(1.18)}.rg:hover{filter:brightness(1.12)}
+.rg.fog{fill:#5a2a30}
+.hb{fill:transparent}.hl{stroke:#000;stroke-opacity:.25;stroke-width:4}.nohit{pointer-events:none}
+.bd{stroke:#efeadf;stroke-opacity:.45;stroke-width:1.5}
+.front{stroke:#f6f1e4;stroke-width:4;stroke-dasharray:10 6}
+.coast{fill:none;stroke:#d9d2bd;stroke-width:3}
+.isle{fill:#4a5a45;stroke:#d9d2bd;stroke-width:2}
+.selo{fill:none;stroke:#fff;stroke-width:7;pointer-events:none}
+.cap{stroke:#1b1e1c;stroke-width:1.5}.cap.o0{fill:#dbeefa}.cap.o1{fill:#ffd3d6}.cap.o-1{fill:#f3ead2}
+.hub line,.hub path{stroke:#f6f1e4;stroke-width:2.5;fill:none}
+.nm{font:700 19px 'IBM Plex Sans KR',sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#14211b;stroke-width:4px;pointer-events:none}
+.vl{font-size:11px;fill:#f6f1e4;text-anchor:middle;letter-spacing:2px;pointer-events:none}
+.tb{pointer-events:none}.tb rect{fill:#f6f1e4;stroke:#14211b;stroke-width:2}.tb text{font:700 17px 'IBM Plex Sans KR',sans-serif;text-anchor:middle;fill:#14211b}
+.tb.o1 rect{fill:#2a1416;stroke:#e79aa1}.tb.o1 text{fill:#ffd9dc}
+.tb.o1.rng rect{stroke-dasharray:5 3}.tb.o1.unk rect{fill:#3d2226;stroke:#7d5257}
+.tb.old{opacity:.6}.tb.cf rect{stroke:#ffcf33;stroke-width:3}
+.tb.o0 rect{fill:#e8f3fb;stroke:#1d5d8a}
+.rc rect{fill:var(--blue);stroke:#fff;stroke-width:1.5}.rc text{fill:#fff;font:700 13px sans-serif;text-anchor:middle}
+.tag{font:700 13px 'IBM Plex Sans KR',sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:3px;pointer-events:none}.tag.t1{fill:#ffb3b9}
+.ar{pointer-events:none}.ar line{stroke-width:5}.ar rect{stroke-width:2}.ar text{font:700 13px sans-serif;text-anchor:middle}
+.a0 line{stroke:#bfe2ff;marker-end:url(#ah0)}.a0 rect{fill:#1d5d8a;stroke:#bfe2ff}.a0 text{fill:#fff}
+.a1 line{stroke:#ff8a93;stroke-dasharray:9 6;marker-end:url(#ah1)}.a1 rect{fill:#3a0d12;stroke:#ff8a93}.a1 text{fill:#ffd9dc;font-size:11px}
+.a2 line{stroke:#d9d2bd;stroke-dasharray:3 6;marker-end:url(#ah2)}.a2 rect{fill:#333;stroke:#d9d2bd}.a2 text{fill:#fff}
+.mk0{fill:#bfe2ff}.mk1{fill:#ff8a93}.mk2{fill:#d9d2bd}
+.ag{cursor:pointer}.ag circle{fill:#14211b;stroke:#f6f1e4;stroke-width:2.5}.ag text{fill:#f6f1e4;font:700 12px sans-serif;text-anchor:middle;pointer-events:none}
+.ag.on circle{fill:#f6f1e4;stroke:#14211b}.ag.on text{fill:#14211b}
+.agmv{stroke:#f6f1e4;stroke-width:2;stroke-dasharray:2 5;pointer-events:none}
+aside{background:var(--paper);color:var(--ink);display:flex;flex-direction:column;min-height:calc(100vh - 62px);border-left:1px solid #2c4237}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 10px 0;background:var(--paper2);position:sticky;top:0;z-index:2}
+.tabs button{border-radius:10px 10px 0 0;background:transparent;font-weight:600;padding:0 4px}
+.tabs button.on{background:var(--paper);color:var(--ink);box-shadow:inset 0 3px 0 var(--blue)}
+#pane{padding:14px 16px 20px;flex:1}
+#pane h2{font-size:30px}#pane h3{font-size:15px;margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.rh{border-left:8px solid var(--neu);padding-left:10px}.rh.o0{border-color:var(--blue)}.rh.o1{border-color:var(--red)}.rh span{font-size:14px;color:var(--mute)}
+.big{display:flex;align-items:baseline;gap:10px;margin:12px 0}.big b{font:400 46px/1 'Black Han Sans',sans-serif}.big span{color:var(--mute);font-size:14px}
+.big.cf b{color:#a06a00}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stp{display:inline-flex;align-items:center;gap:4px}.stp button{width:44px;padding:0;font-size:20px;font-weight:700}.stp b{min-width:30px;text-align:center;font-size:18px}
+.mvrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--neu)}.dot.o0{background:var(--blue)}.dot.o1{background:var(--red)}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}.op span{font-size:14px;color:#3c403b}.op.col{grid-template-columns:minmax(0,1fr)}
+.op button small{margin-left:4px}
+.note{font-size:14px;color:var(--mute);margin:8px 0}
+.warn{font-size:14px;background:#fff1c2;border-left:4px solid #c99700;padding:8px 10px;border-radius:6px}
+.src,.log,.olist{list-style:none;margin:0;padding:0}.src li,.log li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+[data-act=sel]{cursor:pointer}
+.log li.kb{border-left:4px solid var(--blue);padding-left:8px}.log li.kwarn{border-left:4px solid var(--red);padding-left:8px}.log li.kag,.log li.kop{border-left:4px solid #555;padding-left:8px}
+.olist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.chip{margin:0 6px 6px 0}
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;background:#1b2a23;color:var(--paper);border-radius:12px;padding:10px}
+.docs b{display:block;font:400 30px/1 'Black Han Sans',sans-serif}.docs span{font-size:13px;opacity:.8}
+.agc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;cursor:pointer;background:#f7f3ea}.agc.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);cursor:default}
+.agh{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:8px;align-items:center}.agh i{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#14211b;color:#f6f1e4;display:grid;place-items:center;font-style:normal;font-weight:700}
+.agh span{font-size:13px;color:var(--mute)}
+.bar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--paper2);border-top:1px solid var(--line)}
+#spend{margin-right:auto;font-size:14px;color:var(--mute)}
+#go{background:var(--red);color:#fff;font-weight:700;padding:0 22px}
+.modal{position:fixed;inset:0;background:rgba(10,18,14,.82);display:none;place-items:center;padding:16px;z-index:10;overflow:auto}
+.modal.on{display:grid}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;max-width:720px;width:100%;padding:24px;max-height:calc(100vh - 32px);overflow:auto}
+#title{background:radial-gradient(ellipse at 30% 40%,#2a4a3a 0,#101b16 70%)}
+#title .card{background:transparent;color:var(--paper);text-align:left;max-width:760px}
+#title h1{font-size:clamp(48px,10vw,84px);color:#fff}
+#title .lead{font-size:18px;max-width:60ch;opacity:.92}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.sides div{border-radius:12px;padding:12px 14px}.sides .b{background:var(--blue)}.sides .r{background:var(--red)}.sides b{font-size:18px;display:block}
+.diff{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.diff button{background:#2c4237;color:var(--paper)}.diff button.on{background:var(--paper);color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}#startBtn{background:var(--red);color:#fff;font-weight:700;font-size:18px;padding:0 28px}.ghost{background:transparent;border:1px solid #8aa596;color:var(--paper)}
+#help h2,#end h2{font-size:34px;margin-bottom:8px}#help h3{margin:16px 0 4px;font-size:17px}#help p,#help li{font-size:15px}
+#end table{width:100%;border-collapse:collapse;margin:12px 0}#end th{text-align:left;font-weight:600;color:var(--mute);padding:6px 0;border-bottom:1px solid var(--line)}#end td{text-align:right;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}#toast.on{opacity:1}
+@media(max-width:899px){main{grid-template-columns:minmax(0,1fr)}.mapbox{position:static;padding:8px}aside{min-height:0;border-left:0}header h1{font-size:22px;width:100%}.stat b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header>
+  <h1>그림자 전선</h1>
+  <div class="stat"><span>턴</span><b id="hTurn">1 / 20</b></div>
+  <div class="stat"><span>예산</span><b><span id="hBud">0</span> <small id="hInc"></small></b></div>
+  <div class="stat"><span>검증된 기밀</span><b id="hDoc">0</b><span id="hDocAll"></span></div>
+  <div class="stat"><span>새어 나간 기밀</span><b id="hLeak">0</b></div>
+  <div class="stat"><span>점수</span><b id="hVp">0</b></div>
+  <div class="btns"><button data-help>규칙</button><button id="newBtn">새 게임</button></div>
+</header>
+<main>
+  <section class="mapbox"><svg id="map" viewBox="0 0 1000 700" role="img" aria-label="세력 지도"></svg></section>
+  <aside id="side">
+    <div class="tabs"><button data-tab="region">지역</button><button data-tab="agents">요원</button><button data-tab="orders" id="tabOrd">명령서</button><button data-tab="brief" id="tabBrief">브리핑</button></div>
+    <div id="pane"></div>
+    <div class="bar"><span id="spend"></span><button id="reset">명령 지우기</button><button id="go">작전 개시</button></div>
+  </aside>
+</main>
+<div id="title" class="modal on"><div class="card">
+  <h1>그림자 전선</h1>
+  <p class="lead">바란 반도는 두 나라로 갈라져 있다. 병력은 엇비슷하다. 이 전쟁은 누가 먼저 상대를 꿰뚫어 보느냐로 끝난다. 요원을 적지에 심고, 무전을 엿듣고, 가짜 정보로 상대를 흔들어라. 그리고 내 요원이 아직 내 편인지 늘 의심하라.</p>
+  <div class="sides"><div class="b"><b>청람 공화국</b>당신의 나라. 서쪽 7개 지역, 수도 청람성.</div><div class="r"><b>흑요 연방</b>컴퓨터가 지휘한다. 동쪽 7개 지역, 수도 흑요성.</div></div>
+  <div>난이도</div>
+  <div class="diff"><button data-diff="easy">쉬움</button><button data-diff="normal" class="on">보통</button><button data-diff="hard">어려움</button></div>
+  <div class="cta"><button id="startBtn">작전 시작</button><button class="ghost" data-help>규칙 읽기</button></div>
+</div></div>
+<div id="help" class="modal"><div class="card">
+  <h2>작전 교범</h2>
+  <h3>이기는 길은 셋</h3><ul><li><b>무력:</b> 흑요성을 점령한다.</li><li><b>정보:</b> 검증된 진본 기밀 문서 12건을 모은다.</li><li><b>점수:</b> 20턴이 끝났을 때 땅의 가치(●)와 진본 기밀 수를 더해 더 높은 쪽이 이긴다.</li></ul>
+  <h3>한 턴의 흐름</h3><p>적과 우리는 동시에 명령을 내리고, 작전 개시를 누르면 한꺼번에 처리된다. 순서는 요원 이동 → 공작·방첩 → 적 요원 적발 → 파괴 공작·기밀 탈취 → 병력 이동과 전투 → 징집. 남은 예산은 이월되고, 매 턴 차지한 땅의 가치만큼 예산이 들어온다.</p>
+  <h3>안개와 정보</h3><p>적 병력은 보이지 않는다. 국경에 맞닿은 적 지역은 넓은 범위(예: 3~9)로만 관측된다. 요원을 넣으면 정확해진다. 숫자 배지가 점선이면 추정, 흐리면 묵은 정보, 노란 테두리면 출처끼리 말이 다르다는 뜻이다.</p>
+  <h3>요원의 임무</h3><ul><li><b>정찰:</b> 그 지역 병력을 정확히, 이웃 지역도 대략 본다.</li><li><b>감청:</b> 그 지역과 이웃에서 나오는 적 명령을 이번 턴에 미리 듣는다(붉은 점선 화살표). 그쪽에서 오는 공격엔 방어가 크게 오른다.</li><li><b>기밀 탈취:</b> 매 턴 문서 1건, 적 수도에서는 2건.</li><li><b>파괴 공작:</b> 그 지역 병력 2를 없애고 수입을 끊는다. 가장 위험하다.</li></ul>
+  <h3>속임수</h3><ul><li><b>위장 부대:</b> 우리 지역이 실제보다 강해 보인다.</li><li><b>허위 교신:</b> 적이 감청하고 있으면 가짜 공격 명령을 듣게 한다. 적도 똑같이 한다. 감청 보고의 숫자가 출발지 병력과 맞는지 따져 보라.</li></ul>
+  <h3>방첩과 이중간첩</h3><p>적 땅에 오래 머물수록, 위험한 임무일수록 요원이 잡힌다. 방첩 2등급 이상인 곳에서 잡힌 요원은 이중간첩이 될 수 있다. 이중간첩은 아무 일 없다는 듯 거짓 병력 보고와 위조 문서를 보낸다. 요원 검증으로 가려낼 수 있고, 위조 문서는 그때 폐기된다. 기밀 승리는 검증된 문서만 센다.</p>
+  <h3>전투</h3><p>방어하는 쪽은 1.3배(수도 1.5배)로 싸우고, 운이 ±20% 섞인다. 이기면 남은 병력으로 땅을 차지한다. 중앙의 화담은 감청 기지라서 쥔 쪽이 이웃 적 지역의 명령을 듣는다.</p>
+  <div class="cta" style="margin-top:16px"><button id="helpClose">닫기</button></div>
+</div></div>
+<div id="end" class="modal"><div class="card"><h2 id="endH">결과</h2><p id="endWhy"></p><table id="endStats"></table><div class="cta"><button id="again" style="background:var(--red);color:#fff">다시 하기</button><button id="endMap">지도 보기</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+/* 그림자 전선 — 규칙 엔진 (브라우저와 Node 공용) */
+(function(root){
+'use strict';
+const W=1000,H=700,MAXT=20,MAXAG=4;
+const COST={troop:3,agent:3,decoy:2,fake:1,ci:3,sweep:2,vet:2};
+const P={det:.02,ciDet:.09,risk:{recon:.02,intercept:.03,steal:.05,sabotage:.09},heat:.02,sweepDet:.4,bw:3,bn:2,decoy:4,fore:.5,sab:2,def:1.3};
+const SIDE=['청람 공화국','흑요 연방'];
+const TASK={idle:'대기',recon:'정찰',intercept:'감청',steal:'기밀 탈취',sabotage:'파괴 공작',move:'이동 중'};
+const DOCWIN=12;
+const CODE=[['까치','수달','부엉이','고슴도치','두더지','너구리','박쥐','다람쥐'],['갈가마귀','살쾡이','늑대','올빼미','족제비','여우','독수리','승냥이']];
+
+/* ---------- 지도 ---------- */
+const HOME=[['청람성',130,350,3],['솔목',240,160,1],['은포',220,545,2],['가람진',330,285,1],['서림',345,445,1],['백운',395,105,2],['노을목',385,610,1]];
+const ENEMY=['흑요성','갈대목','묵포','철령진','잿빛골','검운','서리목'];
+function clip(poly,r,q){const out=[],f=p=>(p[0]-r.x)**2+(p[1]-r.y)**2-(p[0]-q.x)**2-(p[1]-q.y)**2;
+  for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length],fa=f(a),fb=f(b);
+    if(fa<=0)out.push(a);
+    if((fa<0&&fb>0)||(fa>0&&fb<0)){const t=fa/(fa-fb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
+  return out}
+function buildMap(){
+  const R=[];
+  HOME.forEach((b,i)=>R.push({name:b[0],x:b[1],y:b[2],val:b[3],home:0,cap:i===0}));
+  R.push({name:'청석',x:480,y:205,val:2,home:-1});
+  R.push({name:'화담',x:500,y:350,val:3,home:-1,hub:true});
+  R.push({name:'붉은여울',x:520,y:495,val:2,home:-1});
+  HOME.forEach((b,i)=>R.push({name:ENEMY[i],x:W-b[1],y:H-b[2],val:b[3],home:1,cap:i===0}));
+  R.forEach((r,i)=>{r.id=i;let p=[[0,0],[W,0],[W,H],[0,H]];R.forEach((q,j)=>{if(i!==j)p=clip(p,r,q)});r.poly=p;r.adj=[]});
+  for(const r of R){const p=r.poly;for(let k=0;k<p.length;k++){const a=p[k],b=p[(k+1)%p.length];
+    if(Math.hypot(a[0]-b[0],a[1]-b[1])<10)continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=Math.hypot(m[0]-r.x,m[1]-r.y);
+    for(const q of R)if(q!==r&&Math.abs(Math.hypot(m[0]-q.x,m[1]-q.y)-d)<0.5){if(!r.adj.includes(q.id))r.adj.push(q.id);if(r.id<q.id)(r.edges=r.edges||[]).push({q:q.id,a,b})}}}
+  return R}
+const MAP=buildMap();
+const CAP=[0,MAP.findIndex(r=>r.home===1&&r.cap)];
+function dist(a){const d=MAP.map(()=>1e9),q=[a];d[a]=0;while(q.length){const x=q.shift();for(const y of MAP[x].adj)if(d[y]>d[x]+1){d[y]=d[x]+1;q.push(y)}}return d}
+const DIST=MAP.map((_,i)=>dist(i));
+function stepToward(a,b){if(a===b)return a;let best=a;for(const y of MAP[a].adj)if(DIST[y][b]<DIST[best][b])best=y;return best}
+
+/* ---------- 난수 ---------- */
+function rand(S){let a=(S.rs=(S.rs+0x6D2B79F5)|0);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function ri(S,lo,hi){return lo+Math.floor(rand(S)*(hi-lo+1))}
+
+/* ---------- 게임 생성 ---------- */
+function newGame(o={}){
+  const S={turn:1,rs:(o.seed==null?Math.floor(Math.random()*4294967296):o.seed)>>>0,diff:o.diff||'normal',
+    reg:MAP.map(r=>({own:r.home,tr:r.cap?6:r.home===-1?(r.hub?5:3):(r.val===2?3:2),ci:r.cap?1:0,sab:false,decoy:null,sweep:false})),
+    bud:[6,6],docs:[[],[]],ag:[],nid:1,used:[0,0],intel:[[],[]],fake:[[],[]],alert:[[],[]],log:[],over:null,
+    st:[0,1].map(()=>({won:0,lost:0,caught:0,turned:0,agLost:0,sab:0,intc:0,fore:0}))};
+  if(S.diff==='hard')S.bud[1]+=3;
+  hire(S,0);hire(S,1);
+  observe(S,0);observe(S,1);
+  return S}
+function hire(S,s){const a={id:S.nid++,side:s,code:CODE[s][S.used[s]++%8]+(S.used[s]>8?'-'+Math.ceil(S.used[s]/8):''),loc:CAP[s],task:'idle',turned:false,alive:true,moved:false,vet:0,heat:0,since:S.turn};S.ag.push(a);return a}
+function income(S,s){let v=0;S.reg.forEach((g,i)=>{if(g.own===s&&!g.sab)v+=MAP[i].val});
+  if(s===1)v=Math.round(v*({easy:.8,normal:1,hard:1.25}[S.diff]||1));return v}
+function vp(S,s){let v=0;S.reg.forEach((g,i)=>{if(g.own===s)v+=MAP[i].val});return v+S.docs[s].filter(d=>d.real).length}
+function docCount(S,s){const D=S.docs[s];return{all:D.length,ok:D.filter(d=>d.ok).length}}
+function agentsOf(S,s){return S.ag.filter(a=>a.side===s&&a.alive)}
+
+/* ---------- 명령 비용·검증 ---------- */
+function blank(){return{recruit:{},moves:[],agents:[],hire:0,ops:[]}}
+function cost(O){let c=(O.hire?COST.agent:0);for(const k in O.recruit)c+=O.recruit[k]*COST.troop;for(const o of O.ops)c+=COST[o.k];return c}
+function sanitize(S,s,O){
+  O=O||blank();const R=S.reg,out=blank();let bud=S.bud[s];
+  if(O.hire&&bud>=COST.agent&&agentsOf(S,s).length<MAXAG&&R[CAP[s]].own===s){out.hire=1;bud-=COST.agent}
+  const seenOp=new Set();
+  for(const o of O.ops||[]){if(bud<COST[o.k])continue;let ok=false;
+    if(o.k==='decoy'||o.k==='sweep')ok=R[o.r]&&R[o.r].own===s&&!seenOp.has(o.k+o.r);
+    if(o.k==='ci')ok=R[o.r]&&R[o.r].own===s&&R[o.r].ci<3&&!seenOp.has('ci'+o.r);
+    if(o.k==='fake')ok=R[o.f]&&R[o.f].own===s&&R[o.t]&&R[o.t].own===1-s&&MAP[o.f].adj.includes(o.t)&&o.n>0&&!seenOp.has('fake');
+    if(o.k==='vet'){const a=S.ag.find(a=>a.id===o.id);ok=a&&a.side===s&&a.alive&&!seenOp.has('vet'+o.id)}
+    if(ok){seenOp.add(o.k+(o.r??o.id??''));out.ops.push(Object.assign({},o));bud-=COST[o.k]}}
+  for(const k in O.recruit||{}){const r=+k;let n=Math.floor(O.recruit[k]);if(!(R[r]&&R[r].own===s)||n<=0)continue;
+    n=Math.min(n,Math.floor(bud/COST.troop));if(n>0){out.recruit[r]=n;bud-=n*COST.troop}}
+  const left=R.map(g=>g.tr);
+  for(const m of O.moves||[]){const n=Math.floor(m.n);if(!(R[m.f]&&R[m.f].own===s&&MAP[m.f].adj.includes(m.t)&&n>0))continue;
+    const k=Math.min(n,left[m.f]);if(k>0){left[m.f]-=k;out.moves.push({f:m.f,t:m.t,n:k})}}
+  const done=new Set();
+  for(const g of O.agents||[]){const a=S.ag.find(a=>a.id===g.id);if(!a||a.side!==s||!a.alive||done.has(a.id))continue;done.add(a.id);
+    const o={id:a.id,task:TASK[g.task]&&g.task!=='move'?g.task:a.task};if(g.to!=null&&MAP[a.loc].adj.includes(g.to))o.to=g.to;out.agents.push(o)}
+  return out}
+
+/* ---------- 감청 ---------- */
+const HUB=MAP.findIndex(r=>r.hub);
+function covers(S,s){const c=new Set();if(S.reg[HUB].own===s)MAP[HUB].adj.forEach(j=>{if(S.reg[j].own===1-s)c.add(j)});for(const a of S.ag)if(a.side===s&&a.alive&&!a.moved&&a.task==='intercept'&&!a.turned&&S.reg[a.loc].own===1-s){c.add(a.loc);MAP[a.loc].adj.forEach(j=>c.add(j))}return c}
+function hasEar(S,s){return S.reg[HUB].own===s||S.ag.some(a=>a.side===s&&a.alive&&!a.moved&&a.task==='intercept'&&S.reg[a.loc].own===1-s)}
+/* s 가 상대 명령 eo 중 무엇을 엿들을 수 있나 (가짜 교신 포함) */
+function intercepts(S,s,eo){const out=[];if(!eo)return out;const c=covers(S,s);
+  for(const m of eo.moves)if(c.has(m.f))out.push({f:m.f,t:m.t,n:m.n});
+  for(const k in eo.recruit)if(c.has(+k))out.push({rec:+k,n:eo.recruit[k]});
+  if(hasEar(S,s))for(const o of eo.ops)if(o.k==='fake')out.push({f:o.f,t:o.t,n:o.n,fake:true});
+  // 섞어서 진짜·가짜가 순서로 드러나지 않게
+  out.sort((a,b)=>(a.f??a.rec)-(b.f??b.rec)||(a.t??0)-(b.t??0));
+  return out.map(x=>{const y=Object.assign({},x);delete y.fake;y._fake=!!x.fake;return y})}
+
+/* ---------- 정보 관측 ---------- */
+function lie(S,v){return v>=4?Math.max(0,v-3-ri(S,0,1)):v+3+ri(S,0,2)}
+function observe(S,s){
+  const e=1-s,T=S.turn,I=S.intel[s];
+  const eyes=new Set();for(const a of S.ag)if(a.side===s&&a.alive&&!a.turned&&!a.moved&&a.task==='recon'){eyes.add(a.loc);MAP[a.loc].adj.forEach(j=>eyes.add(j))}
+  for(const r of MAP){const g=S.reg[r.id];
+    if(g.own===s){I[r.id]={own:1,v:g.tr,t:T};continue}
+    if(g.own===-1){I[r.id]={neu:1,v:g.tr,t:T};continue}
+    const dec=g.decoy&&g.decoy.side===e?P.decoy:0;
+    let border=null,agent=null;
+    if(eyes.has(r.id)||r.adj.some(j=>S.reg[j].own===s)){const c=Math.max(0,g.tr+dec+ri(S,-P.bn,P.bn));border={lo:Math.max(0,c-P.bw),hi:c+P.bw}}
+    for(const a of S.ag){if(a.side!==s||!a.alive||a.loc!==r.id||a.moved)continue;let v,exact=a.task==='recon';
+      if(a.turned)v=lie(S,g.tr);else if(exact)v=g.tr+(dec&&rand(S)<.3?dec:0);else v=Math.max(0,g.tr+dec+ri(S,-1,1));
+      if(!agent||(exact&&!agent.exact))agent={v,id:a.id,exact}}
+    const prev=I[r.id]||{t:0};
+    I[r.id]=(border||agent)?{border,agent,t:T}:Object.assign({},prev,{stale:1})}}
+/* 정보 해석: s 가 보기에 r 의 병력 */
+function estimate(S,s,r,opt){const g=S.reg[r],I=S.intel[s][r];opt=opt||{};
+  if(g.own===s||g.own===-1)return{v:g.tr,lo:g.tr,hi:g.tr,sure:2,age:0};
+  if(!I||!I.t)return{v:MAP[r].cap?7:4,lo:null,hi:null,sure:0,age:99,none:1};
+  const age=S.turn-I.t,b=I.border,a=opt.noAgent?null:I.agent;
+  let conflict=false;if(a&&b&&(a.v<b.lo-1||a.v>b.hi+1))conflict=true;
+  let v,lo,hi,sure;
+  if(a&&!conflict){v=a.v;lo=a.exact?a.v:a.v-1;hi=a.exact?a.v:a.v+1;sure=a.exact?2:1}
+  else if(b){v=(b.lo+b.hi)/2;lo=b.lo;hi=b.hi;sure=1}
+  else if(a){v=a.v;lo=a.v-1;hi=a.v+1;sure=0}
+  else return{v:MAP[r].cap?7:4,lo:null,hi:null,sure:0,age:99,none:1};
+  if(age>0){v+=age*.8;hi+=Math.ceil(age*1.5);sure=0}
+  return{v,lo,hi,sure,age,conflict,agentId:a&&a.id}}
+
+/* ---------- 전투 ---------- */
+function fight(S,A,D,mult){ // 반환: [승자 0=공격 1=방어, 생존]
+  if(A<=0)return[1,D];if(D<=0)return[0,A];
+  const a=A*(0.8+0.4*rand(S)),d=D*mult*(0.8+0.4*rand(S));
+  if(a>d)return[0,Math.max(1,Math.round(A*Math.sqrt(1-(d/a)**2)))];
+  return[1,Math.max(0,Math.round(D*Math.sqrt(1-(a/d)**2)))]}
+
+/* ---------- 턴 처리 ---------- */
+function L(S,s,txt,k,r){S.log.push({turn:S.turn,s,txt,k:k||'i',r})}
+function resolve(S,o0,o1){
+  if(S.over)return S;
+  const O=[sanitize(S,0,o0),sanitize(S,1,o1)],R=S.reg,T=S.turn;S.lastOrders=O;S.log=S.log.filter(x=>x.turn>=T-2);
+  for(const s of[0,1])S.bud[s]-=cost(O[s]);
+  S.ag.forEach(a=>a.moved=false);
+  for(const s of[0,1]){if(O[s].hire){const a=hire(S,s);L(S,s,`새 요원 '${a.code}' 모집`,'ag',a.loc)}
+    for(const g of O[s].agents){const a=S.ag.find(x=>x.id===g.id);if(a.task!==g.task)a.heat=0;a.task=g.task;if(g.to!=null){a.loc=g.to;a.moved=true;a.heat=0}}}
+  // 공작·방첩
+  for(const s of[0,1])for(const o of O[s].ops){const e=1-s;
+    if(o.k==='decoy'){R[o.r].decoy={side:s,until:T+1};L(S,s,`${MAP[o.r].name}에 위장 부대 배치`,'op',o.r)}
+    if(o.k==='ci'){R[o.r].ci++;L(S,s,`${MAP[o.r].name} 방첩 등급 ${R[o.r].ci}`,'op',o.r)}
+    if(o.k==='sweep'){R[o.r].sweep=true;L(S,s,`${MAP[o.r].name} 방첩 수색 실시`,'op',o.r)}
+    if(o.k==='fake'){S.fake[e].push({f:o.f,t:o.t,n:o.n,turn:T,src:s});L(S,s,`허위 교신 송출: ${MAP[o.f].name} → ${MAP[o.t].name} 공격 ${o.n}`,'op',o.t)}
+    if(o.k==='vet'){const a=S.ag.find(x=>x.id===o.id);
+      if(a.turned){a.alive=false;S.st[s].agLost++;L(S,s,`검증 결과: '${a.code}'는 이중간첩이었다. 관계를 끊었다`,'warn',a.loc);L(S,e,`포섭했던 상대 요원의 정체가 들통났다`,'ag',a.loc)}
+      else{a.vet=T;L(S,s,`검증 결과: '${a.code}' 이상 없음`,'ag',a.loc)}
+      const mine=S.docs[s].filter(d=>d.from===a.id&&!d.ok);const bad=mine.filter(d=>!d.real).length;mine.forEach(d=>d.ok=true);
+      if(bad){S.docs[s]=S.docs[s].filter(d=>d.real);L(S,s,`'${a.code}'가 넘긴 문서 중 ${bad}건은 위조였다. 폐기했다`,'warn',a.loc)}
+      else if(mine.length)L(S,s,`'${a.code}'의 문서 ${mine.length}건 진본 확인`,'ag',a.loc)}}
+  S.fake.forEach((f,i)=>S.fake[i]=f.filter(x=>x.turn>=T-1));
+  // 요원 적발
+  for(const a of S.ag){if(!a.alive)continue;const g=R[a.loc],e=1-a.side;if(g.own!==e)continue;
+    const ctrl=a.turned?e:a.side;if(ctrl===e)continue;
+    const p=P.det+P.ciDet*g.ci+(P.risk[a.task]||0)+P.heat*a.heat+(g.sweep?P.sweepDet:0);
+    if(rand(S)<p){S.st[e].caught++;
+      if(g.ci>=2&&a.task!=='sabotage'&&rand(S)<.6){a.turned=true;S.st[e].turned++;L(S,e,`${MAP[a.loc].name}에서 상대 요원 '${a.code}' 체포, 이중간첩으로 포섭했다. 상대는 아직 모른다`,'ag',a.loc)}
+      else{a.alive=false;S.st[a.side].agLost++;L(S,e,`${MAP[a.loc].name}에서 상대 요원을 체포했다`,'ag',a.loc);L(S,a.side,`요원 '${a.code}'와 연락이 끊겼다 (${MAP[a.loc].name})`,'warn',a.loc)}}}
+  // 파괴 공작
+  for(const a of S.ag){if(!a.alive||a.moved||a.task!=='sabotage')continue;const g=R[a.loc];if(g.own!==1-a.side)continue;
+    if(a.turned){L(S,a.side,`'${a.code}' 보고: ${MAP[a.loc].name} 파괴 공작 성공`,'op',a.loc);continue}
+    g.tr=Math.max(0,g.tr-P.sab);g.sab=true;S.st[a.side].sab++;
+    L(S,a.side,`'${a.code}' 보고: ${MAP[a.loc].name} 파괴 공작 성공`,'op',a.loc);L(S,1-a.side,`${MAP[a.loc].name}에서 파괴 공작이 일어났다. 적 요원이 숨어 있다`,'warn',a.loc);S.alert[1-a.side].push({r:a.loc,turn:T})}
+  // 기밀 탈취
+  for(const a of S.ag){if(!a.alive||a.moved||a.task!=='steal')continue;const g=R[a.loc];if(g.own!==1-a.side)continue;
+    const k=MAP[a.loc].cap?2:1;for(let i=0;i<k;i++)S.docs[a.side].push({real:!a.turned,from:a.id,turn:T,ok:false});
+    L(S,a.side,`'${a.code}'가 ${MAP[a.loc].name}에서 기밀 문서 ${k}건을 빼냈다`,'op',a.loc);
+    if(!a.turned){if(g.ci>=1){L(S,1-a.side,`${MAP[a.loc].name}에서 기밀이 새고 있다`,'warn',a.loc);S.alert[1-a.side].push({r:a.loc,turn:T})}else L(S,1-a.side,`어딘가에서 기밀이 새고 있다는 첩보가 있다`,'warn')}}
+  for(const a of S.ag)if(a.alive&&!a.moved&&a.task!=='idle')a.heat++;
+  // 이동·전투
+  const fore=[covers(S,0),covers(S,1)];
+  for(const s of[0,1])for(const m of O[s].moves){m.n=Math.min(m.n,R[m.f].tr);R[m.f].tr-=m.n}
+  const arr=MAP.map(()=>[0,0]),from=MAP.map(()=>[[],[]]);
+  for(const s of[0,1])for(const m of O[s].moves)if(m.n>0){arr[m.t][s]+=m.n;from[m.t][s].push(m.f)}
+  for(const r of MAP){const g=R[r.id];const a=arr[r.id];
+    for(const s of[0,1])if(a[s]&&g.own===s){g.tr+=a[s];a[s]=0}
+    let att=-1,n=0;
+    if(a[0]&&a[1]){const[w,k]=fight(S,a[0],a[1],1);att=w===0?0:1;n=k;
+      L(S,0,`${r.name} 들판에서 양군 충돌, ${w===0?'우리가 이겼다':'우리가 밀렸다'}`,'b',r.id);L(S,1,`${r.name} 들판에서 양군 충돌, ${w===1?'우리가 이겼다':'우리가 밀렸다'}`,'b',r.id)}
+    else if(a[0]){att=0;n=a[0]}else if(a[1]){att=1;n=a[1]}
+    if(att<0||n<=0)continue;
+    const d=g.own;let mult=P.def+(r.cap?.2:0);let fw=false;
+    if(d>=0&&from[r.id][att].some(f=>fore[d].has(f))){mult+=P.fore;fw=true;S.st[d].fore++}
+    const def=g.tr,[w,k]=fight(S,n,def,mult);
+    const who=d<0?'중립군':SIDE[d];
+    if(w===0){g.own=att;g.tr=k;g.ci=0;g.decoy=null;S.st[att].won++;if(d>=0)S.st[d].lost++;
+      L(S,att,`${r.name} 점령 (공격 ${n} 대 방어 ${def}${fw?', 적이 미리 알고 있었다':''}) 남은 병력 ${k}`,'b',r.id);
+      if(d>=0)L(S,d,`${r.name}을(를) 빼앗겼다 (적 ${n} 대 우리 ${def}${fw?', 감청 경보에도':''})`,'b',r.id)}
+    else{g.tr=k;if(d>=0)S.st[d].won++;
+      L(S,att,`${r.name} 공격 실패 (공격 ${n} 대 ${who} ${def}${fw?'. 적이 미리 대비하고 있었다. 작전이 샌 것 같다':''})`,'b',r.id);
+      if(d>=0)L(S,d,`${r.name} 방어 성공 (적 ${n} 대 우리 ${def}${fw?', 감청으로 미리 대비':''})`,'b',r.id)}}
+  // 징집
+  for(const s of[0,1])for(const k in O[s].recruit)if(R[k].own===s)R[k].tr+=O[s].recruit[k];
+  // 정리
+  R.forEach(g=>{if(g.decoy&&g.decoy.until<=T)g.decoy=null;g.sweep=false});
+  for(const a of S.ag){if(!a.alive)continue;const own=R[a.loc].own;if(a.turned&&own===a.side){/* 아군 땅으로 돌아오면 이중간첩도 그대로 */}}
+  for(const s of[0,1])S.alert[s]=S.alert[s].filter(x=>x.turn>=T-2);
+  // 승패
+  const capLost=[R[CAP[0]].own!==0,R[CAP[1]].own!==1];
+  if(capLost[0]&&capLost[1])S.over={win:-1,why:'양국 수도 동시 함락'};
+  else if(capLost[1])S.over={win:0,why:`${MAP[CAP[1]].name} 함락`};
+  else if(capLost[0])S.over={win:1,why:`${MAP[CAP[0]].name} 함락`};
+  if(!S.over){const d=[0,1].map(s=>S.docs[s].filter(x=>x.ok&&x.real).length);
+    if(d[0]>=DOCWIN&&d[1]>=DOCWIN)S.over={win:-1,why:'양측 모두 기밀 확보'};else if(d[0]>=DOCWIN)S.over={win:0,why:`검증된 기밀 ${DOCWIN}건 확보`};else if(d[1]>=DOCWIN)S.over={win:1,why:`상대가 검증된 기밀 ${DOCWIN}건 확보`}}
+  S.turn++;
+  for(const s of[0,1]){S.bud[s]+=income(S,s)}
+  R.forEach(g=>g.sab=false);
+  if(!S.over&&S.turn>MAXT){const v=[vp(S,0),vp(S,1)];S.over={win:v[0]>v[1]?0:v[1]>v[0]?1:-1,why:`${MAXT}턴 종료, 점수 ${v[0]} 대 ${v[1]}`}}
+  observe(S,0);observe(S,1);
+  return S}
+
+/* ---------- 불변식 검사 (테스트용) ---------- */
+function check(S){const errs=[];
+  S.reg.forEach((g,i)=>{if(!(g.tr>=0)||!Number.isInteger(g.tr))errs.push('troops '+i+'='+g.tr);if(![-1,0,1].includes(g.own))errs.push('owner '+i);if(g.ci<0||g.ci>3)errs.push('ci '+i)});
+  for(const s of[0,1]){if(S.bud[s]<0)errs.push('budget '+s+'='+S.bud[s]);if(agentsOf(S,s).length>MAXAG+1)errs.push('agents '+s)}
+  for(const a of S.ag)if(a.loc<0||a.loc>=MAP.length)errs.push('agent loc');
+  return errs}
+
+const API={P,DOCWIN,HUB,docCount,W,H,MAXT,MAXAG,COST,SIDE,TASK,MAP,CAP,DIST,stepToward,rand,ri,newGame,income,vp,agentsOf,blank,cost,sanitize,intercepts,covers,hasEar,observe,estimate,resolve,check};
+root.SF=API;if(typeof module!=='undefined')module.exports=API;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+/* 그림자 전선 — 컴퓨터 상대 (같은 정보 규칙 아래에서만 판단) */
+(function(root){
+'use strict';
+const SF=root.SF||(typeof require!=='undefined'?require('./core.js'):null);
+const {MAP,CAP,COST,DIST,stepToward,estimate,rand}=SF;
+
+/* opt.known: 엿들은 상대 명령 [{f,t,n}|{rec,n}], opt.blind: 첩보를 전혀 쓰지 않는 비교용,
+   opt.aggr: 공격성(기본 1) */
+function plan(S,s,opt){
+  opt=opt||{};const e=1-s,R=S.reg,T=S.turn,blind=!!opt.blind;
+  const O=SF.blank();let bud=S.bud[s];
+  const mine=R.map((g,i)=>g.own===s?i:-1).filter(i=>i>=0);
+  if(!mine.length)return O;
+  const est=MAP.map((_,r)=>estimate(S,s,r,{noAgent:blind}));
+  const ev=est.map(x=>x.v);
+  // 엿들은 정보 반영
+  let known=(opt.known||[]).slice();
+  if(!blind&&s===1&&SF.hasEar(S,1))for(const f of S.fake[1])if(f.turn===T-1)known.push({f:f.f,t:f.t,n:f.n});
+  const knownAtk=MAP.map(()=>0);
+  for(const k of known){if(k.rec!=null)continue;
+    if(R[k.f].own===e){const plausible=ev[k.f]>=k.n*.6;if(plausible||opt.trustAll){ev[k.f]=Math.max(0,ev[k.f]-k.n);if(R[k.t].own===s)knownAtk[k.t]+=k.n}}}
+  // 위협
+  const front=mine.filter(r=>MAP[r].adj.some(j=>R[j].own!==s));
+  const enemyFront=mine.filter(r=>MAP[r].adj.some(j=>R[j].own===e));
+  const th=MAP.map(()=>0),need=MAP.map(()=>0);
+  for(const r of mine){const vs=MAP[r].adj.filter(j=>R[j].own===e).map(j=>Math.max(0,ev[j]-1)).sort((a,b)=>b-a);
+    th[r]=(vs[0]||0)+.4*(vs[1]||0)+knownAtk[r];
+    need[r]=Math.ceil(th[r]/(1.3+(MAP[r].cap?.2:0))*1.05);if(MAP[r].cap)need[r]=Math.max(need[r],3)}
+  const left=R.map(g=>g.tr);
+  // 1) 첩보: 검증·모집·배치
+  const myAg=SF.agentsOf(S,s);
+  if(!blind){
+    for(let r=0;r<MAP.length;r++){const x=est[r];if(x.conflict&&x.agentId&&bud>=COST.vet+2){const a=S.ag.find(a=>a.id===x.agentId);if(a&&a.vet<T-3){O.ops.push({k:'vet',id:a.id});bud-=COST.vet}}}
+    // 받은 문서 검증
+    {const un={};for(const d of S.docs[s])if(!d.ok)un[d.from]=(un[d.from]||0)+1;
+     const okN=S.docs[s].filter(d=>d.ok).length,tot=S.docs[s].length;
+     for(const id in un){if(bud<COST.vet)break;if(un[id]>=3||tot>=SF.DOCWIN||(okN+un[id]>=SF.DOCWIN)){if(O.ops.some(o=>o.k==='vet'&&o.id===+id))continue;O.ops.push({k:'vet',id:+id});bud-=COST.vet}}}
+    const want=opt.want||(T<5?2:T<10?3:4);
+    if(!opt.noHire&&myAg.length<want&&bud>=COST.agent+2&&T<SF.MAXT-3&&R[CAP[s]].own===s){O.hire=1;bud-=COST.agent}
+    // 목표 지점
+    const eReg=R.map((g,i)=>g.own===e?i:-1).filter(i=>i>=0);
+    const targets=[];
+    if(eReg.length){
+      const ic=eReg.slice().sort((a,b)=>score(b)-score(a))[0];
+      function score(r){return MAP[r].adj.filter(j=>R[j].own!==e).length*2+MAP[r].adj.filter(j=>R[j].own===e).length-DIST[r][CAP[s]]*.3}
+      const capE=R[CAP[e]].own===e?CAP[e]:eReg[0];
+      if(!opt.noSteal)targets.push({r:capE,task:'steal'});
+      targets.push({r:ic,task:'intercept'});
+      targets.push({r:capE,task:opt.noSteal?'recon':'steal'});
+      const fr=eReg.filter(r=>MAP[r].adj.some(j=>R[j].own===s)).sort((a,b)=>ev[b]*MAP[b].val-ev[a]*MAP[a].val);
+      targets.push({r:fr[0]??eReg[0],task:T>8&&rand(S)<.5?'sabotage':'recon'});
+      targets.push({r:fr[1]??fr[0]??eReg[0],task:'intercept'});
+    }
+    const free=myAg.slice();
+    for(const tg of targets){if(!free.length)break;free.sort((a,b)=>DIST[a.loc][tg.r]-DIST[b.loc][tg.r]);const a=free.shift();
+      if(a.loc===tg.r)O.agents.push({id:a.id,task:tg.task});
+      else O.agents.push({id:a.id,task:tg.task,to:stepToward(a.loc,tg.r)})}
+  }
+  // 2) 징집 우선분: 부족한 곳
+  const spendTroops=n=>{n=Math.min(n,Math.floor(bud/COST.troop));bud-=n*COST.troop;return n};
+  const deficit=r=>need[r]-left[r]-(O.recruit[r]||0);
+  const byDef=front.slice().sort((a,b)=>deficit(b)-deficit(a));
+  for(const r of byDef){const d=deficit(r);if(d<=0)break;const n=spendTroops(Math.min(d,Math.floor(bud*.6/COST.troop)));if(n>0)O.recruit[r]=(O.recruit[r]||0)+n}
+  // 3) 공격
+  const aggr=opt.aggr||1.5;
+  const avail=r=>Math.max(0,left[r]-Math.max(MAP[r].adj.some(j=>R[j].own===e)?Math.max(0,need[r]-(O.recruit[r]||0)):0,0));
+  const cands=[];
+  for(let b=0;b<MAP.length;b++){if(R[b].own===s)continue;const src=MAP[b].adj.filter(a=>R[a].own===s);if(!src.length)continue;
+    const d=Math.max(0,ev[b]),mult=1.3+(MAP[b].cap?.2:0)+(R[b].own===e&&!blind?.1:0);
+    const sure=R[b].own!==e||est[b].sure===2;
+    const req=Math.max(1,Math.ceil((d*mult*(sure?1.1:1.4)+.5)/aggr*(sure?1:1.15))+(sure?0:1));
+    const sc=MAP[b].val*2+(MAP[b].cap?12:0)+(MAP[b].hub?2:0)-req*.35+(R[b].own===-1&&T<8?1.5:0);
+    cands.push({b,src,req,sc})}
+  cands.sort((x,y)=>y.sc-x.sc);
+  const targeted=new Set();
+  for(const c of cands){let tot=c.src.reduce((t,a)=>t+avail(a),0);if(tot<c.req)continue;
+    let want=Math.min(tot,c.req+2);const srcs=c.src.slice().sort((a,b)=>avail(b)-avail(a));
+    for(const a of srcs){if(want<=0)break;const k=Math.min(avail(a),want);if(k>0){O.moves.push({f:a,t:c.b,n:k});left[a]-=k;want-=k}}
+    targeted.add(c.b)}
+  // 4) 후방 병력 전진
+  const hot=mine.filter(r=>MAP[r].adj.some(j=>R[j].own!==s));
+  for(const r of mine){if(hot.includes(r)||left[r]<=0)continue;
+    let best=null,bd=1e9;for(const h of hot){const sc=DIST[r][h]*10-(need[h]-left[h]);if(sc<bd){bd=sc;best=h}}
+    if(best==null)continue;let nx=null;for(const y of MAP[r].adj)if(R[y].own===s&&DIST[y][best]<DIST[r][best])nx=y;
+    if(nx!=null){O.moves.push({f:r,t:nx,n:left[r]});left[r]=0}}
+  // 전방끼리 재배치: 여유 있는 곳에서 부족한 이웃으로
+  for(const r of hot){const sp=left[r]-need[r]-1;if(sp<=0)continue;const nb=MAP[r].adj.filter(j=>R[j].own===s&&need[j]-left[j]>0).sort((a,b)=>(need[b]-left[b])-(need[a]-left[a]))[0];
+    if(nb!=null){const k=Math.min(sp,need[nb]-left[nb]);O.moves.push({f:r,t:nb,n:k});left[r]-=k;left[nb]+=k}}
+  // 5) 공작
+  if(!blind){
+    const weak=enemyFront.filter(r=>deficit(r)>0).sort((a,b)=>deficit(b)-deficit(a));
+    if(!opt.noDecoy&&weak.length&&deficit(weak[0])>=2&&bud>=COST.decoy+3){O.ops.push({k:'decoy',r:weak[0]});bud-=COST.decoy}
+    if(!opt.noFake&&bud>=COST.fake+2&&rand(S)<.4){const opts=[];for(const a of enemyFront)for(const b of MAP[a].adj)if(R[b].own===e&&!targeted.has(b))opts.push([a,b]);
+      if(opts.length){const[a,b]=opts[Math.floor(rand(S)*opts.length)];O.ops.push({k:'fake',f:a,t:b,n:Math.max(4,left[a]+2+Math.floor(rand(S)*3))});bud-=COST.fake}}
+    for(const al of S.alert[s]){if(opt.noSweep||bud<COST.sweep+2)break;if(R[al.r].own===s&&!O.ops.some(o=>o.k==='sweep'&&o.r===al.r)){O.ops.push({k:'sweep',r:al.r});bud-=COST.sweep}}
+    if(!opt.noCi&&bud>=10){const ciT=[CAP[s],...enemyFront.sort((a,b)=>MAP[b].val-MAP[a].val)].find(r=>R[r].own===s&&R[r].ci<(r===CAP[s]?2:1));if(ciT!=null){O.ops.push({k:'ci',r:ciT});bud-=COST.ci}}
+  }
+  // 6) 나머지 징집
+  const keep=blind?0:2;
+  const pri=front.slice().sort((a,b)=>(th[b]-left[b]-(O.recruit[b]||0))-(th[a]-left[a]-(O.recruit[a]||0)));
+  let i=0;while(bud-keep>=COST.troop&&pri.length){const r=pri[i++%pri.length];O.recruit[r]=(O.recruit[r]||0)+1;bud-=COST.troop}
+  if(!pri.length){while(bud>=COST.troop){O.recruit[CAP[s]]=(O.recruit[CAP[s]]||0)+1;bud-=COST.troop}}
+  return O}
+
+const API={plan};root.SFAI=API;if(typeof module!=='undefined')module.exports=API;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+/* 그림자 전선 — 화면과 조작 */
+{
+const {MAP,CAP,COST,TASK,MAXT,MAXAG,DOCWIN,HUB}=SF;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null,aiO=null,intc=[],ord=null,sel=CAP[0],selAg=null,tab='region',diff='normal',fakeN=6,lastTurnLog=[];
+const OWN=['우리 땅','흑요 연방','중립'];const ownName=o=>o===0?'청람 공화국':o===1?'흑요 연방':'중립';
+
+/* ---------- 해안선 ---------- */
+const COAST=(()=>{const pts=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<72;i++){const t=i/72*Math.PI*2,w=1+.05*Math.sin(t*5+1)+.035*Math.sin(t*11)+(rnd()-.5)*.04;
+    pts.push([500+Math.cos(t)*478*w,350+Math.sin(t)*330*w])}
+  return 'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z'})();
+const ISLES=[[60,90,22,14],[945,620,24,15],[880,70,14,9],[110,640,16,10],[505,28,10,7],[495,676,11,7]];
+
+/* ---------- 명령 도우미 ---------- */
+const spent=()=>SF.cost(ord),left=()=>S.bud[0]-spent();
+const outOf=f=>ord.moves.filter(m=>m.f===f).reduce((t,m)=>t+m.n,0);
+const mv=(f,t)=>ord.moves.find(m=>m.f===f&&m.t===t);
+const agOrd=a=>{let o=ord.agents.find(x=>x.id===a.id);if(!o){o={id:a.id,task:a.task};ord.agents.push(o)}return o};
+const hasOp=(k,r)=>ord.ops.findIndex(o=>o.k===k&&(o.r===r||o.id===r));
+function afford(c){if(left()>=c)return true;toast('예산이 모자랍니다');return false}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- 정보 표시 ---------- */
+function intelOf(r){const g=S.reg[r];
+  if(g.own===0)return{txt:String(g.tr),cls:'ex'};
+  if(g.own===-1)return{txt:String(g.tr),cls:'ex'};
+  const x=SF.estimate(S,0,r);
+  if(x.none)return{txt:'?',cls:'unk',x};
+  const lo=Math.max(0,Math.round(x.lo)),hi=Math.round(x.hi);
+  const txt=x.sure===2&&!x.conflict&&x.age===0?String(lo):lo===hi?'≈'+lo:lo+'~'+hi;
+  return{txt,cls:(x.age>0?'old ':'')+(x.sure===2&&x.age===0?'ex':'rng')+(x.conflict?' cf':''),x}}
+const docs=()=>{const D=S.docs[0];return{all:D.length,ok:D.filter(d=>d.ok).length}};
+
+/* ---------- 지도 ---------- */
+function star(x,y,r){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+','+(y+Math.sin(a)*rr).toFixed(1)}return p+'Z'}
+function arrow(f,t,cls,label,off){const A=MAP[f],B=MAP[t];const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*(off||0),ny=ux*(off||0);
+  const x1=A.x+ux*30+nx,lw=String(label).length*9+18,y1=A.y+uy*30+ny,x2=B.x-ux*34+nx,y2=B.y-uy*34+ny,mx=(x1+x2)/2,my=(y1+y2)/2;
+  return `<g class="${cls}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><g transform="translate(${mx},${my})"><rect x="${-lw/2}" y="-12" width="${lw}" height="24" rx="12"/><text y="5">${esc(label)}</text></g></g>`}
+function drawMap(){
+  const R=S?S.reg:MAP.map(r=>({own:r.home,tr:0}));
+  let h=`<defs><clipPath id="land"><path d="${COAST}"/>${ISLES.map(i=>`<ellipse cx="${i[0]}" cy="${i[1]}" rx="${i[2]}" ry="${i[3]}"/>`).join('')}</clipPath>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" class="hb"/><line x1="0" y1="0" x2="0" y2="9" class="hl"/></pattern>
+  <marker id="ah0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10Z" class="mk0"/></marker>
+  <marker id="ah1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10Z" class="mk1"/></marker>
+  <marker id="ah2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10Z" class="mk2"/></marker></defs>
+  <rect width="1000" height="700" class="sea"/>
+  <g class="waves">${[120,260,400,540].map(y=>`<path d="M0,${y} q30,-8 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0" transform="translate(${(y*7)%60-60},0)"/>`).join('')}</g>
+  <g clip-path="url(#land)"><rect width="1000" height="700" class="landbase"/>`;
+  const adjSel=S&&sel!=null&&R[sel].own===0?MAP[sel].adj:[];
+  for(const r of MAP){const g=R[r.id];const unk=S&&g.own===1&&intelOf(r.id).cls.includes('unk');
+    h+=`<path d="M${r.poly.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}Z" class="rg o${g.own}${unk?' fog':''}${sel===r.id?' sel':''}${adjSel.includes(r.id)?' near':''}" data-r="${r.id}"/>`;
+    if(unk)h+=`<path d="M${r.poly.map(p=>p.join(',')).join('L')}Z" fill="url(#hatch)" class="nohit"/>`}
+  // 경계선·전선
+  for(const r of MAP)for(const e of r.edges||[]){const f=R[r.id].own!==R[e.q].own;h+=`<line x1="${e.a[0]}" y1="${e.a[1]}" x2="${e.b[0]}" y2="${e.b[1]}" class="${f?'front':'bd'}"/>`}
+  h+=`</g><path d="${COAST}" class="coast"/>${ISLES.map(i=>`<ellipse cx="${i[0]}" cy="${i[1]}" rx="${i[2]}" ry="${i[3]}" class="isle"/>`).join('')}`;
+  if(sel!=null){const r=MAP[sel];h+=`<path d="M${r.poly.map(p=>p.join(',')).join('L')}Z" class="selo" clip-path="url(#land)"/>`}
+  // 이름·병력
+  for(const r of MAP){const g=R[r.id];
+    if(r.cap)h+=`<path d="${star(r.x-34,r.y-24,11)}" class="cap o${g.own}"/>`;
+    if(r.hub)h+=`<g class="hub" transform="translate(${r.x-36},${r.y-30})"><line x1="0" y1="0" x2="0" y2="16"/><line x1="-6" y1="16" x2="6" y2="16"/><path d="M-7,-5 a10,10 0 0,1 14,0 M-11,-9 a16,16 0 0,1 22,0"/></g>`;
+    h+=`<text x="${r.x}" y="${r.y+36}" class="nm">${esc(r.name)}</text><text x="${r.x}" y="${r.y+52}" class="vl">${'●'.repeat(r.val)}</text>`;
+    if(S){const I=intelOf(r.id);const w=Math.max(30,I.txt.length*11+14);
+      h+=`<g class="tb o${g.own} ${I.cls}" transform="translate(${r.x},${r.y})"><rect x="${-w/2}" y="-15" width="${w}" height="30" rx="15"/><text y="6">${esc(I.txt)}</text></g>`;
+      const rc=ord&&ord.recruit[r.id];if(rc)h+=`<g class="rc" transform="translate(${r.x+w/2+4},${r.y-16})"><rect x="0" y="-10" width="28" height="20" rx="10"/><text x="14" y="5">+${rc}</text></g>`;
+      if(ord&&hasOp('decoy',r.id)>=0)h+=`<text x="${r.x}" y="${r.y-24}" class="tag">위장 부대</text>`}}
+  if(S){
+    // 감청한 적 명령
+    intc.forEach((m,i)=>{if(m.rec!=null)h+=`<text x="${MAP[m.rec].x}" y="${MAP[m.rec].y-26}" class="tag t1">징집 +${m.n}</text>`;else h+=arrow(m.f,m.t,'ar a1','감청 '+m.n,-10)});
+    if(ord){ord.moves.forEach(m=>h+=arrow(m.f,m.t,'ar a0',String(m.n),8));
+      ord.ops.filter(o=>o.k==='fake').forEach(o=>h+=arrow(o.f,o.t,'ar a2','가짜',0))}
+    // 요원
+    const mine=SF.agentsOf(S,0);const cnt={};
+    for(const a of mine){const o=ord&&ord.agents.find(x=>x.id===a.id);const at=a.loc;cnt[at]=(cnt[at]||0)+1;const k=cnt[at]-1;const r=MAP[at];
+      const x=r.x+24+k*22,y=r.y-30;
+      if(o&&o.to!=null)h+=`<line x1="${x}" y1="${y}" x2="${MAP[o.to].x+20}" y2="${MAP[o.to].y-30}" class="agmv"/>`;
+      h+=`<g class="ag${selAg===a.id?' on':''}" data-ag="${a.id}" transform="translate(${x},${y})"><circle r="11"/><text y="4">${esc(a.code[0])}</text></g>`}}
+  $('map').innerHTML=h}
+
+/* ---------- 옆 패널 ---------- */
+function stepper(act,attrs,val,minus,plus){return `<span class="stp"><button data-act="${act}" ${attrs} data-d="-1" ${minus?'':'disabled'} aria-label="줄이기">−</button><b>${val}</b><button data-act="${act}" ${attrs} data-d="1" ${plus?'':'disabled'} aria-label="늘리기">+</button></span>`}
+function opBtn(k,r,label,desc,disabled){const on=hasOp(k,r)>=0;return `<div class="op"><button data-act="op" data-k="${k}" data-r="${r}" class="${on?'on':''}" ${disabled&&!on?'disabled':''}>${on?'취소':label} <small>${COST[k]}</small></button><span>${desc}</span></div>`}
+function paneRegion(){const r=MAP[sel],g=S.reg[sel];
+  let h=`<div class="rh o${g.own}"><h2>${esc(r.name)}</h2><span>${ownName(g.own)} · 가치 ${r.val}${r.cap?' · 수도':''}${r.hub?' · 중앙 통신소':''}</span></div>`;
+  if(r.hub)h+=`<p class="note">화담을 쥔 쪽은 이웃한 적 지역의 무전을 요원 없이도 감청한다.</p>`;
+  if(g.own===0){const out=outOf(sel);
+    h+=`<div class="big"><b>${g.tr}</b><span>병력${out?` · 출동 ${out}`:''}${ord.recruit[sel]?` · 징집 +${ord.recruit[sel]}`:''}</span></div>`;
+    h+=`<h3>징집 <small>1명당 ${COST.troop}, 다음 턴부터 움직임</small></h3><div class="row">${stepper('rec',`data-r="${sel}"`,ord.recruit[sel]||0,ord.recruit[sel]>0,left()>=COST.troop)}</div>`;
+    h+=`<h3>이동·공격 <small>이웃 지역으로 보낼 병력</small></h3>`;
+    for(const t of r.adj){const m=mv(sel,t),n=m?m.n:0,I=intelOf(t),tg=S.reg[t];
+      h+=`<div class="mvrow"><span><i class="dot o${tg.own}"></i>${esc(MAP[t].name)} <small>${tg.own===0?'아군':tg.own===-1?'중립 '+tg.tr:'추정 '+esc(I.txt)}</small></span>${stepper('mv',`data-f="${sel}" data-t="${t}"`,n,n>0,out<g.tr)}</div>`}
+    h+=`<h3>방첩·공작</h3>`;
+    h+=`<div class="op"><button data-act="op" data-k="ci" data-r="${sel}" class="${hasOp('ci',sel)>=0?'on':''}" ${g.ci>=3?'disabled':''}>${hasOp('ci',sel)>=0?'취소':'방첩 강화'} <small>${COST.ci}</small></button><span>방첩 등급 ${g.ci}/3. 숨은 적 요원을 잡을 확률이 오르고, 2등급부터는 잡은 요원을 이중간첩으로 돌릴 수 있다.</span></div>`;
+    h+=opBtn('sweep',sel,'방첩 수색','이번 턴 이 지역의 적 요원 적발 확률을 크게 올린다.');
+    h+=opBtn('decoy',sel,'위장 부대',`이번 턴과 다음 턴, 적의 관측에 병력이 ${SF.P.decoy}명쯤 더 많아 보인다. 현장에 침투한 정찰 요원에게는 잘 안 통한다.`);
+    const en=r.adj.filter(t=>S.reg[t].own===1);
+    if(en.length){const f=ord.ops.find(o=>o.k==='fake');
+      h+=`<div class="op col"><span>허위 교신 <small>${COST.fake}</small>: 이곳에서 적 지역을 칠 것처럼 가짜 무전을 흘린다. 적이 감청하고 있으면 엉뚱한 곳에 병력을 묶는다.</span><div class="row">${en.map(t=>`<button data-act="fake" data-f="${sel}" data-t="${t}" class="${f&&f.f===sel&&f.t===t?'on':''}">→ ${esc(MAP[t].name)}</button>`).join('')}${stepper('fakeN','',fakeN,fakeN>1,fakeN<20)}</div></div>`}
+  }else if(g.own===-1){h+=`<div class="big"><b>${g.tr}</b><span>중립 수비대 (공개 정보)</span></div><p class="note">중립 지역은 움직이지 않는다. 방어 보정 1.3배를 넘는 병력으로 들어가면 차지한다.</p>`}
+  else{const I=intelOf(sel),raw=S.intel[0][sel]||{},x=I.x||{};
+    h+=`<div class="big ${I.cls}"><b>${esc(I.txt)}</b><span>추정 병력${x.age>0&&!x.none?` · ${x.age}턴 묵은 정보`:''}${x.none?' · 정보 없음':''}</span></div>`;
+    h+=`<h3>정보 출처</h3><ul class="src">`;
+    if(raw.border)h+=`<li><b>국경 관측</b> ${raw.border.lo}~${raw.border.hi}명 <small>${raw.t===S.turn?'이번 턴':(S.turn-raw.t)+'턴 전'} · 범위가 넓고 위장에 속기 쉽다</small></li>`;
+    if(raw.agent){const a=S.ag.find(q=>q.id===raw.agent.id);h+=`<li><b>요원 '${esc(a?a.code:'?')}' 보고</b> ${raw.agent.v}명 <small>${raw.agent.exact?'정찰 임무, 정확한 숫자':'다른 임무 중 목격, ±1'}${a&&a.vet?` · ${a.vet}턴 검증`:' · 미검증'}</small></li>`}
+    if(!raw.border&&!raw.agent)h+=`<li>이번 턴 들어온 정보가 없다. 국경에 닿거나 요원을 보내야 보인다.</li>`;
+    h+=`</ul>`;
+    if(x.conflict)h+=`<p class="warn">요원 보고와 국경 관측이 크게 어긋난다. 요원이 포섭돼 거짓 보고를 하고 있거나, 적이 위장 부대를 썼을 수 있다. 요원 검증으로 가려낼 수 있다.</p>`;
+    const ic=intc.filter(m=>m.f===sel||m.t===sel||m.rec===sel);
+    if(ic.length)h+=`<h3>감청 보고</h3><ul class="src">${ic.map(m=>m.rec!=null?`<li>${esc(MAP[m.rec].name)}에서 징집 ${m.n}명</li>`:`<li>${esc(MAP[m.f].name)} → ${esc(MAP[m.t].name)} 병력 ${m.n} 이동 명령</li>`).join('')}</ul><p class="note">감청 내용에는 적이 흘린 가짜 교신이 섞일 수 있다. 출발지 병력 추정과 맞춰 보라.</p>`}
+  const here=SF.agentsOf(S,0).filter(a=>a.loc===sel);
+  if(here.length)h+=`<h3>이곳의 우리 요원</h3>`+here.map(a=>`<button class="chip" data-act="selag" data-id="${a.id}">${esc(a.code)} · ${TASK[agOrd0(a).task]}</button>`).join('');
+  return h}
+function agOrd0(a){return ord.agents.find(x=>x.id===a.id)||a}
+function paneAgents(){const A=SF.agentsOf(S,0),d=docs();
+  let h=`<div class="docs"><div><b>${d.ok}</b><span>검증된 기밀</span></div><div><b>${d.all}</b><span>받은 문서</span></div><div><b>${DOCWIN}</b><span>승리 목표</span></div></div>
+  <p class="note">검증된 진본 기밀이 ${DOCWIN}건 모이면 적의 전쟁 계획을 꿰뚫어 승리한다. 포섭당한 요원은 위조 문서를 넘긴다. 검증하면 진위가 가려진다.</p>`;
+  h+=`<div class="op"><button data-act="hire" class="${ord.hire?'on':''}" ${A.length>=MAXAG&&!ord.hire?'disabled':''}>${ord.hire?'모집 취소':'새 요원 모집'} <small>${COST.agent}</small></button><span>요원 ${A.length}/${MAXAG}. 새 요원은 다음 턴 청람성에 나타난다.</span></div>`;
+  for(const a of A){const o=agOrd0(a),r=MAP[a.loc],un=S.docs[0].filter(x=>x.from===a.id&&!x.ok).length,g=S.reg[a.loc];
+    h+=`<div class="agc${selAg===a.id?' on':''}" data-act="selag" data-id="${a.id}"><div class="agh"><i>${esc(a.code[0])}</i><b>${esc(a.code)}</b><span>${esc(r.name)} (${ownName(g.own)}) · ${a.heat}턴째 ${TASK[a.task]}</span></div>`;
+    if(selAg===a.id){
+      const tasks=g.own===1?['recon','intercept','steal','sabotage','idle']:['idle'];
+      h+=`<h3>임무</h3><div class="row">${tasks.map(t=>`<button data-act="task" data-id="${a.id}" data-task="${t}" class="${o.task===t&&o.to==null?'on':''}">${TASK[t]}</button>`).join('')}</div>`;
+      if(g.own!==1)h+=`<p class="note">임무는 적 지역에 들어가야 맡길 수 있다.</p>`;
+      h+=`<h3>이동 <small>한 턴에 한 칸, 이동하는 턴엔 임무를 쉰다</small></h3><div class="row">${r.adj.map(t=>`<button data-act="amove" data-id="${a.id}" data-to="${t}" class="${o.to===t?'on':''}"><i class="dot o${S.reg[t].own}"></i>${esc(MAP[t].name)}</button>`).join('')}</div>`;
+      h+=`<div class="op"><button data-act="op" data-k="vet" data-r="${a.id}" class="${hasOp('vet',a.id)>=0?'on':''}">${hasOp('vet',a.id)>=0?'취소':'요원 검증'} <small>${COST.vet}</small></button><span>${a.vet?`${a.vet}턴에 검증함. `:'아직 검증 안 함. '}이중간첩이면 관계를 끊고 위조 문서를 폐기한다.${un?` 미검증 문서 ${un}건.`:''}</span></div>`;
+      h+=`<p class="note">${TASK.recon}: 그 지역 병력을 정확히 보고, 이웃 지역도 국경처럼 관측. ${TASK.intercept}: 그 지역과 이웃에서 나가는 적 명령을 미리 듣고, 그쪽에서 오는 공격을 미리 대비(방어 +${SF.P.fore}). ${TASK.steal}: 매 턴 기밀 1건(수도는 2건). ${TASK.sabotage}: 병력 −${SF.P.sab}, 그 지역 수입 차단. 같은 곳에 오래 머물수록, 위험한 임무일수록 잘 잡힌다.</p>`}
+    h+=`</div>`}
+  if(!A.length)h+=`<p class="note">요원이 없다. 새 요원을 모집하라.</p>`;
+  return h}
+function paneOrders(){let h=`<h3>이번 턴 명령서 <small>지출 ${spent()} / 예산 ${S.bud[0]}</small></h3><ul class="olist">`;let n=0;
+  for(const k in ord.recruit){n++;h+=`<li><span>징집: ${esc(MAP[k].name)} +${ord.recruit[k]}</span><button data-act="del" data-kind="rec" data-r="${k}">삭제</button></li>`}
+  ord.moves.forEach((m,i)=>{n++;h+=`<li><span>이동: ${esc(MAP[m.f].name)} → ${esc(MAP[m.t].name)} ${m.n}명${S.reg[m.t].own!==0?' (공격)':''}</span><button data-act="del" data-kind="mv" data-i="${i}">삭제</button></li>`});
+  if(ord.hire){n++;h+=`<li><span>요원 모집</span><button data-act="hire">삭제</button></li>`}
+  ord.agents.forEach(o=>{const a=S.ag.find(x=>x.id===o.id);if(o.to==null&&o.task===a.task)return;n++;h+=`<li><span>요원 '${esc(a.code)}': ${o.to!=null?esc(MAP[o.to].name)+'(으)로 이동':TASK[o.task]}</span><button data-act="del" data-kind="ag" data-id="${o.id}">삭제</button></li>`});
+  ord.ops.forEach((o,i)=>{n++;const nm={decoy:'위장 부대',ci:'방첩 강화',sweep:'방첩 수색',vet:'요원 검증',fake:'허위 교신'}[o.k];
+    const tx=o.k==='fake'?`${MAP[o.f].name} → ${MAP[o.t].name} ${o.n}명`:o.k==='vet'?S.ag.find(a=>a.id===o.id).code:MAP[o.r].name;
+    h+=`<li><span>${nm}: ${esc(tx)}</span><button data-act="del" data-kind="op" data-i="${i}">삭제</button></li>`});
+  if(!n)h+=`<li><span>아직 내린 명령이 없다. 지도에서 우리 지역을 눌러 시작하라.</span></li>`;
+  h+=`</ul><p class="note">요원 임무는 바꾸지 않으면 지난 턴 임무를 그대로 이어간다. 남은 예산은 다음 턴으로 넘어간다.</p>`;
+  return h}
+function paneBrief(){const T=S.turn;let h='';
+  const L=S.log.filter(x=>x.s===0&&x.turn===T-1);
+  if(intc.length){h+=`<h3>감청 보고 <small>이번 턴 적의 명령</small></h3><ul class="src">${intc.map(m=>m.rec!=null?`<li data-act="sel" data-r="${m.rec}">${esc(MAP[m.rec].name)}에서 징집 ${m.n}명</li>`:`<li data-act="sel" data-r="${m.t}"><b>${esc(MAP[m.f].name)} → ${esc(MAP[m.t].name)}</b> 병력 ${m.n}</li>`).join('')}</ul><p class="note">감청 결과는 적이 흘린 가짜 교신일 수 있다.</p>`}
+  else if(T>1)h+=`<p class="note">이번 턴 감청된 적 명령은 없다. 감청 요원을 적 전선에 두거나 화담을 차지하면 적 명령이 들린다.</p>`;
+  if(T===1)h+=`<h3>작전 개시 전 브리핑</h3><ul class="src"><li>흑요 연방이 동쪽에서 국경을 맞대고 있다. 정면 병력 싸움만으로는 이기기 어렵다.</li><li>요원 '${esc(SF.agentsOf(S,0)[0].code)}'가 청람성에서 대기 중이다. 요원 탭에서 적지로 보내라.</li><li>중앙의 화담은 감청 기지다. 쥐면 이웃한 적 지역의 무전이 들린다.</li><li>적 요원도 우리 땅에서 기밀을 빼간다. 위쪽 '새어 나간 기밀'이 늘면 그 지역에 방첩 수색을 걸고, 수도의 방첩 등급을 올려라.</li><li>승리: 흑요성 함락, 검증된 기밀 ${DOCWIN}건, 또는 ${MAXT}턴 뒤 점수(땅의 가치 + 진본 기밀).</li></ul>`;
+  if(L.length)h+=`<h3>${T-1}턴 결과</h3><ul class="log">${L.map(x=>`<li class="k${x.k}" ${x.r!=null?`data-act="sel" data-r="${x.r}"`:''}>${esc(x.txt)}</li>`).join('')}</ul>`;
+  return h}
+function render(){if(!S)return;drawMap();
+  const d=docs(),v=[SF.vp(S,0)];
+  $('hTurn').textContent=`${Math.min(S.turn,MAXT)} / ${MAXT}`;
+  $('hBud').textContent=`${left()}`;$('hInc').textContent=`+${SF.income(S,0)}`;
+  $('hDoc').textContent=`${d.ok} / ${DOCWIN}`;$('hDocAll').textContent=d.all>d.ok?`미검증 ${d.all-d.ok}`:'';
+  const lk=S.docs[1].filter(x=>x.real).length;$('hLeak').textContent=`${lk} / ${DOCWIN}`;$('hLeak').classList.toggle('hot',lk>=DOCWIN/2);
+  $('hVp').textContent=String(v[0]-S.docs[0].length+S.docs[0].filter(x=>x.ok).length);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('pane').innerHTML=tab==='region'?paneRegion():tab==='agents'?paneAgents():tab==='orders'?paneOrders():paneBrief();
+  $('spend').textContent=`지출 ${spent()} · 남음 ${left()}`;
+  const cnt=Object.keys(ord.recruit).length+ord.moves.length+ord.ops.length+ord.hire+ord.agents.filter(o=>o.to!=null||o.task!==S.ag.find(a=>a.id===o.id).task).length;
+  $('tabOrd').textContent=`명령서${cnt?' '+cnt:''}`;
+  $('tabBrief').textContent=`브리핑${intc.length?' '+intc.length:''}`}
+
+/* ---------- 조작 ---------- */
+function act(el){const A=el.dataset.act,n=k=>+el.dataset[k];
+  if(A==='rec'){const r=n('r'),d=n('d');if(d>0&&!afford(COST.troop))return;ord.recruit[r]=Math.max(0,(ord.recruit[r]||0)+d);if(!ord.recruit[r])delete ord.recruit[r]}
+  else if(A==='mv'){const f=n('f'),t=n('t'),d=n('d');let m=mv(f,t);if(d>0&&outOf(f)>=S.reg[f].tr)return;if(!m){m={f,t,n:0};ord.moves.push(m)}m.n+=d;if(m.n<=0)ord.moves.splice(ord.moves.indexOf(m),1)}
+  else if(A==='op'){const k=el.dataset.k,r=n('r'),i=hasOp(k,r);if(i>=0)ord.ops.splice(i,1);else{if(!afford(COST[k]))return;ord.ops.push(k==='vet'?{k,id:r}:{k,r})}}
+  else if(A==='fake'){const f=n('f'),t=n('t'),i=ord.ops.findIndex(o=>o.k==='fake');const same=i>=0&&ord.ops[i].f===f&&ord.ops[i].t===t;
+    if(i>=0)ord.ops.splice(i,1);if(!same){if(!afford(COST.fake))return;ord.ops.push({k:'fake',f,t,n:fakeN})}}
+  else if(A==='fakeN'){fakeN=Math.max(1,Math.min(20,fakeN+n('d')));ord.ops.filter(o=>o.k==='fake').forEach(o=>o.n=fakeN)}
+  else if(A==='hire'){if(ord.hire)ord.hire=0;else{if(!afford(COST.agent))return;ord.hire=1}}
+  else if(A==='selag'){const id=n('id');selAg=selAg===id&&tab==='agents'&&el.classList.contains('agc')?null:id;tab='agents'}
+  else if(A==='task'){const a=S.ag.find(x=>x.id===n('id')),o=agOrd(a);o.task=el.dataset.task;delete o.to}
+  else if(A==='amove'){const a=S.ag.find(x=>x.id===n('id')),o=agOrd(a),t=n('to');if(o.to===t)delete o.to;else o.to=t}
+  else if(A==='del'){const k=el.dataset.kind;if(k==='rec')delete ord.recruit[n('r')];if(k==='mv')ord.moves.splice(n('i'),1);if(k==='op')ord.ops.splice(n('i'),1);if(k==='ag')ord.agents=ord.agents.filter(o=>o.id!==n('id'))}
+  else if(A==='sel'){sel=n('r');tab='region'}
+  render()}
+function select(r){sel=r;tab='region';render();if(innerWidth<900)$('side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+
+/* ---------- 턴 ---------- */
+function beginTurn(){aiO=SF.sanitize(S,1,SFAI.plan(S,1,{}));intc=SF.intercepts(S,0,aiO);ord=SF.blank();selAg=null}
+function endTurn(){if(!S||S.over)return;SF.resolve(S,ord,aiO);
+  if(S.over){render();showEnd();return}
+  beginTurn();tab='brief';render();$('map').classList.remove('pulse');void $('map').getBoundingClientRect();$('map').classList.add('pulse')}
+function start(d){diff=d;S=SF.newGame({diff:d});sel=CAP[0];tab='brief';beginTurn();$('title').classList.remove('on');$('end').classList.remove('on');render()}
+function showEnd(){const o=S.over,w=o.win;const st=S.st;const turned=S.ag.filter(a=>a.side===0&&a.turned);const forged=S.docs[0].filter(d=>!d.real).length;
+  $('endH').textContent=w===0?'승리':w===1?'패배':'무승부';$('endWhy').textContent=o.why;
+  $('endStats').innerHTML=[['점수',`${SF.vp(S,0)} 대 ${SF.vp(S,1)}`],['진본 기밀',`${S.docs[0].filter(d=>d.real).length} 대 ${S.docs[1].filter(d=>d.real).length}`],['잡아낸 적 요원',`${st[0].caught}명 (포섭 ${st[0].turned})`],['잃은 요원',`${st[0].agLost}명`],['감청으로 막아낸 공격',`${st[0].fore}회`],['포섭당한 채 남은 요원',turned.length?turned.map(a=>a.code).join(', '):'없음'],['손에 쥔 위조 문서',`${forged}건`]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('');
+  $('end').classList.add('on')}
+
+/* ---------- 연결 ---------- */
+$('map').addEventListener('click',e=>{const ag=e.target.closest('[data-ag]');if(ag&&S){selAg=+ag.dataset.ag;tab='agents';render();return}
+  const p=e.target.closest('[data-r]');if(p&&S)select(+p.dataset.r)});
+$('side').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&S)act(b);const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render()}});
+$('go').addEventListener('click',endTurn);
+$('reset').addEventListener('click',()=>{if(!S)return;ord=SF.blank();render();toast('이번 턴 명령을 모두 지웠다')});
+document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('on',x===b));diff=b.dataset.diff}));
+$('startBtn').addEventListener('click',()=>start(diff));
+$('again').addEventListener('click',()=>{$('end').classList.remove('on');$('title').classList.add('on')});
+$('endMap').addEventListener('click',()=>$('end').classList.remove('on'));
+document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',()=>$('help').classList.add('on')));
+$('helpClose').addEventListener('click',()=>$('help').classList.remove('on'));
+$('newBtn').addEventListener('click',()=>$('title').classList.add('on'));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>{if(m.id!=='title'||S)m.classList.remove('on')})});
+drawMap();
+globalThis.__sf={get S(){return S},get ord(){return ord},get intc(){return intc},start,endTurn,act,select,render,setTab:t=>{tab=t;render()}};
+}
+
+</script>
+</body></html>

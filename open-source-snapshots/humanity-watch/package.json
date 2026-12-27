@@ -1,0 +1,15 @@
+{
+  "name": "humanity-watch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "실제 공개 데이터로 지구와 우주로 뻗어 가는 인류를 지켜보는 웹 프로그램",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.test.js",
+    "serve": "npx http-server -c-1 ."
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}

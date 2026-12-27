@@ -1,0 +1,11 @@
+{
+  "name": "lanternmark-intel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "가상의 민간 공개정보 분석 회사 '등표 분석소 LANTERNMARK' 포트폴리오 웹사이트",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/check.mjs"
+  }
+}

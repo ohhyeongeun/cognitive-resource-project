@@ -1,0 +1,15 @@
+{
+    "FINAL PLANETARY PARAMETERS": {
+        "Mid-Transit Time (Tmid)": "2458107.71028 +/- 0.00095 BJD_TDB",
+        "Ratio of Planet to Stellar Radius (Rp/R*)": "0.1591 +/- 0.0039",
+        "Transit depth (Rp/Rs)^2": "2.53 +/- 0.13 [%]",
+        "Orbital Inclination (inc)": "89.59 +/- 0.85 ",
+        "Airmass coefficient 1 (a1)": "1.1651 +/- 0.0066",
+        "Airmass coefficient 2 (a2)": "-0.1228 +/- 0.0026",
+        "Scatter in the residuals of the lightcurve fit is": "0.57 %",
+        "Best Comparison Star": "None",
+        "Optimal Aperture": "3.95",
+        "Optimal Annulus": "11.24",
+        "Transit Duration (day)": "0.13159 +/- 0.00063"
+    }
+}

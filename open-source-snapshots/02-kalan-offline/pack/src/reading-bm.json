@@ -1,0 +1,27 @@
+{
+  "language": "bam",
+  "language_name": "Bamanankan (Bambara)",
+  "review_status": "needs_native_review",
+  "notes": [
+    "Alphabet: official Bambara Latin alphabet (27 letters). Tone is not marked in standard school orthography.",
+    "Syllables are generated as consonant + vowel; a native reviewer should remove combinations that are not used or confusing for beginners.",
+    "Words: only number words 1-10 are included as a seed, marked for review. Real word and story lists must come from native speakers or openly licensed Bambara books (see contrib/gap-analysis.md)."
+  ],
+  "vowels": ["a", "e", "ɛ", "i", "o", "ɔ", "u"],
+  "consonants": ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "ɲ", "ŋ", "p", "r", "s", "t", "w", "y", "z"],
+  "alphabet": ["a", "b", "c", "d", "e", "ɛ", "f", "g", "h", "i", "j", "k", "l", "m", "n", "ɲ", "ŋ", "o", "ɔ", "p", "r", "s", "t", "u", "w", "y", "z"],
+  "words": [
+    {"text": "kelen", "gloss_en": "one", "review": "needs_native_review"},
+    {"text": "fila", "gloss_en": "two", "review": "needs_native_review"},
+    {"text": "saba", "gloss_en": "three", "review": "needs_native_review"},
+    {"text": "naani", "gloss_en": "four", "review": "needs_native_review"},
+    {"text": "duuru", "gloss_en": "five", "review": "needs_native_review"},
+    {"text": "wɔɔrɔ", "gloss_en": "six", "review": "needs_native_review"},
+    {"text": "wolonwula", "gloss_en": "seven", "review": "needs_native_review"},
+    {"text": "segin", "gloss_en": "eight", "review": "needs_native_review"},
+    {"text": "kɔnɔntɔn", "gloss_en": "nine", "review": "needs_native_review"},
+    {"text": "tan", "gloss_en": "ten", "review": "needs_native_review"}
+  ],
+  "paragraphs": [],
+  "stories": []
+}

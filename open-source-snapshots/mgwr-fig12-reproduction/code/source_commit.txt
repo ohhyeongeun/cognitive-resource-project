@@ -1,0 +1,1 @@
+pysal/mgwr commit 1f18921f2f2e872646d07fe17cc4eba1499f0287 (2026-12-01 08:30:10 -0800) notebooks/MGWR_Georgia_example.ipynb

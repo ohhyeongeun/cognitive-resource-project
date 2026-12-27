@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>인류 관조소 — 지구에서 성간 공간까지</title>
+  <meta name="claude:search" content="세계 지도와 우주 지도로 인류를 지켜보는 관찰 게임. 지구본에서 나라 경계와 낮과 밤, 지진과 인공위성을 보고, 우주 지도에서 달과 행성, 보이저 탐사선까지 인류가 닿은 거리를 시대별로 따라간다. 점수와 단계, 퀴즈가 있는 어두운 우주풍 대시보드.">
+  <meta name="description" content="실제 공개 데이터로 지금의 지구와 우주로 뻗어 가는 인류를 지켜보는 웹 프로그램">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>인류 관조소</h1>
+      <p>지구 위의 오늘에서, 성간 공간을 나는 보이저까지</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-earth" aria-selected="true" data-view="earth">지구</button>
+      <button role="tab" id="tab-space" aria-selected="false" data-view="space">우주</button>
+    </nav>
+    <div class="clock"><span id="clock-local">--</span><small id="clock-utc">UTC --</small></div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="관측 화면">
+      <canvas id="earth-canvas" aria-label="지구본: 끌어서 돌리고, 눌러서 나라·지진·위성을 관측"></canvas>
+      <canvas id="space-canvas" hidden aria-label="지구 중심 우주 지도: 거리는 로그 눈금"></canvas>
+
+      <div class="controls" id="earth-controls">
+        <label>나라 색칠
+          <select id="indicator"></select>
+        </label>
+        <div class="chips" id="layer-chips">
+          <label><input type="checkbox" data-layer="night" checked> 밤낮</label>
+          <label><input type="checkbox" data-layer="quakes" checked> 지진</label>
+          <label><input type="checkbox" data-layer="sats" checked> 위성</label>
+          <label><input type="checkbox" id="autorotate" checked> 자전</label>
+        </div>
+        <div class="chips" id="sat-chips"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="controls" id="space-controls" hidden>
+        <div class="chips" id="stage-buttons"></div>
+        <label class="year">연도 <input type="range" id="year" min="1957" max="2026" step="1"> <output id="year-out"></output></label>
+        <p class="hint">위쪽이 춘분점 방향(황경 0°). 바깥으로 갈수록 10배씩 멀어진다. 점선 원은 그 해까지 사람이 간 가장 먼 거리.</p>
+      </div>
+    </section>
+
+    <aside>
+      <section class="panel" id="now-panel">
+        <h2>지금 이 순간</h2>
+        <dl class="stats">
+          <div><dt>세계 인구 <span class="badge est">추정</span></dt><dd id="stat-pop">…</dd></div>
+          <div><dt>지금 우주에 있는 사람 <span class="badge live">실시간</span></dt><dd id="stat-crew">…</dd></div>
+          <div><dt>최근 24시간 지진(M2.5+) <span class="badge live">실시간</span></dt><dd id="stat-quakes">…</dd></div>
+          <div><dt>궤도 위 추적 중인 위성 <span class="badge live">실시간</span></dt><dd id="stat-sats">…</dd></div>
+          <div><dt>사람이 간 가장 먼 곳 <span class="badge fact">기록</span></dt><dd id="stat-record">…</dd></div>
+          <div><dt>가장 먼 인공물 <span class="badge est">추정</span></dt><dd id="stat-farthest">…</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" id="info-panel" aria-live="polite">
+        <h2>관측 기록</h2>
+        <div id="info">지구본이나 우주 지도에서 무언가를 눌러 보세요.</div>
+      </section>
+
+      <section class="panel game" id="game-panel">
+        <h2>탐사 진행</h2>
+        <div class="score"><strong id="points">0</strong> 관측 점수 · <span id="stage-name">지구</span></div>
+        <div class="bar"><div id="stage-bar"></div></div>
+        <p id="next-goal" class="muted"></p>
+        <ol class="stage-track" id="stage-track"></ol>
+        <h3>임무</h3>
+        <ul id="missions" class="missions"></ul>
+        <h3>데이터 퀴즈</h3>
+        <div id="quiz"><button id="quiz-btn">새 퀴즈</button></div>
+        <h3>업적</h3>
+        <ul id="achievements" class="achievements"></ul>
+        <button id="reset" class="link">진행 기록 지우기</button>
+      </section>
+
+      <section class="panel" id="sources-panel">
+        <h2>데이터와 신선도</h2>
+        <ul id="sources" class="sources"></ul>
+        <p class="muted small"><span class="badge live">실시간</span> 브라우저가 지금 받아 온 값 · <span class="badge snap">스냅샷</span> 저장소에 묶인 날짜 있는 자료 · <span class="badge calc">계산</span> 공개 공식으로 지금 시각에 계산 · <span class="badge est">추정</span> 근사·외삽 · <span class="badge plan">계획</span> 발표된 예정, 바뀔 수 있음</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <h2>인류가 뻗어 나간 길</h2>
+    <div id="timeline" class="timeline" role="list"></div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
