@@ -38,3 +38,29 @@ assert.equal(JSON.parse(saved).rows.length,15)
 node('reset').onclick()
 assert.equal(JSON.parse(saved).rows.length,0)
 console.log('PASS: balanced order, validation, rates, thresholds, ties, incomplete blocks, simulated UI and persistence')
+
+async function checkTransfer(){
+ const x={version:1,task:'논문 검토',goal:90,order:plan(),summary:{winner:'fake'}}
+ x.rows=x.order.map((id,i)=>({id,n:10,good:9,min:15,load:3,time:new Date(i).toISOString()}))
+ const open=data=>node('restore').onchange({target:{files:[{size:100,text:async()=>JSON.stringify(data)}]}})
+ await open({...x,rows:x.rows.slice(0,4)})
+ assert.equal(JSON.parse(saved).rows.length,4)
+ const original=saved
+ for(const bad of [x.rows.slice(0,4),x.rows.slice(0,2),[{...x.rows[0],good:8},...x.rows.slice(1)],
+    [...x.rows,null],x.rows.map(r=>({...r,min:'15'})),x.rows.map(r=>({...r,good:11}))]){
+  await open({...x,rows:bad})
+  assert.equal(saved,original)
+ }
+ await open({...x,order:Array(16).fill(0)})
+ assert.equal(saved,original)
+ ctx.confirm=()=>false
+ await open(x)
+ assert.equal(saved,original)
+ ctx.confirm=()=>true
+ await open(x)
+ assert.equal(JSON.parse(saved).rows.length,16)
+ assert.equal(JSON.parse(saved).summary,undefined)
+ assert.equal(node('entry').hidden,true)
+ console.log('PASS: import, extension, stale, duplicate, divergence, invalid values, cancellation and summary rebuild')
+}
+checkTransfer().catch(e=>{console.error(e);process.exitCode=1})
