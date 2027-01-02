@@ -16,7 +16,8 @@ individuals and small teams.
 - **99%** — share of the population exposed above the WHO PM2.5 guideline
 - **$1 trillion per year** — global economic loss from depressive and
   anxiety disorders
-- **30:1** — benefit–cost ratio of salt iodization
+- **12–30:1** — benefit–cost ratio of salt iodization (6% and 3%
+  discount rates)
 
 ## Contents
 
@@ -43,7 +44,12 @@ lake env lean CognitiveModel.lean
 ```
 
 Key figures were checked against sources, and figures that could not be
-verified are marked in the verification notes in `proposal.md`.
+verified are marked in the verification notes in `proposal.en.md` and in
+[`evidence/claims.csv`](evidence/claims.csv).
+
+```bash
+python evidence/check.py
+```
 
 ## License
 

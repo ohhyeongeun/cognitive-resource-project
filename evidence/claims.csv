@@ -1,0 +1,26 @@
+id,previous_claim,source_says,verdict,read,source,note
+pm25-fsiq,IQ -0.40 per 2.5 µg/m³,"FSIQ -0.27 (-0.37, -0.17) per 1 µg/m³",corrected,fulltext,https://doi.org/10.1186/s12940-024-01122-x,"-0.40 was PIQ in one study (Harris 2015), CI -1.8 to 1.0; I2 > 88%"
+school-feeding-returns,$180B from four sectors,$23.6B health + $156.2B education,corrected,fulltext,https://doi.org/10.3389/fpubh.2020.587046,Social protection and agriculture are separate
+school-feeding-bcr,7-35:1 (upper bound),About 17 overall; 7-35 by setting; as low as 3,qualified,fulltext,https://doi.org/10.3389/fpubh.2020.587046,Driven by wage assumption
+school-feeding-inputs,"Attendance +9%, wages +0.81%","Same values, but model inputs",qualified,fulltext,https://doi.org/10.3389/fpubh.2020.587046,Labelled authors' assumption in the paper
+iodine-iq,Up to +13 IQ points,12.45 severe deficiency gap; 8.7 with supplementation in pregnancy,corrected,abstract,https://pubmed.ncbi.nlm.nih.gov/15734706/,"Studies in China, mostly observational comparison"
+iodine-iq-mild,,"About 4 IQ points, mild to moderate deficiency",added,excerpt,https://www.givewell.org/node/2267,Described by GiveWell as a guess
+iodine-bcr,30:1,30:1 at 3%; 12:1 at 6%,qualified,fulltext-summary,https://files.givewell.org/files/Nutrition/Horton%20Alderman%20Rivera.pdf,"Draft challenge paper, May 2008"
+biofortification-bcr,Up to 50:1,4:1 pessimistic; 50:1 optimistic,qualified,fulltext-summary,https://files.givewell.org/files/Nutrition/Horton%20Alderman%20Rivera.pdf,
+depression-bcr,4:1,"Depression 2.5 economic only, 5.3 with health; anxiety 3.0 and 4.0",qualified,fulltext-summary,https://doi.org/10.1016/S2215-0366%2816%2930024-4,Assumes 5% productivity gains
+depression-loss,$1T per year,$925B in 36 countries; $1.15T extrapolated,confirmed,fulltext-summary,https://doi.org/10.1016/S2215-0366%2816%2930024-4,
+jamaica,+0.75 years; college +14 pp,"+0.77 years; college +14 pp, stepdown p = 0.10; earnings +37%",corrected,fulltext-summary,https://doi.org/10.1596/1813-9450-9787,n = 95 of 127
+corsi-rosenthal,PM2.5 over 70%; counts 56-91%,Same,confirmed,abstract,https://chemrxiv.org/engage/chemrxiv/article-details/632dd805e665bda75a1002f8,Preprint; no cognitive outcome. Comparison with commercial units removed: not in the abstract
+sleep-loss,"$680B, five countries",Same; upper bound (scenario 1),confirmed,fulltext-summary,https://pmc.ncbi.nlm.nih.gov/articles/PMC5627640/,
+anaemia-yld,50M years,50M years lived with disability in 2019,confirmed,excerpt,https://www.who.int/news-room/fact-sheets/detail/anaemia,
+ida-children,9.4% of ages 5-12,"9.4% (6.5, 12.7), I2 99.6%",confirmed,abstract,https://doi.org/10.7189/jogh.16.04027,
+mental-burden,14% of burden; 75% untreated,"Same; ""many low-income countries""",confirmed,excerpt,https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme,
+iodine-excess,Risk of IQ decline at 250 µg/g,"OR 1.55 (1.11, 2.17) for below-average IQ",qualified,fulltext,https://doi.org/10.3390/nu14214493,"Observational, Portugal"
+lead-iq,,"765M IQ points (443, 1098) in under-5s, 2019",added,abstract,https://doi.org/10.1016/S2542-5196%2823%2900166-3,Modelled
+lead-turmeric,,47% to 0% of market samples; blood lead -30% median,added,abstract,https://doi.org/10.1016/j.envres.2023.116328,n = 15 for blood lead; no control group
+glasses,,"+0.11 SD mathematics (0.01, 0.21)",added,fulltext,https://doi.org/10.1136/bmj.g5740,Cluster RCT; smaller than the 0.20 SD it was powered for
+stunting,"150.2M, 23.2%",Not reopened,carried,not-opened,,Checked 2026-12-17
+pm25-exposure,99% above guideline,Not reopened,carried,not-opened,,Checked 2026-12-17
+development-risk,249M children,,unverified,not-opened,,
+stunting-income,25% adult income loss,,unverified,not-opened,,
+iodine-newborns,19M newborns a year,,unverified,not-opened,,
