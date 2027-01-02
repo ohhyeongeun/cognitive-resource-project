@@ -219,8 +219,14 @@ def run_docker(repo: str, spec: Spec) -> RunResult:
         image = tag
     env = pinned_env(spec, "/tmp/home", [])
     env.pop("PATH")
-    args = ["docker", "run", "--rm", "-v", f"{work}:/work", "-w", "/work",
-            "--network", "bridge" if spec.network else "none"]
+    args = [
+        "docker", "run", "--rm",
+        "--cap-drop", "ALL",
+        "--security-opt", "no-new-privileges:true",
+        "--pids-limit", "256",
+        "-v", f"{work}:/work", "-w", "/work",
+        "--network", "bridge" if spec.network else "none",
+    ]
     if spec.memory_mb:
         args += ["--memory", f"{spec.memory_mb}m"]
     for key, value in env.items():
