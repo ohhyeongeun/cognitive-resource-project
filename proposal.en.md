@@ -19,66 +19,83 @@ individuals and small teams.
 | Bottleneck factor | Scale of harm and prevalence | Cognitive and developmental impact | Main sources |
 |---|---|---|---|
 | Early-childhood stunting | 150 million (23.2%) | About 249 million children under age 5 in low- and middle-income countries at risk of developmental delay; estimated average adult income loss of about 25% | WHO·UNICEF·WB, Lancet |
-| Iodine and iron deficiency | Anaemia: 50 million years lost | Iodine deficiency puts about 19 million newborns at risk of brain damage every year; iron-deficiency anaemia in 9.4% of children aged 5–12 | UNICEF, WHO, PMC12828442 |
-| Air pollution (PM2.5) | 99% of the world population exposed above the guideline | A 2.5 µg/m³ increase in PM2.5 is associated with an average decrease of 0.40 points in child IQ (WHO recommended guideline: 5 µg/m³) | PMC11572473 |
-| Chronic sleep deprivation | $680 billion per year across 5 OECD countries | Losses of up to $411 billion per year in the United States (1.56–2.28% of GDP) and up to $138 billion in Japan (1.86–2.92%) | RAND Europe |
-| Untreated mental illness | 75% untreated in low-income countries | Accounts for 14% of the global burden of disease; depression and anxiety cause absenteeism and reduced concentration at work | WHO mhGAP, WHO |
+| Iodine and iron deficiency | 50 million years of healthy life lost to anaemia from all causes (2019) | Iodine deficiency puts about 19 million newborns at risk of brain damage every year; iron-deficiency anaemia in 9.4% of children aged 5–12 (95% CI 6.5–12.7) | UNICEF, WHO, PMC12828442 |
+| Air pollution (PM2.5) | 99% of the world population exposed above the guideline | Each **1 µg/m³** increase in PM2.5 is associated with a 0.27-point decrease in children's Full-Scale IQ (95% CI -0.37 to -0.17) (WHO recommended guideline: 5 µg/m³) | PMC11572473 |
+| Chronic sleep deprivation | More than $500 billion per year across 5 OECD countries | Losses of up to $411 billion per year in the United States (2.28% of GDP) and up to $138 billion in Japan (2.92%) | RAND Europe |
+| Untreated mental illness | 75% untreated in many low-income countries | Mental, neurological and substance use disorders account for 14% of the global burden of disease | WHO mhGAP |
 
-## Verified high-efficiency interventions and returns on investment
+## High-efficiency interventions and returns on investment
 
 ### Comparison of benefit–cost ratio (BCR) ranges by intervention
 
 Reported economic and human-capital benefits per $1 invested (simple
 multiples; note that upper bounds, midpoints, and single point estimates
-are mixed together)
+are mixed together). The biofortification and iodization ratios value one
+DALY at $1,000, so they are not on the same footing as the school-feeding
+and mental-health estimates, which monetize benefits directly.
 
 | Intervention | BCR |
 |---|---|
-| Biofortification (micronutrients, optimistic scenario) | Up to 50:1 |
+| Biofortification (micronutrients, optimistic scenario) | Up to 50:1 (4:1 in the pessimistic scenario) |
 | Multisectoral analysis of school feeding (14 countries, upper bound) | 7–35:1 |
 | Salt iodization (single estimate) | 30:1 |
-| Scaling up treatment for depression and anxiety (WHO·Lancet) | 4:1 |
+| Scaling up treatment for depression and anxiety (WHO·Lancet) | 2.3–3.0:1 on economic benefits alone; 3.3–5.7:1 including the value of health |
 
 Sources: Copenhagen Consensus 2008, PMC7744483, WHO (2016).
 
 ### Highest-priority low-cost intervention
 
-**Salt iodization** — $0.05 per person per year · average IQ up to
-+13 points in iodine-sufficient areas
+**Salt iodization** — $0.05 per person per year · a gap of 6.9 to 10.2 IQ
+points between iodine-deficient and iodine-replete children
 
 It blocks the single largest preventable cause of intellectual
 disability. In regions with iodine-deficient soil, the salt distribution
-network alone can reduce widespread cognitive loss
-(Nutrition International).
+network alone can reduce widespread cognitive loss. The gap comes from a
+meta-analysis of children aged 5 and under, converting effect sizes of
+0.46 to 0.68 across four study designs into IQ points (PMC3705354). Its
+authors note that most included studies were not randomized and had small
+samples.
 
 ### Long-term education and income effects
 
-**Early childhood stimulation program (Jamaica model)** — +0.75 years of
-schooling · confirmed increase in adult income
+**Early childhood stimulation program (Jamaica model)** — +0.77 years of
+schooling · 43% higher wages at age 31
 
 In a follow-up at age 31 of home-visit play stimulation for stunted
-infants, college enrollment rose by 14 percentage points, and long-term
-returns exceeded the rate of income increase measured at age 22 (25%)
-(NBER w29292).
+infants, years of schooling rose by 0.77 (control mean 10.69), any college
+education by 14 percentage points, daily wages by 43% and monthly earnings
+by 37% (NBER w29292). The original sample was 127 stunted children and 95
+(75%) were traced at age 31, leaving 75 in the wage estimate. The text
+describes the schooling effect as "three-fourths of a year" while Table 2
+reports 0.77.
 
 ### Integrated school-level intervention
 
-**School feeding programs** — attendance +9% · future wages +0.81%
+**School feeding programs** — $180 billion in human-capital returns
+against an $11 billion budget across 14 countries
 
-Summing benefits across four sectors — health, education, social
-protection, and local agriculture — human-capital returns reach
-$180 billion against an annual budget of $11 billion across 14 countries
-(PMC7744483).
+An analysis spanning health, education, social protection and local
+agriculture estimates human-capital returns of $180 billion ($24 billion
+from health and nutrition, $156 billion from education) against an annual
+budget of $11 billion covering 190 million children in 14 countries
+(PMC7744483). The +9% attendance and +0.81% future wages are not measured
+results but **model input assumptions** the authors drew from earlier
+reviews, and they note the BCR falls to as low as 3:1 under lower wage
+assumptions.
 
 ### Ready to apply immediately
 
-**Classroom DIY air purification (Corsi-Rosenthal box)** — reduction of
-70% or more in PM2.5 mass concentration
+**Classroom DIY air purification (Corsi-Rosenthal box)** — particle
+concentrations down 61% on average during class
 
-The combination of a box fan and MERV-13 filters reduced fine-particle
-counts by 56–91% in a real classroom environment, showing performance
-similar to commercial air purifiers costing about three times as much
-(ChemRxiv, UConn·EPA).
+In a study that placed box fans with MERV-13 filters in occupied
+university classrooms, ultrafine, fine and coarse particles fell by 61% on
+average by the end of class across 59 sessions, with noise of 46–55 dB
+(ACS ES&T Air, 2026, doi:10.1021/acsestair.6c00143). An earlier 2022
+preprint reported fine-particle counts down 56–91% and PM2.5 mass down
+over 70%, in a version that had not been peer reviewed when posted
+(ChemRxiv). Neither compares cost-effectiveness against commercial air
+purifiers. The measurements cover a single university classroom.
 
 ## Open-source blueprints for individuals and small teams to start
 
@@ -119,10 +136,12 @@ are scarce.
 
 ### Trade-offs and obstacles
 
-- Adverse effects of excess intake: even in iodine-sufficient
-  populations, the risk of IQ decline increases when urinary iodine is
-  250 µg/g or above, so uniform supplementation should be avoided
-  (PMC9657725).
+- Adverse effects of excess intake: even in an iodine-sufficient
+  population (1,965 school-age children in northern Portugal), children
+  with a urinary iodine-to-creatinine ratio of 250 µg/g or above had 1.55
+  times the odds of a below-average IQ (95% CI 1.11–2.17), so uniform
+  supplementation should be avoided (PMC9657725). This is a single
+  cross-sectional study and cannot be read causally.
 - Reliability of field measurement: rapid test kits (RTKs) for salt
   iodine have low quantitative precision and require regular laboratory
   calibration (GiveWell).
@@ -136,37 +155,55 @@ are scarce.
   review, many country-level before-and-after studies of salt iodization
   have no randomized control group, so external factors such as dietary
   change may be confounded.
-- Reference period for sleep costs: the RAND Europe estimate of economic
-  loss ($680 billion) is based on a 2015–2016 survey of five OECD
-  countries, so re-estimation with a recent cohort reflecting changes in
-  remote work and screen exposure is needed.
-- Caution on PM2.5 extrapolation: the child IQ decline coefficient
-  (-0.40 points per 2.5 µg/m³) is a meta-analysis result based on a
-  minimally adjusted model, so indoor and outdoor particle composition
-  and socioeconomic confounders must be recalibrated by region.
+- Reference period for sleep costs: the RAND Europe estimate was
+  published in November 2016 and covers five OECD countries, so
+  re-estimation with a recent cohort reflecting changes in remote work and
+  screen exposure is needed.
+- Uncertainty in the PM2.5 coefficient: the pooled -0.27 points per
+  µg/m³ rests on six studies and 4,860 children with high heterogeneity
+  (I² > 88%, Cochran's Q p < 0.05). The authors list single-reviewer
+  screening and the small number of studies as limitations. Notably, one
+  of the largest negative coefficients (-0.40) comes from the **minimally
+  adjusted** model in Harris et al. (2015); in that paper's fully adjusted
+  models the adverse PM2.5 associations disappeared or reversed, which the
+  authors attribute to adjustment for maternal race and census-tract
+  income. That paper also carries an erratum (PMC4590752,
+  doi:10.1289/EHP5476). Particle composition and socioeconomic confounders
+  must be recalibrated by region.
 
 ## Verification notes
 
-At the time this repository was written (2026-12-17), the key figures
-were checked against web sources.
+The key figures were checked against web sources when this repository was
+written (2026-12-17). On 2027-01-02 the items left marked "unverified" then
+were checked against the original publications. The "result" column says
+what the original says.
 
-- **Verified**: stunting in 150.2 million children, 23.2% (2024,
-  UNICEF-WHO-WB JME 2025 edition — confirmed on the WHO page).
-- **Verified**: 99% of the world population breathes air exceeding WHO
-  air-quality guidelines (WHO announcement, April 2022; tightened 2021
-  guidelines).
-- **Verified**: salt iodization BCR of about 30:1, cost of $0.05 per
-  person per year (Copenhagen Consensus 2008, Horton et al.; later
-  literature cites the same figures).
-- **Unverified**: $1 trillion annual loss from depression and anxiety,
-  50 million years lost to anaemia, IQ -0.40 points per 2.5 µg/m³ of
-  PM2.5, sleep-deprivation losses, biofortification 50:1, school feeding
-  7–35:1 · attendance +9% · wages +0.81%, Jamaica +0.75 years · college
-  enrollment +14 percentage points, Corsi-Rosenthal reductions of 70% ·
-  56–91%, 75% of mental illness untreated in low-income countries · 14%
-  of the burden of disease — the original sources were not opened
-  directly to verify these, so the original texts must be checked when
-  citing them.
+| Figure | Result | What the original says |
+|---|---|---|
+| Stunting in 150.2 million children, 23.2% (2024) | Confirmed | UNICEF-WHO-WB JME, 2025 edition |
+| 99% of the world population above WHO air-quality guidelines | Confirmed | WHO announcement, April 2022 |
+| Salt iodization 30:1 at $0.05 per person per year | Confirmed | Horton, Alderman and Rivera (2008), Tables 1–3. It assumes a 3% discount rate and $1,000 per DALY; at 6% the ratio is 12:1 |
+| 50 million years of healthy life lost to anaemia | Corrected | WHO anaemia fact sheet. The figure is for 2019 and covers **anaemia from all causes** (dietary iron deficiency, thalassaemia and sickle cell trait, malaria), not iodine and iron deficiency alone |
+| Iron-deficiency anaemia in 9.4% of children aged 5–12 | Confirmed | PMC12828442. 55 studies, 2.1 million children, 95% CI 6.5–12.7, I² = 99.6%. The WHO-criteria subgroup is 7.3% |
+| $1 trillion a year from depression and anxiety | Confirmed | WHO press release, 2016 |
+| 4:1 return on treating depression and anxiety | Corrected | The underlying paper (Chisholm et al. 2016, Lancet Psychiatry) reports 2.3–3.0:1 on economic benefits alone and 3.3–5.7:1 including the value of health. The "fourfold" figure is the WHO press release's summary |
+| PM2.5 and children's IQ | **Error** | The pooled estimate in PMC11572473 is **-0.27 FSIQ points per 1 µg/m³** (95% CI -0.37 to -0.17). The -0.40 figure is a single study's coefficient (Harris 2015), and a minimally adjusted one at that. "-0.40 points per 2.5 µg/m³" got both the unit and the scope wrong, so the text has been fixed |
+| $680 billion a year from insufficient sleep | **Not found** | This total does not appear in RAND's press release, summary or commentary. RAND puts the five-country total at "more than half a trillion dollars" and reports up to $411 billion for the US (2.28% of GDP) and up to $138 billion for Japan (2.92%). The text now follows RAND's own wording |
+| Biofortification 50:1 | Confirmed | Horton et al. (2008), section 2.1.5. It converts $10 per DALY (optimistic) and $120 per DALY (pessimistic) from Meenakshi et al. (2007) at $1,000 per DALY; the pessimistic ratio is 4:1 |
+| School feeding 7–35:1, $180 billion against $11 billion | Confirmed | PMC7744483, though the BCR falls to as low as 3:1 under lower wage assumptions |
+| School feeding attendance +9%, wages +0.81% | Corrected | In Table 2 of the same paper both are **input assumptions** the authors took from earlier reviews, not measured results |
+| Jamaica +0.75 years of schooling | Corrected | Table 2 of NBER w29292 gives 0.77 years, which the text describes as "three-fourths of a year". The +14 percentage points for college is confirmed. The sample is 127 stunted children with 95 traced at age 31 |
+| Corsi-Rosenthal 70% and 56–91% | Corrected | Both come from a 2022 ChemRxiv preprint that had not been peer reviewed when posted. The peer-reviewed version (ACS ES&T Air, 2026) reports an average 61% reduction across 59 university class sessions |
+| "About three times cheaper" than commercial purifiers | **Not found** | Neither version compares cost-effectiveness, so the sentence has been removed |
+| 75% untreated in low-income countries, 14% of the burden of disease | Confirmed | The WHO mhGAP page gives both figures together, with the qualifier "75% in many low-income countries" |
+| Excess iodine and IQ | Confirmed | PMC9657725. 1,965 children in northern Portugal; a urinary iodine-to-creatinine ratio of 250 µg/g or above carried 1.55 times the odds of a below-average IQ (95% CI 1.11–2.17). Cross-sectional |
+| Iodization "average IQ up to +13 points in sufficient areas" | **Not found** | No source was found, so it has been replaced with the 6.9–10.2 IQ-point deficient-versus-replete gap from a meta-analysis of children aged 5 and under (PMC3705354) |
+
+Still not checked against the original: the roughly 25% adult income loss
+from stunting, the 249 million children under 5 in low- and middle-income
+countries at risk of developmental delay, and the 19 million newborns a
+year at risk of brain damage from iodine deficiency. Check the originals
+before citing these.
 
 ## Sources
 
@@ -177,7 +214,11 @@ were checked against web sources.
 - PMC9657725 — Association between Elevated Iodine Intake and IQ among School Children (2022)
 - WHO — Anaemia Fact Sheet (2025)
 - PMC12828442 — Global prevalence of iron deficiency anaemia among children aged 5–12 (2026)
-- PMC11572473 — Quantifying the association between PM2.5 air pollution and IQ loss in children (2024)
+- PMC11572473 — Quantifying the association between PM2.5 air pollution and IQ loss in children (2024), doi:10.1186/s12940-024-01122-x
+- PMC4590752 — Harris et al., Prenatal and Childhood Traffic-Related Pollution Exposure and Childhood Cognition in the Project Viva Cohort (2015), doi:10.1289/ehp.1408803; erratum doi:10.1289/EHP5476
+- PMC3705354 — Bougma et al., Iodine and Mental Development of Children 5 Years Old and Under (2013), doi:10.3390/nu5041384
+- Chisholm et al., Scaling-up treatment of depression and anxiety: a global return on investment analysis, Lancet Psychiatry (2016), doi:10.1016/S2215-0366(16)30024-4
+- ACS ES&T Air — Performance and Practical Considerations of Deploying Do-It-Yourself (DIY) Air Purifiers in Occupied Classrooms (2026), doi:10.1021/acsestair.6c00143
 - RAND Europe — Why sleep matters: the economic costs of insufficient sleep (RR1791)
 - WHO — Investing in treatment for depression and anxiety leads to fourfold return (2016)
 - WHO — Mental Health Gap Action Programme (mhGAP)
