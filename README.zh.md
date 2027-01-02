@@ -36,8 +36,8 @@
 lake env lean CognitiveModel.lean
 ```
 
-核心数据已与来源核对，未能验证的数据已在 `proposal.zh.md` 的验证说明中
-标明。
+核心数据均已与原始文献核对。`proposal.zh.md` 的验证说明逐条记录了各数据
+是已确认、已更正还是未能查到，以及原文的表述。
 
 ## 许可证
 

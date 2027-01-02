@@ -40,8 +40,8 @@ Lean 4 + Mathlib 환경에서 컴파일 검증합니다 (sorry 없음).
 lake env lean CognitiveModel.lean
 ```
 
-핵심 수치는 출처와 대조했으며, 검증하지 못한 수치는 `proposal.md`의
-검증 노트에 표시했습니다.
+핵심 수치는 모두 원문과 대조했습니다. `proposal.md`의 검증 노트에 수치별로
+확인·수정·확인 실패 여부와 원문의 표현을 정리했습니다.
 
 ## 라이선스
 
