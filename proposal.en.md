@@ -18,7 +18,7 @@ individuals and small teams.
 
 | Bottleneck factor | Scale of harm and prevalence | Cognitive and developmental impact | Main sources |
 |---|---|---|---|
-| Early-childhood stunting | 150 million (23.2%) | About 249 million children under age 5 in low- and middle-income countries at risk of developmental delay; estimated average adult income loss of about 25% | WHO·UNICEF·WB, Lancet |
+| Early-childhood stunting | 150 million (23.2%, 2024) | 249.4 million children under 5 in low- and middle-income countries (43%) exposed to stunting or extreme poverty and so at risk of poor development (2010 estimate); those children are estimated to forgo about a quarter of average adult income | WHO·UNICEF·WB, Lancet Glob Health, Lancet |
 | Iodine and iron deficiency | 50 million years of healthy life lost to anaemia from all causes (2019) | Iodine deficiency puts about 19 million newborns at risk of brain damage every year; iron-deficiency anaemia in 9.4% of children aged 5–12 (95% CI 6.5–12.7) | UNICEF, WHO, PMC12828442 |
 | Air pollution (PM2.5) | 99% of the world population exposed above the guideline | Each **1 µg/m³** increase in PM2.5 is associated with a 0.27-point decrease in children's Full-Scale IQ (95% CI -0.37 to -0.17) (WHO recommended guideline: 5 µg/m³) | PMC11572473 |
 | Chronic sleep deprivation | More than $500 billion per year across 5 OECD countries | Losses of up to $411 billion per year in the United States (2.28% of GDP) and up to $138 billion in Japan (2.92%) | RAND Europe |
@@ -202,17 +202,22 @@ what the original says.
 | Excess iodine and IQ | Confirmed | PMC9657725. 1,965 children in northern Portugal; a urinary iodine-to-creatinine ratio of 250 µg/g or above carried 1.55 times the odds of a below-average IQ (95% CI 1.11–2.17). Cross-sectional |
 | Iodization "average IQ up to +13 points in sufficient areas" | **Not found** | No source was found, so it has been replaced with the 6.9–10.2 IQ-point deficient-versus-replete gap from a meta-analysis of children aged 5 and under (PMC3705354) |
 
-Still not checked against the original: the roughly 25% adult income loss
-from stunting, the 249 million children under 5 in low- and middle-income
-countries at risk of developmental delay, and the 19 million newborns a
-year at risk of brain damage from iodine deficiency. Check the originals
-before citing these.
+| 249 million children under 5 at risk of developmental delay | Corrected | Lu, Black and Richter (2016, Lancet Glob Health, doi:10.1016/S2214-109X(16)30266-2). The figure is a **2010** estimate: 249.4 million children under 5 across 141 countries (95% CI 209.3–292.6 million, prevalence 43%) exposed to stunting **or** extreme poverty. It does not measure developmental delay directly; the two risk factors stand in as proxies. The source is the Lancet Global Health paper, not the Lancet ECD series listed in the sources |
+| About 25% adult income loss from stunting | Corrected | Richter et al. (2017, Lancet, doi:10.1016/S0140-6736(16)31698-1) says such children "are likely to forgo about a quarter of average adult income per year". It covers children at risk from stunting **and** poverty, not stunting alone. The 2007 Lancet paper in the same line of work (doi:10.1016/S0140-6736%2807%2960032-4) puts the figure at 19.8% for the same group (22.2% stunted only, 5.9% poor only, 30.1% both) |
+| 19 million newborns a year at risk of brain damage from iodine deficiency | Confirmed | UNICEF press release (1 March 2018) and the UNICEF/GAIN report *Brighter futures: Protecting early brain development through salt iodization*. It equals 14% of births worldwide |
+
+Every figure in these verification notes has now been checked against its
+original.
 
 ## Sources
 
 - WHO — Joint child malnutrition estimates (JME) (UNICEF-WHO-WB, 2024)
 - Our World in Data — Malnutrition: Share of children who are stunted (2024)
 - The Lancet / WHO — Advancing Early Childhood Development: from Science to Scale (2016)
+- Lu, Black, Richter — Risk of poor development in young children in low-income and middle-income countries, Lancet Global Health (2016), doi:10.1016/S2214-109X(16)30266-2
+- Richter et al. — Investing in the foundation of sustainable development, Lancet (2017), doi:10.1016/S0140-6736(16)31698-1
+- Grantham-McGregor et al. — Developmental potential in the first 5 years for children in developing countries, Lancet (2007), doi:10.1016/S0140-6736(07)60032-4
+- UNICEF / GAIN — Brighter futures: Protecting early brain development through salt iodization (2018)
 - UNICEF — Nearly 19 million newborns at risk of brain damage every year due to iodine deficiency
 - PMC9657725 — Association between Elevated Iodine Intake and IQ among School Children (2022)
 - WHO — Anaemia Fact Sheet (2025)

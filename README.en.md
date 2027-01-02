@@ -42,10 +42,9 @@ Compiled and verified in a Lean 4 + Mathlib environment (no `sorry`).
 lake env lean CognitiveModel.lean
 ```
 
-Key figures were checked against the original publications. The
+Every key figure has been checked against its original publication. The
 verification notes in `proposal.md` record, figure by figure, whether it was
-confirmed, corrected or not found, and what the original says; figures whose
-originals have not been opened yet are listed too.
+confirmed, corrected or not found, and what the original says.
 
 ## License
 

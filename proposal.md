@@ -13,7 +13,7 @@
 
 | 병목 요인 | 피해 규모 및 유병률 | 인지·발달 영향 | 주요 출처 |
 |---|---|---|---|
-| 영유아 발육부진 | 1.50억 명 (23.2%) | 중저소득국 5세 미만 약 2.49억 명 발달 지연 위험, 성인 평균 소득 약 25% 손실 추정 | WHO·UNICEF·WB, Lancet |
+| 영유아 발육부진 | 1.50억 명 (23.2%, 2024년) | 중저소득국 5세 미만 2억 4,940만 명(43%)이 발육부진 또는 극빈에 노출돼 발달 저해 위험(2010년 추정); 이 아동들의 성인 연소득 손실은 약 4분의 1로 추정 | WHO·UNICEF·WB, Lancet Glob Health, Lancet |
 | 요오드·철분 결핍 | 빈혈 전체 원인으로 연 5,000만 년 건강수명 손실(2019년) | 요오드 결핍으로 매년 신생아 약 1,900만 명 뇌손상 위험; 5~12세 철결핍성 빈혈 9.4%(95% CI 6.5~12.7) | UNICEF, WHO, PMC12828442 |
 | 대기오염 (PM2.5) | 세계 인구 99% 초과 노출 | PM2.5 **1 µg/m³** 상승마다 아동 전체지능(FSIQ) -0.27점(95% CI -0.37~-0.17) (WHO 권고 기준 5 µg/m³) | PMC11572473 |
 | 만성 수면 부족 | OECD 5개국 연 5,000억 달러 이상 | 미국 연 최대 $4,110억(GDP의 2.28%), 일본 최대 $1,380억(2.92%) 손실 | RAND Europe |
@@ -173,15 +173,21 @@ WHO mhGAP 가이드라인(2023)을 다국어 정적 체크리스트와 지역
 | 요오드 과잉과 IQ | 확인 | PMC9657725. 포르투갈 북부 1,965명, 요중 요오드/크레아티닌비 250 µg/g 이상에서 평균 이하 IQ 교차비 1.55(95% CI 1.11~2.17). 단면연구 |
 | 요오드 강화 "충족 지역 평균 IQ 최대 +13점" | **확인 실패** | 근거를 찾지 못해 삭제하고, 5세 이하 메타분석(PMC3705354)의 결핍·충족 격차 6.9~10.2 IQ점으로 바꿨다 |
 
-아직 원문을 열지 못한 항목: 발육부진 아동의 성인기 소득 약 25% 손실,
-저·중소득국 5세 미만 2.49억 명 발달 지연 위험, 요오드 결핍으로 인한
-연 1,900만 명 신생아 뇌손상 위험. 인용 시 원문 확인이 필요하다.
+| 저·중소득국 5세 미만 2.49억 명 발달 지연 위험 | 수정 | Lu·Black·Richter (2016, Lancet Glob Health, doi:10.1016/S2214-109X(16)30266-2). 정확히는 **2010년** 추정치로, 141개국에서 발육부진 **또는** 극빈에 노출된 5세 미만 2억 4,940만 명(95% CI 2억 930만~2억 9,260만, 유병률 43%)이다. 발달 지연을 직접 측정한 것이 아니라 두 위험요인 노출을 대리지표로 삼았다. 출처 목록의 Lancet ECD 시리즈가 아니라 Lancet Global Health 논문이다 |
+| 발육부진 아동의 성인기 소득 약 25% 손실 | 수정 | Richter 등 (2017, Lancet, doi:10.1016/S0140-6736(16)31698-1)이 "평균 성인 연소득의 약 4분의 1"을 잃는다고 적는다. 다만 이는 발육부진 **단독**이 아니라 발육부진과 빈곤으로 발달 저해 위험에 놓인 아동에 대한 값이다. 같은 계열의 2007년 Lancet 논문(doi:10.1016/S0140-6736%2807%2960032-4)은 같은 집단에 19.8%(발육부진만 22.2%, 빈곤만 5.9%, 둘 다 30.1%)를 제시한다 |
+| 요오드 결핍으로 연 1,900만 명 신생아 뇌손상 위험 | 확인 | UNICEF 보도자료(2018-03-01)와 UNICEF·GAIN 보고서 *Brighter futures: Protecting early brain development through salt iodization*. 전 세계 출생아의 14%에 해당한다 |
+
+이것으로 검증 노트의 모든 항목을 원문과 대조했다.
 
 ## Sources
 
 - WHO — Joint child malnutrition estimates (JME) (UNICEF-WHO-WB, 2024)
 - Our World in Data — Malnutrition: Share of children who are stunted (2024)
 - The Lancet / WHO — Advancing Early Childhood Development: from Science to Scale (2016)
+- Lu, Black, Richter — Risk of poor development in young children in low-income and middle-income countries, Lancet Global Health (2016), doi:10.1016/S2214-109X(16)30266-2
+- Richter et al. — Investing in the foundation of sustainable development, Lancet (2017), doi:10.1016/S0140-6736(16)31698-1
+- Grantham-McGregor et al. — Developmental potential in the first 5 years for children in developing countries, Lancet (2007), doi:10.1016/S0140-6736(07)60032-4
+- UNICEF / GAIN — Brighter futures: Protecting early brain development through salt iodization (2018)
 - UNICEF — Nearly 19 million newborns at risk of brain damage every year due to iodine deficiency
 - PMC9657725 — Association between Elevated Iodine Intake and IQ among School Children (2022)
 - WHO — Anaemia Fact Sheet (2025)

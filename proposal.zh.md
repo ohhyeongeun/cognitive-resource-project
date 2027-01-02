@@ -15,7 +15,7 @@
 
 | 瓶颈因素 | 危害规模与患病率 | 认知与发育影响 | 主要来源 |
 |---|---|---|---|
-| 婴幼儿发育迟缓 | 1.50亿人（23.2%） | 中低收入国家约2.49亿名5岁以下儿童面临发育迟缓风险；成年后平均收入估计损失约25% | WHO·UNICEF·WB, Lancet |
+| 婴幼儿发育迟缓 | 1.50亿人（23.2%，2024年） | 中低收入国家2.494亿名5岁以下儿童（43%）暴露于发育迟缓或极端贫困，因而面临发育受损风险（2010年估计）；这些儿童成年后估计将损失约四分之一的平均年收入 | WHO·UNICEF·WB, Lancet Glob Health, Lancet |
 | 碘与铁缺乏 | 全部病因的贫血每年造成5000万年健康寿命损失（2019年） | 碘缺乏使每年约1900万名新生儿面临脑损伤风险；5~12岁儿童缺铁性贫血患病率为9.4%（95% CI 6.5~12.7） | UNICEF, WHO, PMC12828442 |
 | 空气污染（PM2.5） | 全球99%人口暴露于超标水平 | PM2.5 每上升 **1 µg/m³**，儿童总智商（FSIQ）下降 0.27 分（95% CI -0.37~-0.17）（WHO 建议标准为 5 µg/m³） | PMC11572473 |
 | 慢性睡眠不足 | 5个 OECD 国家每年损失5000亿美元以上 | 美国每年损失最高达4110亿美元（占 GDP 的2.28%），日本最高达1380亿美元（2.92%） | RAND Europe |
@@ -167,15 +167,21 @@ DIY 过滤器运行指南，并可视化累积暴露量。
 | 碘过量与 IQ | 已确认 | PMC9657725。葡萄牙北部1965名儿童，尿碘/肌酐比达250 µg/g 以上者出现低于平均 IQ 的比值比为1.55（95% CI 1.11~2.17）。横断面研究 |
 | 加碘“碘充足地区平均 IQ 最高提升13分” | **未能查到** | 未找到出处，已删除，并改用5岁及以下儿童荟萃分析（PMC3705354）中缺乏与充足相差6.9~10.2分 IQ 的结果 |
 
-仍未核对原文的条目：发育迟缓导致成年后收入损失约25%、中低收入国家约2.49亿名
-5岁以下儿童面临发育迟缓风险、碘缺乏每年使约1900万名新生儿面临脑损伤风险。
-引用前需查阅原文。
+| 中低收入国家2.49亿名5岁以下儿童面临发育迟缓风险 | 已更正 | Lu、Black、Richter（2016，Lancet Glob Health, doi:10.1016/S2214-109X(16)30266-2）。准确地说这是**2010年**的估计：141个国家中有2.494亿名5岁以下儿童（95% CI 2.093亿~2.926亿，患病率43%）暴露于发育迟缓**或**极端贫困。该数字并非直接测量发育迟缓，而是以这两项风险因素作为替代指标。来源是 Lancet Global Health 论文，而非来源列表中的 Lancet ECD 系列 |
+| 发育迟缓导致成年后收入损失约25% | 已更正 | Richter 等（2017，Lancet, doi:10.1016/S0140-6736(16)31698-1）写道，这些儿童"可能损失约四分之一的平均成年年收入"。但该数值针对的是因发育迟缓**与**贫困而面临发育受损风险的儿童，而非仅发育迟缓。同一脉络的2007年 Lancet 论文（doi:10.1016/S0140-6736%2807%2960032-4）对同一群体给出的是19.8%（仅发育迟缓22.2%，仅贫困5.9%，两者兼有30.1%）|
+| 碘缺乏每年使约1900万名新生儿面临脑损伤风险 | 已确认 | UNICEF 新闻稿（2018年3月1日）及 UNICEF 与 GAIN 的报告《Brighter futures: Protecting early brain development through salt iodization》。相当于全球出生人数的14% |
+
+至此，验证说明中的所有数据均已与原文核对。
 
 ## Sources
 
 - WHO — Joint child malnutrition estimates (JME) (UNICEF-WHO-WB, 2024)
 - Our World in Data — Malnutrition: Share of children who are stunted (2024)
 - The Lancet / WHO — Advancing Early Childhood Development: from Science to Scale (2016)
+- Lu, Black, Richter — Risk of poor development in young children in low-income and middle-income countries, Lancet Global Health (2016), doi:10.1016/S2214-109X(16)30266-2
+- Richter et al. — Investing in the foundation of sustainable development, Lancet (2017), doi:10.1016/S0140-6736(16)31698-1
+- Grantham-McGregor et al. — Developmental potential in the first 5 years for children in developing countries, Lancet (2007), doi:10.1016/S0140-6736(07)60032-4
+- UNICEF / GAIN — Brighter futures: Protecting early brain development through salt iodization (2018)
 - UNICEF — Nearly 19 million newborns at risk of brain damage every year due to iodine deficiency
 - PMC9657725 — Association between Elevated Iodine Intake and IQ among School Children (2022)
 - WHO — Anaemia Fact Sheet (2025)
