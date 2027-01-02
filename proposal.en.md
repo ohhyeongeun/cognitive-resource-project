@@ -90,12 +90,15 @@ concentrations down 61% on average during class
 
 In a study that placed box fans with MERV-13 filters in occupied
 university classrooms, ultrafine, fine and coarse particles fell by 61% on
-average by the end of class across 59 sessions, with noise of 46–55 dB
-(ACS ES&T Air, 2026, doi:10.1021/acsestair.6c00143). An earlier 2022
-preprint reported fine-particle counts down 56–91% and PM2.5 mass down
-over 70%, in a version that had not been peer reviewed when posted
-(ChemRxiv). Neither compares cost-effectiveness against commercial air
-purifiers. The measurements cover a single university classroom.
+average by the end of class across 59 sessions, with noise of 46–55 dB;
+the measurements cover a single university classroom (ACS ES&T Air, 2026,
+doi:10.1021/acsestair.6c00143). Separately, a 2022 preprint reported
+fine-particle counts down 56–91% and PM2.5 mass down over 70%; it had not
+been peer reviewed when posted and its preprint page links no published
+version (ChemRxiv). Whether the two are earlier and later versions of one
+study could not be established. The abstracts and public pages that were
+checked carry no cost comparison against commercial air purifiers; the
+full texts of both papers were not opened.
 
 ## Open-source blueprints for individuals and small teams to start
 
@@ -193,8 +196,8 @@ what the original says.
 | School feeding 7–35:1, $180 billion against $11 billion | Confirmed | PMC7744483, though the BCR falls to as low as 3:1 under lower wage assumptions |
 | School feeding attendance +9%, wages +0.81% | Corrected | In Table 2 of the same paper both are **input assumptions** the authors took from earlier reviews, not measured results |
 | Jamaica +0.75 years of schooling | Corrected | Table 2 of NBER w29292 gives 0.77 years, which the text describes as "three-fourths of a year". The +14 percentage points for college is confirmed. The sample is 127 stunted children with 95 traced at age 31 |
-| Corsi-Rosenthal 70% and 56–91% | Corrected | Both come from a 2022 ChemRxiv preprint that had not been peer reviewed when posted. The peer-reviewed version (ACS ES&T Air, 2026) reports an average 61% reduction across 59 university class sessions |
-| "About three times cheaper" than commercial purifiers | **Not found** | Neither version compares cost-effectiveness, so the sentence has been removed |
+| Corsi-Rosenthal 70% and 56–91% | Corrected | Both come from a 2022 ChemRxiv preprint that had not been peer reviewed when posted, and whose preprint page links no published version. The text now also carries a separate peer-reviewed study (ACS ES&T Air, 2026: an average 61% reduction across 59 university class sessions). Whether the two are versions of one study could not be established |
+| "About three times cheaper" than commercial purifiers | **Not found** | The abstracts, institutional pages and press release that were checked carry no cost comparison, so the sentence has been removed. The full texts of both papers were not opened, so a comparison inside them is not ruled out |
 | 75% untreated in low-income countries, 14% of the burden of disease | Confirmed | The WHO mhGAP page gives both figures together, with the qualifier "75% in many low-income countries" |
 | Excess iodine and IQ | Confirmed | PMC9657725. 1,965 children in northern Portugal; a urinary iodine-to-creatinine ratio of 250 µg/g or above carried 1.55 times the odds of a below-average IQ (95% CI 1.11–2.17). Cross-sectional |
 | Iodization "average IQ up to +13 points in sufficient areas" | **Not found** | No source was found, so it has been replaced with the 6.9–10.2 IQ-point deficient-versus-replete gap from a meta-analysis of children aged 5 and under (PMC3705354) |
